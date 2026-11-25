@@ -1,0 +1,22 @@
+{
+  "image": "UAT-ADM-04.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 1247,
+      "y": 16,
+      "w": 169,
+      "h": 34,
+      "label": "Open the account menu at the top right."
+    },
+    {
+      "n": 2,
+      "x": 1288,
+      "y": 68,
+      "w": 111,
+      "h": 21,
+      "label": "Choose Logout to end the session."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "image": "UAT-WEB-03.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 222,
+      "y": 285,
+      "w": 530,
+      "h": 25,
+      "label": "Type the member email in the first field."
+    },
+    {
+      "n": 2,
+      "x": 222,
+      "y": 383,
+      "w": 502,
+      "h": 25,
+      "label": "Type the password in the password field."
+    },
+    {
+      "n": 3,
+      "x": 481,
+      "y": 613,
+      "w": 289,
+      "h": 40,
+      "label": "Read the social sign-in options."
+    },
+    {
+      "n": 4,
+      "x": 176,
+      "y": 486,
+      "w": 236,
+      "h": 56,
+      "label": "Click Sign In to Fellowship."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "image": "UAT-ADM-10.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 352,
+      "y": 174,
+      "w": 236,
+      "h": 32,
+      "label": "Open My Churches from the sidebar."
+    },
+    {
+      "n": 2,
+      "x": 784,
+      "y": 178,
+      "w": 69,
+      "h": 24,
+      "label": "Read the location and status filters."
+    },
+    {
+      "n": 3,
+      "x": 320,
+      "y": 279,
+      "w": 187,
+      "h": 20,
+      "label": "Read a church entry and its Open action."
+    },
+    {
+      "n": 4,
+      "x": 352,
+      "y": 174,
+      "w": 236,
+      "h": 32,
+      "label": "Type a church name to narrow the list."
+    }
+  ]
+}

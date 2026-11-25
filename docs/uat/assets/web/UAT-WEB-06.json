@@ -1,0 +1,38 @@
+{
+  "image": "UAT-WEB-06.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 320,
+      "y": 90,
+      "w": 800,
+      "h": 32,
+      "label": "Read the giving page title."
+    },
+    {
+      "n": 2,
+      "x": 663,
+      "y": 538,
+      "w": 176,
+      "h": 68,
+      "label": "Pick a fixed amount."
+    },
+    {
+      "n": 3,
+      "x": 318,
+      "y": 632,
+      "w": 700,
+      "h": 21,
+      "label": "Type a custom amount."
+    },
+    {
+      "n": 4,
+      "x": 288,
+      "y": 740,
+      "w": 739,
+      "h": 56,
+      "label": "Read the give action below the card fields."
+    }
+  ]
+}

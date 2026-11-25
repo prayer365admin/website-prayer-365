@@ -1,0 +1,30 @@
+{
+  "image": "UAT-WEB-09.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 168,
+      "y": 126,
+      "w": 672,
+      "h": 40,
+      "label": "Read the church name and the location line."
+    },
+    {
+      "n": 2,
+      "x": 1125,
+      "y": 250,
+      "w": 147,
+      "h": 48,
+      "label": "Open the map directions."
+    },
+    {
+      "n": 3,
+      "x": 168,
+      "y": 90,
+      "w": 117,
+      "h": 24,
+      "label": "Read the denomination badge under the name."
+    }
+  ]
+}

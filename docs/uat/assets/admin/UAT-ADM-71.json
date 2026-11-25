@@ -1,0 +1,38 @@
+{
+  "image": "UAT-ADM-71.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 45,
+      "y": 126,
+      "w": 211,
+      "h": 21,
+      "label": "Open My Voice from the sidebar."
+    },
+    {
+      "n": 2,
+      "x": 336,
+      "y": 214,
+      "w": 585,
+      "h": 24,
+      "label": "Read the empty state of the submission list."
+    },
+    {
+      "n": 3,
+      "x": 969,
+      "y": 182,
+      "w": 447,
+      "h": 65,
+      "label": "Read the submission status card."
+    },
+    {
+      "n": 4,
+      "x": 564,
+      "y": 290,
+      "w": 129,
+      "h": 40,
+      "label": "Read the Add new voice action."
+    }
+  ]
+}

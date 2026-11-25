@@ -1,0 +1,38 @@
+{
+  "image": "UAT-ADM-80.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 1241,
+      "y": 98,
+      "w": 175,
+      "h": 40,
+      "label": "Open Users under User Management."
+    },
+    {
+      "n": 2,
+      "x": 625,
+      "y": 180,
+      "w": 62,
+      "h": 38,
+      "label": "Read the role filter."
+    },
+    {
+      "n": 3,
+      "x": 219,
+      "y": 293,
+      "w": 1221,
+      "h": 73,
+      "label": "Read the first staff row: name, role and status."
+    },
+    {
+      "n": 4,
+      "x": 333,
+      "y": 187,
+      "w": 236,
+      "h": 24,
+      "label": "Read the search field."
+    }
+  ]
+}

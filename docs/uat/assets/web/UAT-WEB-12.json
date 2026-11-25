@@ -1,0 +1,22 @@
+{
+  "image": "UAT-WEB-12.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 144,
+      "y": 459,
+      "w": 531,
+      "h": 32,
+      "label": "Read the prayer list title."
+    },
+    {
+      "n": 2,
+      "x": 192,
+      "y": 90,
+      "w": 465,
+      "h": 32,
+      "label": "Open the first prayer card."
+    }
+  ]
+}

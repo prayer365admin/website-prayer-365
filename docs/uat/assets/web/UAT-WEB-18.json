@@ -1,0 +1,22 @@
+{
+  "image": "UAT-WEB-18.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 1049,
+      "y": 15,
+      "w": 185,
+      "h": 32,
+      "label": "Open the account menu in the header."
+    },
+    {
+      "n": 2,
+      "x": 144,
+      "y": 751,
+      "w": 264,
+      "h": 48,
+      "label": "Read the sign-out entry in the menu."
+    }
+  ]
+}

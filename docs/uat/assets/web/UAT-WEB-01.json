@@ -1,0 +1,38 @@
+{
+  "image": "UAT-WEB-01.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 80,
+      "y": 90,
+      "w": 732,
+      "h": 62,
+      "label": "Read the hero headline and subtitle."
+    },
+    {
+      "n": 2,
+      "x": 80,
+      "y": 316,
+      "w": 335,
+      "h": 56,
+      "label": "Read the primary call to action."
+    },
+    {
+      "n": 3,
+      "x": 425,
+      "y": 316,
+      "w": 186,
+      "h": 56,
+      "label": "Use the Sign In to Portal action."
+    },
+    {
+      "n": 4,
+      "x": 1241,
+      "y": 358,
+      "w": 103,
+      "h": 18,
+      "label": "Use the Request Prayer action."
+    }
+  ]
+}

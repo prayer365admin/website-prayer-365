@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-20.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 304,
+      "y": 162,
+      "w": 145,
+      "h": 24,
+      "label": "Open Prayers from the church sidebar."
+    },
+    {
+      "n": 2,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "label": "Read the empty message on the Current / Upcoming tab."
+    },
+    {
+      "n": 3,
+      "x": 481,
+      "y": 162,
+      "w": 130,
+      "h": 24,
+      "label": "Click Published archive to see the prayers already live."
+    }
+  ]
+}

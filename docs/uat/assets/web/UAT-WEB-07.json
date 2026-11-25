@@ -1,0 +1,30 @@
+{
+  "image": "UAT-WEB-07.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 340,
+      "y": 90,
+      "w": 760,
+      "h": 32,
+      "label": "Read the page title and the last updated date."
+    },
+    {
+      "n": 2,
+      "x": 465,
+      "y": 178,
+      "w": 152,
+      "h": 32,
+      "label": "Open the terms section."
+    },
+    {
+      "n": 3,
+      "x": 625,
+      "y": 178,
+      "w": 115,
+      "h": 32,
+      "label": "Open the cookie section."
+    }
+  ]
+}

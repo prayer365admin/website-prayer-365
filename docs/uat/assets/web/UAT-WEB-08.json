@@ -1,0 +1,30 @@
+{
+  "image": "UAT-WEB-08.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 172,
+      "y": 160,
+      "w": 1096,
+      "h": 36,
+      "label": "Read the page title."
+    },
+    {
+      "n": 2,
+      "x": 172,
+      "y": 204,
+      "w": 581,
+      "h": 46,
+      "label": "Read the sending rule under the title."
+    },
+    {
+      "n": 3,
+      "x": 144,
+      "y": 310,
+      "w": 1152,
+      "h": 60,
+      "label": "Read the empty state when no prayer is published."
+    }
+  ]
+}

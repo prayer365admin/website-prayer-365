@@ -1,0 +1,30 @@
+{
+  "image": "UAT-WEB-04.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 472,
+      "y": 90,
+      "w": 496,
+      "h": 32,
+      "label": "Read the page title."
+    },
+    {
+      "n": 2,
+      "x": 518,
+      "y": 438,
+      "w": 433,
+      "h": 25,
+      "label": "Type the registered email address."
+    },
+    {
+      "n": 3,
+      "x": 472,
+      "y": 542,
+      "w": 496,
+      "h": 56,
+      "label": "Click Send Password Reset Link."
+    }
+  ]
+}

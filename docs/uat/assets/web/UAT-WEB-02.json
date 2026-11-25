@@ -1,0 +1,30 @@
+{
+  "image": "UAT-WEB-02.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 360,
+      "y": 90,
+      "w": 720,
+      "h": 45,
+      "label": "Scroll to the five pillars section."
+    },
+    {
+      "n": 2,
+      "x": 129,
+      "y": 476,
+      "w": 763,
+      "h": 36,
+      "label": "Read the first pillars card."
+    },
+    {
+      "n": 3,
+      "x": 966,
+      "y": 476,
+      "w": 345,
+      "h": 36,
+      "label": "Read the church discovery card."
+    }
+  ]
+}

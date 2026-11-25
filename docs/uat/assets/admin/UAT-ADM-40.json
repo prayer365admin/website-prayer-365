@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-40.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 1250,
+      "y": 90,
+      "w": 166,
+      "h": 40,
+      "label": "Open Events from the church sidebar."
+    },
+    {
+      "n": 2,
+      "x": 316,
+      "y": 214,
+      "w": 106,
+      "h": 24,
+      "label": "Read the category and registration filters."
+    },
+    {
+      "n": 3,
+      "x": 257,
+      "y": 295,
+      "w": 1183,
+      "h": 49,
+      "label": "Read the first event row: category, title, start and location."
+    }
+  ]
+}

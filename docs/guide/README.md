@@ -58,4 +58,13 @@ It describes the product **as it runs today**. Where a screen is a placeholder o
 | Warning box                                | An action that is hard to undo, or data that is sensitive |
 | `Refresh` / `Publish required` / `Rebuild` | How quickly a change reaches the website (chapter 26)     |
 
+## PDF edition
+
+`Prayer365-Admin-Guidebook-v1.0.pdf` in this folder is the same book as one A4 file (130 pages, clickable bookmarks, page numbers). Rebuild it after editing any chapter:
+
+```bash
+node .hermes/scripts/guide/build-guide-html.mjs   # markdown -> docs/guide/.build/guide.html
+# then print that HTML to PDF with the print-to-PDF CDP call (see .hermes/scripts/guide/README.md)
+```
+
 Summary: 29 documents, 64 annotated screenshots, one checker script as the gate.

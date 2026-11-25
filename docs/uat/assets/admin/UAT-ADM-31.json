@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-31.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 304,
+      "y": 194,
+      "w": 116,
+      "h": 24,
+      "label": "Open Requests and stay on the Prayer requests tab."
+    },
+    {
+      "n": 2,
+      "x": 304,
+      "y": 335,
+      "w": 1112,
+      "h": 57,
+      "label": "Read the first data row: subject, classification and received date."
+    },
+    {
+      "n": 3,
+      "x": 1328,
+      "y": 347,
+      "w": 32,
+      "h": 32,
+      "label": "Click the row action to open the request."
+    }
+  ]
+}

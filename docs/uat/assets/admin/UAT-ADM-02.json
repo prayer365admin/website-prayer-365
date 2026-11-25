@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-02.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 470,
+      "y": 21,
+      "w": 157,
+      "h": 24,
+      "label": "Sign in as the church administrator and open My Churches."
+    },
+    {
+      "n": 2,
+      "x": 1266,
+      "y": 36,
+      "w": 128,
+      "h": 14,
+      "label": "Read the church name and the role in the top bar."
+    },
+    {
+      "n": 3,
+      "x": 320,
+      "y": 441,
+      "w": 328,
+      "h": 24,
+      "label": "Check the three counters under the name."
+    }
+  ]
+}

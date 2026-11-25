@@ -1,0 +1,30 @@
+{
+  "image": "UAT-WEB-15.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 464,
+      "y": 232,
+      "w": 253,
+      "h": 27,
+      "label": "Read the affiliations heading."
+    },
+    {
+      "n": 2,
+      "x": 1079,
+      "y": 22,
+      "w": 128,
+      "h": 18,
+      "label": "Read the affiliated church card."
+    },
+    {
+      "n": 3,
+      "x": 1079,
+      "y": 22,
+      "w": 128,
+      "h": 18,
+      "label": "Open the church page from the card."
+    }
+  ]
+}

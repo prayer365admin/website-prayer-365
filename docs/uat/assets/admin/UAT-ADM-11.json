@@ -1,0 +1,38 @@
+{
+  "image": "UAT-ADM-11.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 1311,
+      "y": 364,
+      "w": 73,
+      "h": 20,
+      "label": "Open a church from My Churches."
+    },
+    {
+      "n": 2,
+      "x": 320,
+      "y": 441,
+      "w": 328,
+      "h": 24,
+      "label": "Read the three counters under the church name."
+    },
+    {
+      "n": 3,
+      "x": 320,
+      "y": 441,
+      "w": 109,
+      "h": 24,
+      "label": "Read the Today's Prayer card."
+    },
+    {
+      "n": 4,
+      "x": 752,
+      "y": 445,
+      "w": 84,
+      "h": 16,
+      "label": "Open the events list from the overview card."
+    }
+  ]
+}

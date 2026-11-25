@@ -1,0 +1,30 @@
+{
+  "image": "UAT-WEB-16.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 465,
+      "y": 224,
+      "w": 806,
+      "h": 27,
+      "label": "Read the preferences heading."
+    },
+    {
+      "n": 2,
+      "x": 465,
+      "y": 290,
+      "w": 806,
+      "h": 48,
+      "label": "Read the explanation under it."
+    },
+    {
+      "n": 3,
+      "x": 467,
+      "y": 15,
+      "w": 113,
+      "h": 32,
+      "label": "Read the daily prayer switch."
+    }
+  ]
+}

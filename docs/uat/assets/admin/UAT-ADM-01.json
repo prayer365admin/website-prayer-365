@@ -1,0 +1,38 @@
+{
+  "image": "UAT-ADM-01.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 871,
+      "y": 216,
+      "w": 446,
+      "h": 32,
+      "label": "Open the staff sign-in page and read the workspace title."
+    },
+    {
+      "n": 2,
+      "x": 917,
+      "y": 363,
+      "w": 383,
+      "h": 25,
+      "label": "Type the administrator email in the first field."
+    },
+    {
+      "n": 3,
+      "x": 917,
+      "y": 461,
+      "w": 355,
+      "h": 25,
+      "label": "Type the password in the second field."
+    },
+    {
+      "n": 4,
+      "x": 871,
+      "y": 588,
+      "w": 446,
+      "h": 48,
+      "label": "Click the sign-in button."
+    }
+  ]
+}

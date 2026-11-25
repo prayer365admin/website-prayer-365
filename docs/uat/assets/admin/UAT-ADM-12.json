@@ -1,0 +1,38 @@
+{
+  "image": "UAT-ADM-12.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 385,
+      "y": 115,
+      "w": 216,
+      "h": 20,
+      "label": "Open the church profile from the overview and read the first block."
+    },
+    {
+      "n": 2,
+      "x": 425,
+      "y": 201,
+      "w": 110,
+      "h": 16,
+      "label": "Read the Location & Contact block under it."
+    },
+    {
+      "n": 3,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "label": "Add a service time with the block button."
+    },
+    {
+      "n": 4,
+      "x": 1299,
+      "y": 751,
+      "w": 92,
+      "h": 40,
+      "label": "Save at the bottom of the page."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "image": "UAT-ADM-50.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 320,
+      "y": 218,
+      "w": 516,
+      "h": 16,
+      "label": "Open Donations from the sidebar."
+    },
+    {
+      "n": 2,
+      "x": 884,
+      "y": 218,
+      "w": 516,
+      "h": 16,
+      "label": "Read the two stat cards at the top."
+    },
+    {
+      "n": 3,
+      "x": 517,
+      "y": 439,
+      "w": 126,
+      "h": 28,
+      "label": "Open the Monthly Summary tab."
+    },
+    {
+      "n": 4,
+      "x": 392,
+      "y": 376,
+      "w": 101,
+      "h": 20,
+      "label": "Read the currency filter."
+    }
+  ]
+}

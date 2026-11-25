@@ -1,0 +1,22 @@
+{
+  "image": "UAT-WEB-17.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 464,
+      "y": 90,
+      "w": 345,
+      "h": 27,
+      "label": "Read the privacy page heading."
+    },
+    {
+      "n": 2,
+      "x": 536,
+      "y": 207,
+      "w": 720,
+      "h": 24,
+      "label": "Read the protection note."
+    }
+  ]
+}

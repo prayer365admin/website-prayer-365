@@ -1,0 +1,30 @@
+{
+  "image": "UAT-WEB-13.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 192,
+      "y": 90,
+      "w": 572,
+      "h": 32,
+      "label": "Read the prayer title and the audio line."
+    },
+    {
+      "n": 2,
+      "x": 144,
+      "y": 459,
+      "w": 755,
+      "h": 73,
+      "label": "Read the introductions section."
+    },
+    {
+      "n": 3,
+      "x": 951,
+      "y": 744,
+      "w": 258,
+      "h": 56,
+      "label": "Read the related prayers block."
+    }
+  ]
+}

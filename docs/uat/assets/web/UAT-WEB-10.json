@@ -1,0 +1,30 @@
+{
+  "image": "UAT-WEB-10.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 200,
+      "y": 350,
+      "w": 560,
+      "h": 32,
+      "label": "Read the greeting and the featured prayer block."
+    },
+    {
+      "n": 2,
+      "x": 467,
+      "y": 15,
+      "w": 113,
+      "h": 32,
+      "label": "Read the daily prayer entry."
+    },
+    {
+      "n": 3,
+      "x": 458,
+      "y": 826,
+      "w": 230,
+      "h": 28,
+      "label": "Use the Find Churches action on the page."
+    }
+  ]
+}

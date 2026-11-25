@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-41.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 1171,
+      "y": 90,
+      "w": 245,
+      "h": 40,
+      "label": "Open Announcements from the church sidebar."
+    },
+    {
+      "n": 2,
+      "x": 316,
+      "y": 214,
+      "w": 88,
+      "h": 24,
+      "label": "Read the status filter above the table."
+    },
+    {
+      "n": 3,
+      "x": 304,
+      "y": 295,
+      "w": 308,
+      "h": 65,
+      "label": "Read the first announcement row."
+    }
+  ]
+}

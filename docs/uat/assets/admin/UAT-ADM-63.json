@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-63.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 361,
+      "y": 185,
+      "w": 236,
+      "h": 32,
+      "label": "Open Central then Countries."
+    },
+    {
+      "n": 2,
+      "x": 305,
+      "y": 272,
+      "w": 1110,
+      "h": 65,
+      "label": "Read the first rows with code and status."
+    },
+    {
+      "n": 3,
+      "x": 361,
+      "y": 185,
+      "w": 236,
+      "h": 32,
+      "label": "Type a country name to narrow the table."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "image": "UAT-ADM-03.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 917,
+      "y": 334,
+      "w": 383,
+      "h": 25,
+      "label": "Type the staff email in the first field."
+    },
+    {
+      "n": 2,
+      "x": 917,
+      "y": 432,
+      "w": 355,
+      "h": 25,
+      "label": "Type a wrong password in the second field."
+    },
+    {
+      "n": 3,
+      "x": 871,
+      "y": 617,
+      "w": 446,
+      "h": 48,
+      "label": "Click the sign-in button."
+    },
+    {
+      "n": 4,
+      "x": 871,
+      "y": 535,
+      "w": 446,
+      "h": 42,
+      "label": "Read the error message above the form."
+    }
+  ]
+}

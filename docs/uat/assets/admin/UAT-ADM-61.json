@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-61.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 366,
+      "y": 214,
+      "w": 230,
+      "h": 32,
+      "label": "Open Central then Churches."
+    },
+    {
+      "n": 2,
+      "x": 304,
+      "y": 148,
+      "w": 843,
+      "h": 21,
+      "label": "Read the status column of the first row."
+    },
+    {
+      "n": 3,
+      "x": 1257,
+      "y": 122,
+      "w": 159,
+      "h": 40,
+      "label": "Read the New Church action."
+    }
+  ]
+}

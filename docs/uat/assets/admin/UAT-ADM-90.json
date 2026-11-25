@@ -1,0 +1,38 @@
+{
+  "image": "UAT-ADM-90.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 304,
+      "y": 90,
+      "w": 491,
+      "h": 32,
+      "label": "Open Customers from the sidebar."
+    },
+    {
+      "n": 2,
+      "x": 685,
+      "y": 236,
+      "w": 160,
+      "h": 57,
+      "label": "Read the columns of the table."
+    },
+    {
+      "n": 3,
+      "x": 235,
+      "y": 293,
+      "w": 1205,
+      "h": 73,
+      "label": "Read the first customer row."
+    },
+    {
+      "n": 4,
+      "x": 333,
+      "y": 187,
+      "w": 236,
+      "h": 24,
+      "label": "Search for a customer by email."
+    }
+  ]
+}

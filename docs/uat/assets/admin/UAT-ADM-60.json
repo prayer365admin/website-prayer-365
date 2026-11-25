@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-60.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 16,
+      "y": 158,
+      "w": 247,
+      "h": 40,
+      "label": "Open Central then Overview."
+    },
+    {
+      "n": 2,
+      "x": 884,
+      "y": 171,
+      "w": 234,
+      "h": 18,
+      "label": "Read the four review counters."
+    },
+    {
+      "n": 3,
+      "x": 1202,
+      "y": 354,
+      "w": 158,
+      "h": 20,
+      "label": "Read the Navigate to shortcuts."
+    }
+  ]
+}

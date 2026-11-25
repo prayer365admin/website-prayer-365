@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-70.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 620,
+      "y": 185,
+      "w": 89,
+      "h": 21,
+      "label": "Open Central then Voice Profiles."
+    },
+    {
+      "n": 2,
+      "x": 779,
+      "y": 185,
+      "w": 80,
+      "h": 21,
+      "label": "Read the two tabs."
+    },
+    {
+      "n": 3,
+      "x": 350,
+      "y": 179,
+      "w": 238,
+      "h": 32,
+      "label": "Read the search field above the table."
+    }
+  ]
+}

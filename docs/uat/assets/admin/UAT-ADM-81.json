@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-81.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 1261,
+      "y": 90,
+      "w": 155,
+      "h": 40,
+      "label": "Open Roles under User Management."
+    },
+    {
+      "n": 2,
+      "x": 304,
+      "y": 207,
+      "w": 1112,
+      "h": 65,
+      "label": "Read the first rows: number, name and type."
+    },
+    {
+      "n": 3,
+      "x": 854,
+      "y": 227,
+      "w": 68,
+      "h": 24,
+      "label": "Read the action column of a system role."
+    }
+  ]
+}

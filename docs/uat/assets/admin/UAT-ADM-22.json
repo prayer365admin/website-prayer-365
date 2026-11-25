@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-22.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 337,
+      "y": 284,
+      "w": 1046,
+      "h": 48,
+      "label": "Click New Prayer on the Prayers page, then type a title in the first field."
+    },
+    {
+      "n": 2,
+      "x": 397,
+      "y": 189,
+      "w": 111,
+      "h": 17,
+      "label": "Open the Audio & Publication block and read its options."
+    },
+    {
+      "n": 3,
+      "x": 1234,
+      "y": 735,
+      "w": 149,
+      "h": 48,
+      "label": "Save the prayer with the Save action."
+    }
+  ]
+}

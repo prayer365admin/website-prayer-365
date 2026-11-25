@@ -1,0 +1,38 @@
+{
+  "image": "UAT-ADM-64.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 45,
+      "y": 462,
+      "w": 211,
+      "h": 21,
+      "label": "Open Central then Prayers."
+    },
+    {
+      "n": 2,
+      "x": 304,
+      "y": 124,
+      "w": 1112,
+      "h": 21,
+      "label": "Read the sending rule under the title."
+    },
+    {
+      "n": 3,
+      "x": 636,
+      "y": 348,
+      "w": 448,
+      "h": 148,
+      "label": "Check the empty state or the first row."
+    },
+    {
+      "n": 4,
+      "x": 1265,
+      "y": 161,
+      "w": 151,
+      "h": 40,
+      "label": "Read the New Prayer action."
+    }
+  ]
+}

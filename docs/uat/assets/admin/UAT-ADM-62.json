@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-62.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 369,
+      "y": 248,
+      "w": 151,
+      "h": 24,
+      "label": "Open Central then Hierarchy."
+    },
+    {
+      "n": 2,
+      "x": 410,
+      "y": 315,
+      "w": 123,
+      "h": 24,
+      "label": "Read the country and diocese nodes under the root."
+    },
+    {
+      "n": 3,
+      "x": 533,
+      "y": 441,
+      "w": 200,
+      "h": 24,
+      "label": "Open a church node inside the deanery."
+    }
+  ]
+}

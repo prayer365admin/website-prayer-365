@@ -1,0 +1,30 @@
+{
+  "image": "UAT-ADM-30.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 304,
+      "y": 194,
+      "w": 116,
+      "h": 24,
+      "label": "Open Requests for the church."
+    },
+    {
+      "n": 2,
+      "x": 452,
+      "y": 194,
+      "w": 204,
+      "h": 24,
+      "label": "Read the two classification tabs."
+    },
+    {
+      "n": 3,
+      "x": 316,
+      "y": 254,
+      "w": 138,
+      "h": 24,
+      "label": "Check the filters above the table."
+    }
+  ]
+}

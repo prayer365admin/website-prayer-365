@@ -1,0 +1,30 @@
+{
+  "image": "UAT-WEB-11.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 208,
+      "y": 90,
+      "w": 713,
+      "h": 32,
+      "label": "Read the directory title."
+    },
+    {
+      "n": 2,
+      "x": 228,
+      "y": 187,
+      "w": 548,
+      "h": 46,
+      "label": "Type a church name in the search field."
+    },
+    {
+      "n": 3,
+      "x": 168,
+      "y": 330,
+      "w": 321,
+      "h": 30,
+      "label": "Read the featured congregations block."
+    }
+  ]
+}

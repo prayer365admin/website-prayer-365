@@ -1,0 +1,30 @@
+{
+  "image": "UAT-WEB-14.png",
+  "viewport": [1440, 900],
+  "steps": [
+    {
+      "n": 1,
+      "x": 464,
+      "y": 201,
+      "w": 808,
+      "h": 27,
+      "label": "Read the member name and the profile heading."
+    },
+    {
+      "n": 2,
+      "x": 343,
+      "y": 115,
+      "w": 131,
+      "h": 18,
+      "label": "Read the membership line under the name."
+    },
+    {
+      "n": 3,
+      "x": 781,
+      "y": 90,
+      "w": 145,
+      "h": 15,
+      "label": "Read the assigned chaplain block."
+    }
+  ]
+}
