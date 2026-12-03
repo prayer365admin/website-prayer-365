@@ -174,7 +174,7 @@ export function ReviewPanel({ profile }: { profile: VoiceProfileDetail }) {
             <div className={styles.emptyText}>Last error: {profile.lastErrorCode}</div>
           )}
           {profile.lastErrorDetail && (
-            <div className="mt-1 text-[11px] leading-relaxed break-words whitespace-pre-wrap text-[#5C6370]">
+            <div className="mt-1 text-[11px] leading-relaxed break-words whitespace-pre-wrap text-neutral-600">
               Provider response: {profile.lastErrorDetail}
             </div>
           )}

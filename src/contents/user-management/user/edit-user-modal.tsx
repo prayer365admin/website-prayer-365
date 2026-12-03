@@ -203,9 +203,9 @@ function EditUserForm({
 
   return (
     <>
-      <div className="flex items-start justify-between px-6 pt-5 pb-3 border-b border-[#EEF2F7] flex-shrink-0">
+      <div className="flex items-start justify-between px-6 pt-5 pb-3 border-b border-neutral-100 flex-shrink-0">
         <div>
-          <Title level={5} className="!text-[16px] !font-semibold !text-[#0E203E] !mb-0.5">
+          <Title level={5} className="!text-[16px] !font-semibold !text-primary-900 !mb-0.5">
             Edit Scoped Role
           </Title>
           <span className="text-xs text-[#8F96A3]">
@@ -216,7 +216,7 @@ function EditUserForm({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="w-8 h-8 rounded-lg border border-[#DDE0E4] bg-white flex items-center justify-center text-[#5C6370] hover:text-[#0E203E] hover:border-[#B0B6BF] transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg border border-neutral-200 bg-white flex items-center justify-center text-neutral-600 hover:text-primary-900 hover:border-neutral-500 transition-colors cursor-pointer"
         >
           <CloseOutlined className="text-sm" />
         </button>
@@ -224,7 +224,7 @@ function EditUserForm({
 
       <div className={`flex-1 overflow-y-auto px-6 py-3 flex flex-col gap-3 ${s.bodyScroll}`}>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="edit-user-name" className="text-sm font-semibold text-[#393E46]">
+          <label htmlFor="edit-user-name" className="text-sm font-semibold text-neutral-700">
             Name
           </label>
           <Input
@@ -232,12 +232,12 @@ function EditUserForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Pastor Daniel Carter"
-            className="!h-10 !rounded-lg !border-[#DDE0E4] !text-sm text-[#0E203E]"
+            className="!h-10 !rounded-lg !border-neutral-200 !text-sm text-primary-900"
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="edit-user-email" className="text-sm font-semibold text-[#393E46]">
+          <label htmlFor="edit-user-email" className="text-sm font-semibold text-neutral-700">
             Email
           </label>
           <Input
@@ -246,21 +246,21 @@ function EditUserForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="d.carter@gracecommunity.org.uk"
-            className="!h-10 !rounded-lg !border-[#DDE0E4] !text-sm text-[#0E203E]"
+            className="!h-10 !rounded-lg !border-neutral-200 !text-sm text-primary-900"
           />
         </div>
 
-        <div className="flex gap-4 rounded-xl border border-[#EEF2F7] bg-[#FAFBFE] p-3 items-center">
+        <div className="flex gap-4 rounded-xl border border-neutral-100 bg-neutral-50 p-3 items-center">
           <Avatar
             src={photoUrl ?? undefined}
             size={100}
             shape="square"
-            className="rounded-xl flex-shrink-0 !w-[100px] !h-[100px] !leading-[100px] !text-3xl object-cover border border-[#EEF2F7]"
+            className="rounded-xl flex-shrink-0 !w-[100px] !h-[100px] !leading-[100px] !text-3xl object-cover border border-neutral-100"
           >
             {initial}
           </Avatar>
           <div className="flex flex-col justify-between gap-3 flex-1">
-            <p className="text-xs text-[#393E46] !m-0 leading-relaxed">
+            <p className="text-xs text-neutral-700 !m-0 leading-relaxed">
               Your profile picture and sacramental affiliation name are visible to prayer group
               leaders, fellowship coordinators, and pastoral clergy.
             </p>
@@ -288,12 +288,12 @@ function EditUserForm({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="edit-user-role" className="text-sm font-semibold text-[#393E46]">
+          <label htmlFor="edit-user-role" className="text-sm font-semibold text-neutral-700">
             Supported Canonical Role
           </label>
           <Select
             id="edit-user-role"
-            className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#DDE0E4] [&_.ant-select-selection-item]:!leading-[40px]"
+            className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-neutral-200 [&_.ant-select-selection-item]:!leading-[40px]"
             value={roleId}
             onChange={(val) => setRoleId(val)}
             options={roleOptions}
@@ -302,9 +302,9 @@ function EditUserForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-semibold text-[#393E46]">Active scope assignments</label>
+          <label className="text-sm font-semibold text-neutral-700">Active scope assignments</label>
           {!assignments || assignments.length === 0 ? (
-            <p className="m-0 text-xs text-[#5C6370]">No active scope assignment.</p>
+            <p className="m-0 text-xs text-neutral-600">No active scope assignment.</p>
           ) : (
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {assignments.map((assignment) => {
@@ -312,13 +312,13 @@ function EditUserForm({
                 return (
                   <li
                     key={assignment.id}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-[#EEF2F7] bg-[#FAFBFE] px-3 py-2"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-neutral-100 bg-neutral-50 px-3 py-2"
                   >
                     <div className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-semibold text-[#0E203E]">
+                      <span className="truncate text-sm font-semibold text-primary-900">
                         {assignment.org_node_name}
                       </span>
-                      <span className="text-xs text-[#5C6370]">
+                      <span className="text-xs text-neutral-600">
                         {nodeKind ? `${KIND_LABEL[nodeKind] ?? nodeKind} · ` : ''}
                         {assignment.role_key}
                       </span>
@@ -328,14 +328,14 @@ function EditUserForm({
                         <button
                           type="button"
                           onClick={() => handleRevokeScope(assignment.id)}
-                          className="h-8 rounded-lg bg-[#FDE8E8] px-3 text-xs font-semibold text-[#B42318] hover:bg-[#FBD5D5]"
+                          className="h-8 rounded-lg bg-danger-50 px-3 text-xs font-semibold text-danger-700 hover:bg-danger-200"
                         >
                           Confirm revoke
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmRevokeId(null)}
-                          className="h-8 rounded-lg border border-[#DDE0E4] bg-white px-3 text-xs font-semibold text-[#5C6370]"
+                          className="h-8 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-600"
                         >
                           Cancel
                         </button>
@@ -344,7 +344,7 @@ function EditUserForm({
                       <button
                         type="button"
                         onClick={() => setConfirmRevokeId(assignment.id)}
-                        className="h-8 flex-shrink-0 rounded-lg border border-[#DDE0E4] bg-white px-3 text-xs font-semibold text-[#5C6370] hover:border-[#B0B6BF] hover:text-[#0E203E]"
+                        className="h-8 flex-shrink-0 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-600 hover:border-neutral-500 hover:text-primary-900"
                       >
                         Revoke
                       </button>
@@ -357,10 +357,10 @@ function EditUserForm({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-semibold text-[#393E46]">Assign a new scope</label>
+          <label className="text-sm font-semibold text-neutral-700">Assign a new scope</label>
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
-              <span className="text-xs text-[#5C6370]">Province / Region</span>
+              <span className="text-xs text-neutral-600">Province / Region</span>
               <Select
                 id="edit-user-province"
                 allowClear
@@ -373,11 +373,11 @@ function EditUserForm({
                   setChurchNodeId(undefined)
                 }}
                 options={provinceOptions}
-                className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#DDE0E4] [&_.ant-select-selection-item]:!leading-[40px]"
+                className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-neutral-200 [&_.ant-select-selection-item]:!leading-[40px]"
               />
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-xs text-[#5C6370]">Diocese</span>
+              <span className="text-xs text-neutral-600">Diocese</span>
               <Select
                 id="edit-user-diocese"
                 allowClear
@@ -389,11 +389,11 @@ function EditUserForm({
                   setChurchNodeId(undefined)
                 }}
                 options={dioceseOptions}
-                className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#DDE0E4] [&_.ant-select-selection-item]:!leading-[40px]"
+                className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-neutral-200 [&_.ant-select-selection-item]:!leading-[40px]"
               />
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-xs text-[#5C6370]">Deanery</span>
+              <span className="text-xs text-neutral-600">Deanery</span>
               <Select
                 id="edit-user-deanery"
                 allowClear
@@ -404,11 +404,11 @@ function EditUserForm({
                   setChurchNodeId(undefined)
                 }}
                 options={deaneryOptions}
-                className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#DDE0E4] [&_.ant-select-selection-item]:!leading-[40px]"
+                className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-neutral-200 [&_.ant-select-selection-item]:!leading-[40px]"
               />
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-xs text-[#5C6370]">Church</span>
+              <span className="text-xs text-neutral-600">Church</span>
               <Select
                 id="edit-user-church"
                 allowClear
@@ -416,12 +416,12 @@ function EditUserForm({
                 value={churchNodeId}
                 onChange={(val) => setChurchNodeId(val)}
                 options={churchOptions}
-                className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#DDE0E4] [&_.ant-select-selection-item]:!leading-[40px]"
+                className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-neutral-200 [&_.ant-select-selection-item]:!leading-[40px]"
               />
             </div>
           </div>
           {pastorScopeInvalid && (
-            <p className="m-0 text-xs text-[#B42318]">
+            <p className="m-0 text-xs text-danger-700">
               A pastor assignment must target a church. Choose the deanery, then the church.
             </p>
           )}
@@ -429,7 +429,7 @@ function EditUserForm({
             type="button"
             onClick={handleGrantScope}
             disabled={!selectedNodeId || !selectedRole || pastorScopeInvalid || granting}
-            className="mt-1 h-9 rounded-lg bg-[#E6EDFB] px-4 text-sm font-semibold text-[#2555A7] hover:bg-[#D5E3F9] disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-1 h-9 rounded-lg bg-primary-150 px-4 text-sm font-semibold text-primary-700 hover:bg-primary-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {granting ? 'Granting…' : 'Grant scope'}
           </button>
@@ -438,11 +438,11 @@ function EditUserForm({
         <PermittedModules permissions={currentPermissions} />
       </div>
 
-      <div className="flex justify-between items-center px-6 py-3 border-t border-[#EEF2F7] bg-white flex-shrink-0">
+      <div className="flex justify-between items-center px-6 py-3 border-t border-neutral-100 bg-white flex-shrink-0">
         <button
           type="button"
           onClick={onClose}
-          className="h-10 px-4 rounded-lg bg-[#E6EDFB] text-[#2555A7] font-semibold text-sm hover:bg-[#D5E3F9] transition-colors cursor-pointer"
+          className="h-10 px-4 rounded-lg bg-primary-150 text-primary-700 font-semibold text-sm hover:bg-primary-100 transition-colors cursor-pointer"
         >
           Cancel
         </button>
