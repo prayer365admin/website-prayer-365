@@ -111,6 +111,27 @@ describe('createRoleAssignment', () => {
     expect(CREATE_ROLE_ASSIGNMENT).not.toHaveBeenCalled()
   })
 
+  it('rejects a pastor assignment above the church node (422)', async () => {
+    vi.mocked(GET_ROLE_BY_KEY).mockResolvedValue({
+      id: 'r_pastor',
+      name: 'prayer_pastor',
+      permission: [{ subject: 'prayer_church', actions: 'read', scope: 'ANY' }],
+    } as never)
+    vi.mocked(GET_USER_BY_ID).mockResolvedValue(user as never)
+    vi.mocked(GET_ORG_NODE_BY_ID).mockResolvedValue(node as never) // COUNTRY
+    vi.mocked(GET_ACTIVE_ASSIGNMENT).mockResolvedValue(null as never)
+    vi.mocked(GET_USER_SCOPE_DATA).mockResolvedValue({ roles: actorFullRoles } as never)
+
+    await expect(
+      createRoleAssignment({
+        payload: { userId: 'u2', roleKey: 'prayer_pastor', orgNodeId: 'n1' },
+        actorId: 'actor',
+        requestId: 'r',
+      }),
+    ).rejects.toMatchObject({ code: 422, error_code: 'PASTOR_SCOPE_REQUIRES_CHURCH' })
+    expect(CREATE_ROLE_ASSIGNMENT).not.toHaveBeenCalled()
+  })
+
   it('rejects privilege escalation (403) when actor lacks a grant the target role has', async () => {
     vi.mocked(GET_ROLE_BY_KEY).mockResolvedValue(adminGrantingRole as never)
     vi.mocked(GET_USER_BY_ID).mockResolvedValue(user as never)

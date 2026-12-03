@@ -178,6 +178,33 @@ describe('updateUser', () => {
     await updateUser({ user_id: 'u1', payload: { name: 'B' } })
     expect(UPDATE_USER).toHaveBeenCalledWith({ user_id: 'u1', payload: { name: 'B' } })
   })
+
+  it('rejects an email already owned by another account (409 EMAIL_IN_USE)', async () => {
+    vi.mocked(GET_USER_BY_EMAIL).mockResolvedValue({ id: 'u2', email: 'taken@x.com' } as never)
+    await expect(
+      updateUser({ user_id: 'u1', payload: { email: 'taken@x.com' } }),
+    ).rejects.toMatchObject({ code: 409, error_code: 'EMAIL_IN_USE' })
+    expect(UPDATE_USER).not.toHaveBeenCalled()
+  })
+
+  it('allows re-saving the same email on the same account', async () => {
+    vi.mocked(GET_USER_BY_EMAIL).mockResolvedValue({ id: 'u1', email: 'same@x.com' } as never)
+    await updateUser({ user_id: 'u1', payload: { email: 'same@x.com' } })
+    expect(UPDATE_USER).toHaveBeenCalledWith({
+      user_id: 'u1',
+      payload: { email: 'same@x.com' },
+    })
+  })
+
+  it('maps a unique-constraint race to the same 409', async () => {
+    vi.mocked(GET_USER_BY_EMAIL).mockResolvedValue(null as never)
+    vi.mocked(UPDATE_USER).mockRejectedValue(
+      Object.assign(new Error('Unique constraint failed'), { code: 'P2002' }),
+    )
+    await expect(
+      updateUser({ user_id: 'u1', payload: { email: 'raced@x.com' } }),
+    ).rejects.toMatchObject({ code: 409, error_code: 'EMAIL_IN_USE' })
+  })
 })
 
 describe('super-admin scope assignment (tenancy layer)', () => {

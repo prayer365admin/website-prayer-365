@@ -23,6 +23,14 @@ import { PermittedModules } from './permitted-modules'
 
 const { Title } = Typography
 
+const KIND_LABEL: Record<string, string> = {
+  GLOBAL: 'Global',
+  COUNTRY: 'Country',
+  DIOCESE: 'Diocese',
+  DEANERY: 'Deanery',
+  CHURCH: 'Church',
+}
+
 export interface EditUserModalProps {
   open: boolean
   userId: string | null
@@ -41,6 +49,7 @@ interface EditUserFormProps {
     roleKey: string
     orgNodeId: string
   }) => Promise<unknown>
+  onRevokeAssignment: (assignmentId: string) => Promise<unknown>
   onClose: () => void
   onSaved: () => void
 }
@@ -52,21 +61,11 @@ function EditUserForm({
   tree,
   onUpdate,
   onCreateAssignment,
+  onRevokeAssignment,
   onClose,
   onSaved,
 }: EditUserFormProps) {
   const flatNodes = useMemo(() => flattenHierarchy(tree ?? []), [tree])
-  const assignedNode = useMemo(
-    () => flatNodes.find((n) => n.id === assignments?.[0]?.org_node_id),
-    [flatNodes, assignments],
-  )
-  const initialProvinceId =
-    assignedNode?.kind === 'COUNTRY'
-      ? assignedNode.id
-      : assignedNode?.kind === 'DIOCESE'
-        ? (assignedNode.parentId ?? undefined)
-        : undefined
-  const initialDioceseId = assignedNode?.kind === 'DIOCESE' ? assignedNode.id : undefined
 
   const [name, setName] = useState(user.name ?? '')
   const [email, setEmail] = useState(user.email ?? '')
@@ -80,9 +79,13 @@ function EditUserForm({
   const [photoRemoved, setPhotoRemoved] = useState(false)
   const [photoChanged, setPhotoChanged] = useState(false)
   const { onUpload: onUploadAvatar } = useMediaUpload({ purpose: 'USER_AVATAR' })
-  const [provinceId, setProvinceId] = useState<string | undefined>(initialProvinceId)
-  const [dioceseId, setDioceseId] = useState<string | undefined>(initialDioceseId)
+  const [provinceId, setProvinceId] = useState<string | undefined>(undefined)
+  const [dioceseId, setDioceseId] = useState<string | undefined>(undefined)
+  const [deaneryId, setDeaneryId] = useState<string | undefined>(undefined)
+  const [churchNodeId, setChurchNodeId] = useState<string | undefined>(undefined)
+  const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [granting, setGranting] = useState(false)
 
   const countries = useMemo(() => flatNodes.filter((n) => n.kind === 'COUNTRY'), [flatNodes])
   const dioceses = useMemo(() => {
@@ -90,9 +93,27 @@ function EditUserForm({
     if (!provinceId) return allDioceses
     return allDioceses.filter((d) => d.parentId === provinceId)
   }, [flatNodes, provinceId])
-
+  const deaneries = useMemo(() => {
+    const allDeaneries = flatNodes.filter((n) => n.kind === 'DEANERY')
+    if (!dioceseId) return allDeaneries
+    return allDeaneries.filter((d) => d.parentId === dioceseId)
+  }, [flatNodes, dioceseId])
+  const churchNodes = useMemo(() => {
+    const allChurches = flatNodes.filter((n) => n.kind === 'CHURCH')
+    if (!deaneryId) return allChurches
+    return allChurches.filter((c) => c.parentId === deaneryId)
+  }, [flatNodes, deaneryId])
+  const selectedNodeId = churchNodeId ?? deaneryId ?? dioceseId ?? provinceId
   const selectedRole = useMemo(() => roles?.find((r) => r.id === roleId), [roles, roleId])
   const currentPermissions = useMemo(() => selectedRole?.permission ?? [], [selectedRole])
+  const selectedNodeKind = useMemo(
+    () => flatNodes.find((n) => n.id === selectedNodeId)?.kind,
+    [flatNodes, selectedNodeId],
+  )
+  const pastorScopeInvalid =
+    selectedRole?.name === 'prayer_pastor' &&
+    Boolean(selectedNodeId) &&
+    selectedNodeKind !== 'CHURCH'
 
   const roleOptions = useMemo(
     () => (roles ?? []).map((r) => ({ label: r.name, value: r.id })),
@@ -108,6 +129,37 @@ function EditUserForm({
     () => dioceses.map((d) => ({ label: d.name, value: d.id })),
     [dioceses],
   )
+  const deaneryOptions = useMemo(
+    () => deaneries.map((d) => ({ label: d.name, value: d.id })),
+    [deaneries],
+  )
+  const churchOptions = useMemo(
+    () => churchNodes.map((c) => ({ label: c.name, value: c.id })),
+    [churchNodes],
+  )
+
+  const handleGrantScope = async () => {
+    if (!selectedNodeId || !selectedRole) return
+    setGranting(true)
+    try {
+      await onCreateAssignment({
+        userId: user.id,
+        roleKey: selectedRole.name,
+        orgNodeId: selectedNodeId,
+      })
+      setProvinceId(undefined)
+      setDioceseId(undefined)
+      setDeaneryId(undefined)
+      setChurchNodeId(undefined)
+    } finally {
+      setGranting(false)
+    }
+  }
+
+  const handleRevokeScope = async (assignmentId: string) => {
+    await onRevokeAssignment(assignmentId)
+    setConfirmRevokeId(null)
+  }
 
   const handlePhotoUpload = async (file: File) => {
     const result = await onUploadAvatar(file)
@@ -139,16 +191,7 @@ function EditUserForm({
         payload.profile_asset_id = photoRemoved ? null : photoAssetId
       }
       await onUpdate(payload)
-
-      if (provinceId && dioceseId) {
-        const currentAssignment = assignments?.[0]
-        const currentOrgId = currentAssignment?.org_node_id
-        if (currentOrgId !== dioceseId && currentOrgId !== provinceId) {
-          const roleKey = selectedRole?.name ?? 'prayer_church_admin'
-          await onCreateAssignment({ userId: user.id, roleKey, orgNodeId: dioceseId })
-        }
-      }
-
+      // Scope changes are explicit actions below; Save only touches identity.
       onSaved()
       onClose()
     } finally {
@@ -258,19 +301,76 @@ function EditUserForm({
           />
         </div>
 
+        <div className="flex flex-col gap-2">
+          <label className="text-sm font-semibold text-[#393E46]">Active scope assignments</label>
+          {!assignments || assignments.length === 0 ? (
+            <p className="m-0 text-xs text-[#5C6370]">No active scope assignment.</p>
+          ) : (
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {assignments.map((assignment) => {
+                const nodeKind = flatNodes.find((n) => n.id === assignment.org_node_id)?.kind
+                return (
+                  <li
+                    key={assignment.id}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-[#EEF2F7] bg-[#FAFBFE] px-3 py-2"
+                  >
+                    <div className="flex min-w-0 flex-col">
+                      <span className="truncate text-sm font-semibold text-[#0E203E]">
+                        {assignment.org_node_name}
+                      </span>
+                      <span className="text-xs text-[#5C6370]">
+                        {nodeKind ? `${KIND_LABEL[nodeKind] ?? nodeKind} · ` : ''}
+                        {assignment.role_key}
+                      </span>
+                    </div>
+                    {confirmRevokeId === assignment.id ? (
+                      <div className="flex flex-shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleRevokeScope(assignment.id)}
+                          className="h-8 rounded-lg bg-[#FDE8E8] px-3 text-xs font-semibold text-[#B42318] hover:bg-[#FBD5D5]"
+                        >
+                          Confirm revoke
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmRevokeId(null)}
+                          className="h-8 rounded-lg border border-[#DDE0E4] bg-white px-3 text-xs font-semibold text-[#5C6370]"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmRevokeId(assignment.id)}
+                        className="h-8 flex-shrink-0 rounded-lg border border-[#DDE0E4] bg-white px-3 text-xs font-semibold text-[#5C6370] hover:border-[#B0B6BF] hover:text-[#0E203E]"
+                      >
+                        Revoke
+                      </button>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-semibold text-[#393E46]">Jurisdictional Boundary</label>
+          <label className="text-sm font-semibold text-[#393E46]">Assign a new scope</label>
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
               <span className="text-xs text-[#5C6370]">Province / Region</span>
               <Select
                 id="edit-user-province"
                 allowClear
-                placeholder="United Kingdom"
+                placeholder="Choose country"
                 value={provinceId}
                 onChange={(val) => {
                   setProvinceId(val)
                   setDioceseId(undefined)
+                  setDeaneryId(undefined)
+                  setChurchNodeId(undefined)
                 }}
                 options={provinceOptions}
                 className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#DDE0E4] [&_.ant-select-selection-item]:!leading-[40px]"
@@ -281,14 +381,58 @@ function EditUserForm({
               <Select
                 id="edit-user-diocese"
                 allowClear
-                placeholder="Diocese of London"
+                placeholder="Choose diocese"
                 value={dioceseId}
-                onChange={(val) => setDioceseId(val)}
+                onChange={(val) => {
+                  setDioceseId(val)
+                  setDeaneryId(undefined)
+                  setChurchNodeId(undefined)
+                }}
                 options={dioceseOptions}
                 className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#DDE0E4] [&_.ant-select-selection-item]:!leading-[40px]"
               />
             </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-xs text-[#5C6370]">Deanery</span>
+              <Select
+                id="edit-user-deanery"
+                allowClear
+                placeholder="Choose deanery"
+                value={deaneryId}
+                onChange={(val) => {
+                  setDeaneryId(val)
+                  setChurchNodeId(undefined)
+                }}
+                options={deaneryOptions}
+                className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#DDE0E4] [&_.ant-select-selection-item]:!leading-[40px]"
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-xs text-[#5C6370]">Church</span>
+              <Select
+                id="edit-user-church"
+                allowClear
+                placeholder="Choose church"
+                value={churchNodeId}
+                onChange={(val) => setChurchNodeId(val)}
+                options={churchOptions}
+                className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#DDE0E4] [&_.ant-select-selection-item]:!leading-[40px]"
+              />
+            </div>
           </div>
+          {pastorScopeInvalid && (
+            <p className="m-0 text-xs text-[#B42318]">
+              A pastor assignment must target a church. Choose the deanery, then the church.
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={handleGrantScope}
+            disabled={!selectedNodeId || !selectedRole || pastorScopeInvalid || granting}
+            className="mt-1 h-9 rounded-lg bg-[#E6EDFB] px-4 text-sm font-semibold text-[#2555A7] hover:bg-[#D5E3F9] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {granting ? 'Granting…' : 'Grant scope'}
+          </button>
         </div>
 
         <PermittedModules permissions={currentPermissions} />
@@ -325,7 +469,11 @@ function EditUserForm({
 export default function EditUserModal({ open, userId, onClose, onSaved }: EditUserModalProps) {
   const { data: userData, loading: userLoading, onUpdate } = useUser(userId ?? '')
   const { data: roles } = useRoles({ queryString: '', enableFetch: open })
-  const { data: assignments, onCreate: onCreateAssignment } = useRoleAssignments({
+  const {
+    data: assignments,
+    onCreate: onCreateAssignment,
+    onRevoke: onRevokeAssignment,
+  } = useRoleAssignments({
     userId: userId ?? undefined,
     enableFetch: open && Boolean(userId),
   })
@@ -376,6 +524,7 @@ export default function EditUserModal({ open, userId, onClose, onSaved }: EditUs
           tree={tree}
           onUpdate={onUpdate}
           onCreateAssignment={onCreateAssignment}
+          onRevokeAssignment={onRevokeAssignment}
           onClose={onClose}
           onSaved={onSaved}
         />

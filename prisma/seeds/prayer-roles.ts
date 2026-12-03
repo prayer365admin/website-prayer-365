@@ -180,7 +180,13 @@ export const PRAYER_ROLES: PrayerRole[] = [
   },
   {
     name: 'prayer_pastor',
-    grants: [{ subject: 'prayer_voice_submission', actions: 'read,create,update', scope: 'OWN' }],
+    // Church read is the entry point: Dashboard, My Churches and the church
+    // detail route all need it. The tenancy assignment at the church node keeps
+    // the reach to that one church (P365-ACCESS-01).
+    grants: [
+      { subject: 'prayer_church', actions: 'read', scope: 'ANY' },
+      { subject: 'prayer_voice_submission', actions: 'read,create,update', scope: 'OWN' },
+    ],
   },
   {
     name: 'prayer_request_reader',

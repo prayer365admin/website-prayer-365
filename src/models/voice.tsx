@@ -178,6 +178,7 @@ export const VoiceProfileListItemSchema = z.object({
   replacesProfileId: z.string().nullable(),
   requiresVerification: z.boolean().nullable(),
   lastErrorCode: z.string().nullable(),
+  lastErrorDetail: z.string().nullable(),
   samples: z.array(VoiceProfileSampleSchema),
   timeline: z
     .array(
@@ -213,6 +214,7 @@ export type VoiceProfileListItem = {
   replacesProfileId: string | null
   requiresVerification: boolean | null
   lastErrorCode: string | null
+  lastErrorDetail: string | null
   samples: VoiceProfileSample[]
   /** Audit-log history, oldest first (lists + central detail; omitted on write responses). */
   timeline?: VoiceTimelineEvent[]

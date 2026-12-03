@@ -313,7 +313,40 @@ export const updateUser = async ({
     safePayload.password = await hashSecret({ secret: `${password}` })
   }
 
-  const result = await UPDATE_USER({ user_id: user_id, payload: safePayload })
+  // A unique-email collision is an expected identity conflict, not a crash: the
+  // operational address often already belongs to a Customer row of the same
+  // person (P365-ACCESS-01). Report it as 409 with an actionable message.
+  if (safePayload.email) {
+    const owner = await GET_USER_BY_EMAIL({ email: safePayload.email })
+    if (owner && owner.id !== user_id) {
+      throw new GeneralError({
+        code: 409,
+        error: 'CONFLICT',
+        error_code: 'EMAIL_IN_USE',
+        details:
+          'That email already belongs to another account. Resolve the two identities before changing this address.',
+        fields: { email: 'Already used by another account.' },
+      })
+    }
+  }
+
+  let result
+  try {
+    result = await UPDATE_USER({ user_id: user_id, payload: safePayload })
+  } catch (error) {
+    // Race between the precheck and the write: the unique constraint still wins.
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') {
+      throw new GeneralError({
+        code: 409,
+        error: 'CONFLICT',
+        error_code: 'EMAIL_IN_USE',
+        details:
+          'That email already belongs to another account. Resolve the two identities before changing this address.',
+        fields: { email: 'Already used by another account.' },
+      })
+    }
+    throw error
+  }
   // D1 (plan 002): any password change invalidates outstanding mobile tokens — after the
   // write, so a failed write cannot end every session while keeping the old password.
   if (password) await INCREMENT_AUTH_VERSION({ user_id })

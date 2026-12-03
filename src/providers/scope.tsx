@@ -17,6 +17,13 @@ export interface OrgNodeRow {
  * plus the full org node table (administrative hierarchy is small) for the
  * guard to derive subtrees/ancestry in memory.
  */
+/**
+ * Roles whose tenancy is church-local by definition. An ancestor-node grant for
+ * one of these (the P365-SCOPE-02 stray diocese row) must not widen reach: the
+ * assignment stays visible in admin data but never authorizes above a church.
+ */
+const CHURCH_LOCAL_ROLES: Record<string, true> = { prayer_pastor: true }
+
 export const GET_USER_SCOPE_DATA = async ({
   userId,
 }: {
@@ -28,6 +35,10 @@ export const GET_USER_SCOPE_DATA = async ({
   })
 
   const nodes = await db.orgNode.findMany()
+  const nodeKind = new Map(nodes.map((n) => [n.id, n.kind]))
+  const effectiveAssignments = assignments.filter(
+    (a) => !CHURCH_LOCAL_ROLES[a.role.name] || nodeKind.get(a.org_node_id) === 'CHURCH',
+  )
 
   const ancestors = new Map<string, string[]>()
   const idToParent = new Map<string, string | null>(nodes.map((n) => [n.id, n.parent_id]))
@@ -42,12 +53,12 @@ export const GET_USER_SCOPE_DATA = async ({
   }
 
   return {
-    assignments: assignments.map((a) => ({
+    assignments: effectiveAssignments.map((a) => ({
       role_id: a.role_id,
       role_name: a.role.name,
       org_node_id: a.org_node_id,
     })),
-    roles: assignments.map((a) => a.role),
+    roles: effectiveAssignments.map((a) => a.role),
     ancestors,
     _orgNodes: nodes as OrgNodeRow[],
   }

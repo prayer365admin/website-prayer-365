@@ -309,6 +309,7 @@ const listItemFromRow = (p: VoiceProfileRow): VoiceProfileListItem => {
     replacesProfileId: p.replaces_profile_id,
     requiresVerification: p.requires_verification,
     lastErrorCode: p.last_error_code,
+    lastErrorDetail: p.last_error_detail,
     samples: p.samples.map((s) => ({
       assetId: s.asset_id,
       position: s.position,
@@ -913,7 +914,11 @@ export const SET_REGISTERING = ({
 }) =>
   db.voiceProfile.updateMany({
     where: { id: profileId, registration_state: { in: ['QUEUED', 'REGISTERING'] } },
-    data: { registration_state: 'REGISTERING', registration_attempt_id: attemptId },
+    data: {
+      registration_state: 'REGISTERING',
+      registration_attempt_id: attemptId,
+      last_error_detail: null,
+    },
   })
 
 /** Persist the provider voice immediately after create, before anything else can fail. */
@@ -936,16 +941,19 @@ export const SET_REGISTRATION_STATE = ({
   profileId,
   state,
   errorCode,
+  errorDetail,
 }: {
   profileId: string
   state: 'QUEUED' | 'REGISTRATION_UNKNOWN' | 'VERIFICATION_REQUIRED' | 'FAILED'
   errorCode?: string | null
+  errorDetail?: string | null
 }) =>
   db.voiceProfile.updateMany({
     where: { id: profileId, registration_state: NOT_DISABLED },
     data: {
       registration_state: state,
       ...(errorCode !== undefined ? { last_error_code: errorCode } : {}),
+      ...(errorDetail !== undefined ? { last_error_detail: errorDetail } : {}),
     },
   })
 
@@ -996,7 +1004,7 @@ export const FINALIZE_REGISTRATION_READY = ({
   db.$transaction(async (tx) => {
     const done = await tx.voiceProfile.updateMany({
       where: { id: profileId, review_state: 'APPROVED', registration_state: NOT_DISABLED },
-      data: { registration_state: 'READY', last_error_code: null },
+      data: { registration_state: 'READY', last_error_code: null, last_error_detail: null },
     })
     if (done.count === 0) return done
     await tx.churchPastor.updateMany({
@@ -1018,17 +1026,23 @@ export const FINALIZE_REGISTRATION_FAILED = ({
   profileId,
   churchId,
   errorCode,
+  errorDetail,
   requestId,
 }: {
   profileId: string
   churchId: string
   errorCode: string
+  errorDetail?: string | null
   requestId: string
 }) =>
   db.$transaction(async (tx) => {
     const done = await tx.voiceProfile.updateMany({
       where: { id: profileId, registration_state: NOT_DISABLED },
-      data: { registration_state: 'FAILED', last_error_code: errorCode },
+      data: {
+        registration_state: 'FAILED',
+        last_error_code: errorCode,
+        last_error_detail: errorDetail ?? null,
+      },
     })
     await auditWorker(tx, {
       churchId,
