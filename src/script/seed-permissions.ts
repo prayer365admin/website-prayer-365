@@ -11,6 +11,13 @@ import { seedRolePermissions } from '../../prisma/seeds/role-permission'
  * script when only the access tables must move.
  */
 async function main() {
+  // Print the target before the first write: staging and production are separate
+  // hosts, and dotenv never overrides an exported DATABASE_URL, so a stale shell
+  // can silently point a run at the wrong database.
+  const target = (process.env.DATABASE_URL ?? '').replace(/:\/\/[^@]*@/, '://***@').split('?')[0]
+  // eslint-disable-next-line no-console -- operator needs the target on stdout
+  console.log(`target: ${target}`)
+
   await seedPermission()
   await seedRolePermissions()
 

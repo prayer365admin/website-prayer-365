@@ -85,7 +85,7 @@ export const PRAYER_CATALOGUE: PrayerGrant[] = [
 
   // Staff / roles / permissions
   ...ANY_CRUD('prayer_administrator', 'read,create,update'),
-  ...ANY_CRUD('prayer_role', 'read,create,update'),
+  ...ANY_CRUD('prayer_role', 'read,create,update,delete'),
   ...ANY_CRUD('prayer_permission', 'read,update'),
   ...ANY_CRUD('prayer_role_assignment', 'read,create,delete'),
   { subject: 'prayer_notification_rule', actions: 'read,update', scope: 'ANY' },
@@ -182,9 +182,11 @@ export const PRAYER_ROLES: PrayerRole[] = [
     name: 'prayer_pastor',
     // Church read is the entry point: Dashboard, My Churches and the church
     // detail route all need it. The tenancy assignment at the church node keeps
-    // the reach to that one church (P365-ACCESS-01).
+    // the reach to that one church (P365-ACCESS-01). Prayer read lets the
+    // pastor open that church's prayer list without any write grant.
     grants: [
       { subject: 'prayer_church', actions: 'read', scope: 'ANY' },
+      { subject: 'prayer_prayer', actions: 'read', scope: 'ANY' },
       { subject: 'prayer_voice_submission', actions: 'read,create,update', scope: 'OWN' },
     ],
   },

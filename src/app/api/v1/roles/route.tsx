@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   try {
     const { session, permission } = await requiredAuth(req)
 
-    if (!permission.createAny('user_management_role').granted) {
+    if (!permission.createAny('prayer_role').granted) {
       return httpError(
         new GeneralError({
           code: 403,
@@ -94,7 +94,7 @@ registerPath({
 registerPath({
   path: '/roles',
   method: 'post',
-  summary: 'Create a role with its permission matrix (user_management_role create)',
+  summary: 'Create a role with its permission matrix (prayer_role create)',
   request: { body: RolePayloadCrateSchema },
   responses: [
     { status: 201, description: 'Role created' },

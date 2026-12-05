@@ -1,6 +1,7 @@
 'use client'
 
 import Tabs from '@/components/common/tabs'
+import { useAccessPermission } from '@/hooks/data/access-permission'
 import { useChurchProfile } from '@/hooks/data/church'
 import { useChurchPastors } from '@/hooks/data/pastor'
 import { useApproveText, useCreatePrayer, usePatchPrayer, usePrayer } from '@/hooks/data/prayer'
@@ -33,6 +34,12 @@ export default function ContentsChurchesPrayersEditor({
 }: PrayerEditorProps) {
   const router = useRouter()
   const isEdit = !!prayerId
+  const permission = useAccessPermission()
+  // A read-only role opens the prayer, never edits it.
+  const canEdit =
+    permission.createAny('prayer_prayer').granted ||
+    permission.updateAny('prayer_prayer').granted ||
+    permission.updateOwn('prayer_prayer').granted
   const [form] = Form.useForm<PrayerInput>()
   const [saved, setSaved] = useState<PrayerOutput | null>(null)
   const [featuredAsset, setFeaturedAsset] = useState<PrayerFeaturedAsset>({
@@ -105,7 +112,7 @@ export default function ContentsChurchesPrayersEditor({
           churchId={churchId}
           featuredAsset={featuredAsset}
           form={form}
-          formDisabled={formDisabled}
+          formDisabled={formDisabled || !canEdit}
           onSubmit={handleSubmit}
           profile={profile}
           saveLoading={createLoading || patchLoading}

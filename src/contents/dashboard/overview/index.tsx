@@ -1,6 +1,8 @@
 'use client'
 
 import LayoutIcon, { type LayoutIconName } from '@/components/common/layout-icon'
+import RegionSummaryPanel from '@/contents/dashboard/region-summary'
+import { useMyScopes } from '@/hooks/data/me'
 import { useCentralChurches } from '@/hooks/data/central'
 import { useChurchOverview, useChurches } from '@/hooks/data/church'
 import { useCentralPrayers } from '@/hooks/data/prayer'
@@ -372,8 +374,40 @@ function CentralOverview() {
   )
 }
 
+const REGION_ROLES = ['prayer_deanery_admin', 'prayer_diocese_admin', 'prayer_country_admin']
+
+/** Deanery, diocese and country accounts land on the numbers for their area. */
+function RegionOverview() {
+  const { scopes, loading } = useMyScopes()
+  // The first non-church scope is the region the account was bound to.
+  const scope = scopes.find((item) => item.kind !== 'CHURCH')
+
+  if (loading && !scope) {
+    return (
+      <div className="rounded-2xl bg-white p-4 shadow-[0px_1px_2px_rgba(0,0,0,0.05)]">
+        <p className="m-0 text-sm text-neutral-600">Loading your region…</p>
+      </div>
+    )
+  }
+
+  if (!scope) {
+    return (
+      <div className="rounded-2xl bg-white p-4 shadow-[0px_1px_2px_rgba(0,0,0,0.05)]">
+        <p className="m-0 text-sm text-neutral-600">
+          No region is assigned to this account. Ask a super admin to set the jurisdiction.
+        </p>
+      </div>
+    )
+  }
+
+  return <RegionSummaryPanel regionId={scope.orgNodeId} name={scope.name} />
+}
+
 export default function ContentsOverview({ variant }: Props) {
   const { data: session } = useSession()
   if (variant === 'central') return <CentralOverview />
-  return session?.user.role?.name === 'prayer_pastor' ? <PastorOverview /> : <StaffOverview />
+  const roleName = session?.user.role?.name
+  if (roleName === 'prayer_pastor') return <PastorOverview />
+  if (roleName && REGION_ROLES.includes(roleName)) return <RegionOverview />
+  return <StaffOverview />
 }

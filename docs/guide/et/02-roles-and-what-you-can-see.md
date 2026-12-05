@@ -4,13 +4,13 @@
 
 ## Mille jaoks see leht on
 
-Igal töötaja kontol on üks roll. Roll otsustab, milliseid kogudusi saate avada, milliseid andmeid lugeda ja millised nupud töötavad. See peatükk näitab kümmet rolli, mis platvormiga kaasas on, ja ausat reeglit tühjade tabelite taga: **külgmenüü näeb kõigile ühesugune välja, selle sees olevad andmed mitte.**
+Igal töötaja kontol on üks roll. Roll otsustab, milliseid kogudusi saate avada, milliseid andmeid lugeda ja millised nupud töötavad. See peatükk näitab kümmet rolli, mis platvormiga kaasas on, ja reeglit menüüde taga: **külgmenüü näitab ainult seda, mida teie roll saab kasutada, ja andmed selle sees on samamoodi piiratud.**
 
 ## Kes seda kasutada saab
 
 | Roll                | Kasutab seda peatükki, et                                  |
 | ------------------- | ---------------------------------------------------------- |
-| Kõik töötajad       | Mõista, miks menüü on nähtav, kuid tühi                    |
+| Kõik töötajad       | Mõista, miks mõni menüükirje teie rolli jaoks puudub       |
 | Superadministraator | Otsustada, millise rolli anda uuele töötajale (peatükk 12) |
 
 ## Enne alustamist
@@ -22,11 +22,11 @@ Igal töötaja kontol on üks roll. Roll otsustab, milliseid kogudusi saate avad
 
 ### Samm 1 — Võrrelge koguduse administraatorit superadministraatoriga
 
-Koguduse administraator näeb samu külgmenüü gruppe, kuid koguduste loendis on ainult üks kogudus ja teistele kogudustele vastatakse _"You don't have access to that church."_
+Koguduse administraator näeb ainult Dashboard, My Voice ja Churches — User Management ja Central on peidetud — ja koguduste loendis on üks kogudus. Teistele kogudustele vastatakse _"You don't have access to that church."_
 
 ![Koguduse administraatori külgmenüü ja töölaud](../assets/02-roles/01-sidebar-church-admin.png)
 
-1. Pange tähele külgmenüüd: Dashboard, My Voice, Churches, User Management, Central.
+1. Pange tähele külgmenüüd: Dashboard, My Voice, Churches. Ülejäänud grupid on selle rolli jaoks peidetud.
 2. Pange tähele päist: teie konto nimi ja teie roll.
 3. Loendurid kuuluvad nendele kogudustele, millega teie roll on seotud.
 
@@ -49,15 +49,15 @@ Pastor kasutab peamiselt **My Voice**; koguduse sisulehed on sõltuvalt õiguste
 
 | Roll (süsteemi nimi)            | Mille jaoks see on                                                                     |
 | ------------------------------- | -------------------------------------------------------------------------------------- |
-| `prayer_user`                   | Baasroll, administratiivset tööd ei ole                                                |
+| `prayer_user`                   | Mobiilirakenduse kliendi roll; töölauale juurdepääs puudub                             |
 | `prayer_request_reader`         | Ühe koguduse tavaliste palvesoovide lugemine                                           |
 | `prayer_private_request_reader` | Tavaliste **ja** privaatsete palvesoovide lugemine                                     |
-| `prayer_pastor`                 | Pastori konto: My Voice, koguduse sisu lugemine                                        |
+| `prayer_pastor`                 | Pastori konto: My Voice ning oma koguduse ja palvete lugemine                          |
 | `prayer_church_admin`           | Ühe koguduse haldamine: profiil, palved, sündmused, teadaanded, pöördumised, annetused |
-| `prayer_deanery_admin`          | Praostkonna koondvaade                                                                 |
-| `prayer_diocese_admin`          | Piiskopkonna koondvaade                                                                |
-| `prayer_country_admin`          | Riigi koondvaade                                                                       |
-| `prayer_global_admin`           | Globaalne koondvaade                                                                   |
+| `prayer_deanery_admin`          | Praostkonna arvud piirkonna ülevaatel                                                  |
+| `prayer_diocese_admin`          | Piiskopkonna arvud piirkonna ülevaatel                                                 |
+| `prayer_country_admin`          | Riigi arvud piirkonna ülevaatel                                                        |
+| `prayer_global_admin`           | Platvormiülene töö; mitte superadministraatori toimingud                               |
 | `administrator`                 | Superadministraator: kõik platvormil                                                   |
 
 ### Samm 5 — Lugege tühja tabelit õigesti
@@ -65,6 +65,7 @@ Pastor kasutab peamiselt **My Voice**; koguduse sisulehed on sõltuvalt õiguste
 | Mida näete                              | Mida see tähendab                                                           |
 | --------------------------------------- | --------------------------------------------------------------------------- |
 | Menüü avaneb, tabel ütleb "No data"     | Teie ulatuses ei ole kirjeid või teil ei ole nendele andmetele õigust       |
+| Menüükirje puudub                       | Teie rollil ei ole sellele lehele luba                                      |
 | "You don't have access to that church." | Kogudus on olemas, kuid teie roll ei ole sellega seotud                     |
 | Nupp on puudu                           | Teie rollil ei ole selleks tegevuseks luba                                  |
 | Leht näitab ainult loendureid `—`-ga    | Kogudus ei ole veel valitud; avage üks jaotisest **Churches → My Churches** |

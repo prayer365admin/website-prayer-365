@@ -19,7 +19,7 @@ It describes the product **as it runs today**. Where a screen is a placeholder o
 
 1. Read [00. Book map](00-index.md) — the full chapter list and the screenshot legend.
 2. Read [01. Getting started](01-getting-started.md) if you have never signed in.
-3. Read [02. Roles and what you can see](02-roles-and-what-you-can-see.md) — the sidebar looks the same for everyone; the data inside it does not.
+3. Read [02. Roles and what you can see](02-roles-and-what-you-can-see.md) — the sidebar shows only what your role can use, and so does the data inside it.
 4. Keep [26. Website impact map](26-website-impact-map.md) open while you work: it is the one page that answers "what did this change for visitors?".
 
 ## What is covered

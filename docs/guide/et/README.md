@@ -19,7 +19,7 @@ Raamat kirjeldab toodet **nii, nagu see praegu töötab**. Kui vaade on ajutine 
 
 1. Lugege [00. Raamatu kaart](00-index.md) — täielik peatükkide loend ja ekraanipiltide legend.
 2. Lugege [01. Alustamine](01-getting-started.md), kui te ei ole kunagi sisse loginud.
-3. Lugege [02. Rollid ja see, mida näete](02-roles-and-what-you-can-see.md) — külgmenüü näeb kõigi jaoks ühesugune välja; selle sees olevad andmed mitte.
+3. Lugege [02. Rollid ja see, mida näete](02-roles-and-what-you-can-see.md) — külgmenüü näitab ainult seda, mida teie roll saab kasutada, ja samamoodi on piiratud andmed selle sees.
 4. Hoidke töötades lahti [26. Veebilehe mõju kaart](26-website-impact-map.md): see on ainus leht, mis vastab küsimusele "mida see külastajate jaoks muutis?".
 
 ## Mida raamat katab

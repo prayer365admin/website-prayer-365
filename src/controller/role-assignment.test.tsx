@@ -73,7 +73,13 @@ const limitedActorRoles = [
 ]
 
 const node = { id: 'n1', name: 'Estonia', kind: 'COUNTRY' }
-const user = { id: 'u2', email: 'x@y.com', name: 'X', role: { name: 'prayer_administrator' } }
+const user = {
+  id: 'u2',
+  email: 'x@y.com',
+  name: 'X',
+  role_id: 'r_admin',
+  role: { id: 'r_admin', name: 'prayer_global_admin' },
+}
 
 describe('listRoleAssignments', () => {
   beforeEach(() => vi.clearAllMocks())
@@ -117,7 +123,7 @@ describe('createRoleAssignment', () => {
       name: 'prayer_pastor',
       permission: [{ subject: 'prayer_church', actions: 'read', scope: 'ANY' }],
     } as never)
-    vi.mocked(GET_USER_BY_ID).mockResolvedValue(user as never)
+    vi.mocked(GET_USER_BY_ID).mockResolvedValue({ ...user, role_id: 'r_pastor' } as never)
     vi.mocked(GET_ORG_NODE_BY_ID).mockResolvedValue(node as never) // COUNTRY
     vi.mocked(GET_ACTIVE_ASSIGNMENT).mockResolvedValue(null as never)
     vi.mocked(GET_USER_SCOPE_DATA).mockResolvedValue({ roles: actorFullRoles } as never)
@@ -167,6 +173,20 @@ describe('createRoleAssignment', () => {
     })
     expect(CREATE_ROLE_ASSIGNMENT).toHaveBeenCalled()
     expect(out).toMatchObject({ id: 'a1', user_id: 'u2', role_key: 'prayer_global_admin' })
+  })
+
+  it('refuses an assignment whose role is not the account own role (422)', async () => {
+    vi.mocked(GET_ROLE_BY_KEY).mockResolvedValue(adminGrantingRole as never)
+    vi.mocked(GET_USER_BY_ID).mockResolvedValue({ ...user, role_id: 'r_other' } as never)
+
+    await expect(
+      createRoleAssignment({
+        payload: { userId: 'u2', roleKey: 'prayer_global_admin', orgNodeId: 'n1' },
+        actorId: 'actor',
+        requestId: 'r',
+      }),
+    ).rejects.toMatchObject({ code: 422, error_code: 'ROLE_MISMATCH' })
+    expect(CREATE_ROLE_ASSIGNMENT).not.toHaveBeenCalled()
   })
 
   it('rejects a duplicate active assignment (409)', async () => {

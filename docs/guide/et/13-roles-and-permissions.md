@@ -4,7 +4,7 @@
 
 ## Mille jaoks see leht on
 
-Roll on nimega määratud õiguste kogum. See leht loetleb rollid, näitab ühe rolli täielikku õiguste puud ja lubab superadministraatoril luua uue rolli. Platvormil on 88 õigust, mis on rühmitatud valdkondade kaupa.
+Roll on nimega määratud õiguste kogum. See leht loetleb rollid, näitab ühe rolli täielikku õiguste puud ja lubab superadministraatoril luua uue rolli. Platvormil on 92 õigust, mis on rühmitatud 38 valdkonda.
 
 ## Kes seda kasutada saab
 

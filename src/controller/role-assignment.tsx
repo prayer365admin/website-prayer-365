@@ -80,6 +80,18 @@ export const createRoleAssignment = async ({
   const node = await GET_ORG_NODE_BY_ID({ orgNodeId: payload.orgNodeId })
   if (!node) throw notFound('ORG_NODE_NOT_FOUND')
 
+  // One email = one role (R-02). The scope layer reads assignment roles while
+  // the session and the menu read the identity role; letting the two differ
+  // makes the menu lie about what the account can do.
+  if (user.role_id !== role.id) {
+    throw new GeneralError({
+      code: 422,
+      error: 'VALIDATION_ERROR',
+      error_code: 'ROLE_MISMATCH',
+      details: 'Give the account this role in user management first, then assign the scope.',
+    })
+  }
+
   // A pastor reads me own church, so the grant must target a CHURCH node.
   // Country/diocese/deanery grants (P365-SCOPE-02) overreach and are rejected.
   if (role.name === 'prayer_pastor' && node.kind !== 'CHURCH') {

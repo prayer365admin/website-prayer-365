@@ -1,6 +1,7 @@
 'use client'
 
 import AddButton from '@/components/common/add-button'
+import { useAccessPermission } from '@/hooks/data/access-permission'
 import { usePrayers } from '@/hooks/data/prayer'
 import { useUrlPagination } from '@/hooks/ui/url-pagination'
 import { Table, Tabs } from 'antd'
@@ -12,6 +13,9 @@ export default function ContentsChurchesPrayers({ churchId }: { churchId: string
   const router = useRouter()
   const [tab, setTab] = useState<'current' | 'archive'>('current')
   const { page, pageSize, setPage, setPageSize } = useUrlPagination()
+  const permission = useAccessPermission()
+  const canCreate =
+    permission.createAny('prayer_prayer').granted || permission.createOwn('prayer_prayer').granted
 
   const orderBy = tab === 'current' ? 'created_at' : 'published_at'
 
@@ -44,12 +48,14 @@ export default function ContentsChurchesPrayers({ churchId }: { churchId: string
   return (
     <Fragment>
       <div>
-        <AddButton
-          label="New Prayer"
-          onClick={() => {
-            router.push(`/dashboard/churches/${churchId}/prayers/new`)
-          }}
-        />
+        {canCreate && (
+          <AddButton
+            label="New Prayer"
+            onClick={() => {
+              router.push(`/dashboard/churches/${churchId}/prayers/new`)
+            }}
+          />
+        )}
         <Tabs
           activeKey={tab}
           onChange={handleTabChange}

@@ -17,8 +17,7 @@ export const RoleColumns = ({
   const router = useRouter()
   const permission = useAccessPermission()
   const havePermission =
-    permission.updateAny('user_management_role').granted ||
-    permission.deleteAny('user_management_role').granted
+    permission.updateAny('prayer_role').granted || permission.deleteAny('prayer_role').granted
 
   const column: TableProps<RoleDataModel>['columns'] = [
     {
@@ -55,7 +54,7 @@ export const RoleColumns = ({
                   onDelete={() => {
                     onDelete(record.id)
                   }}
-                  permissionSubject="user_management_role"
+                  permissionSubject="prayer_role"
                 />
               )
             },

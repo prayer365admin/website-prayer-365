@@ -54,7 +54,7 @@ export async function PUT(req: NextRequest, segmentData: { params: Params }) {
   try {
     const { session, permission } = await requiredAuth(req)
 
-    if (!permission.updateAny('user_management_role').granted) {
+    if (!permission.updateAny('prayer_role').granted) {
       return httpError(
         new GeneralError({
           code: 403,
@@ -83,7 +83,7 @@ export async function DELETE(req: NextRequest, segmentData: { params: Params }) 
   try {
     const { session, permission } = await requiredAuth(req)
 
-    if (!permission.deleteAny('user_management_role').granted) {
+    if (!permission.deleteAny('prayer_role').granted) {
       return httpError(
         new GeneralError({
           code: 403,
@@ -130,7 +130,7 @@ registerPath({
 registerPath({
   path: '/roles/{id}',
   method: 'put',
-  summary: 'Rename / re-permission a role (user_management_role update)',
+  summary: 'Rename / re-permission a role (prayer_role update)',
   responses: [
     { status: 200, description: 'Role updated' },
     { status: 403, description: 'Not allowed / administrator role locked' },
@@ -142,7 +142,7 @@ registerPath({
 registerPath({
   path: '/roles/{id}',
   method: 'delete',
-  summary: 'Delete an unused USER role (user_management_role delete)',
+  summary: 'Delete an unused USER role (prayer_role delete)',
   responses: [
     { status: 200, description: 'Role deleted' },
     { status: 403, description: 'Not allowed / administrator role locked' },

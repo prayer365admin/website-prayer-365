@@ -4,13 +4,13 @@
 
 ## What this page is for
 
-Every staff account has one role. The role decides which churches you can open, which data you can read, and which buttons work. This chapter shows the ten roles that ship with the platform and the honest rule behind the empty tables: **the sidebar looks the same for everyone, the data inside it does not.**
+Every staff account has one role. The role decides which churches you can open, which data you can read, and which buttons work. This chapter shows the ten roles that ship with the platform and the rule behind the menus: **the sidebar shows only what your role can use, and the data inside it is limited the same way.**
 
 ## Who can use it
 
 | Role        | Uses this chapter to                                      |
 | ----------- | --------------------------------------------------------- |
-| All staff   | Understand why a menu is visible but empty                |
+| All staff   | Understand why a menu entry is missing for your role      |
 | Super admin | Decide which role to give a new staff member (chapter 12) |
 
 ## Before you start
@@ -22,11 +22,11 @@ Every staff account has one role. The role decides which churches you can open, 
 
 ### Step 1 — Compare a church admin with a super admin
 
-A church admin sees the same sidebar groups, but the church list contains one church only, and other churches answer _"You don't have access to that church."_
+A church admin sees Dashboard, My Voice and Churches only — no User Management and no Central — and the church list contains one church. Other churches answer _"You don't have access to that church."_
 
 ![Sidebar and dashboard for a church admin](assets/02-roles/01-sidebar-church-admin.png)
 
-1. Note the sidebar: Dashboard, My Voice, Churches, User Management, Central.
+1. Note the sidebar: Dashboard, My Voice, Churches. The other groups are hidden for this role.
 2. Note the header: your account name and your role.
 3. The counters belong to the churches your role is bound to.
 
@@ -41,7 +41,7 @@ A request reader can open the Requests page, but sees fewer rows than an adminis
 
 ### Step 3 — Compare a pastor
 
-A pastor mainly uses **My Voice**; church content pages are read-only or blocked depending on the grants.
+A pastor uses **My Voice**, and can open their own church and read its prayers. Nothing on that church can be edited or published.
 
 ![Dashboard sidebar for a pastor account](assets/02-roles/03-sidebar-pastor.png)
 
@@ -49,15 +49,15 @@ A pastor mainly uses **My Voice**; church content pages are read-only or blocked
 
 | Role (system name)              | What it is for                                                               |
 | ------------------------------- | ---------------------------------------------------------------------------- |
-| `prayer_user`                   | Base role, no admin work                                                     |
+| `prayer_user`                   | Mobile app customer role; no dashboard access                                |
 | `prayer_request_reader`         | Read standard requests for one church                                        |
 | `prayer_private_request_reader` | Read standard **and** private requests                                       |
-| `prayer_pastor`                 | Pastor account: My Voice, read church content                                |
+| `prayer_pastor`                 | Pastor account: My Voice, plus read-only own church and prayers              |
 | `prayer_church_admin`           | Run one church: profile, prayers, events, announcements, requests, donations |
-| `prayer_deanery_admin`          | Aggregate view of a deanery                                                  |
-| `prayer_diocese_admin`          | Aggregate view of a diocese                                                  |
-| `prayer_country_admin`          | Aggregate view of a country                                                  |
-| `prayer_global_admin`           | Global aggregate view                                                        |
+| `prayer_deanery_admin`          | Numbers for a deanery, on the region overview                                |
+| `prayer_diocese_admin`          | Numbers for a diocese, on the region overview                                |
+| `prayer_country_admin`          | Numbers for a country, on the region overview                                |
+| `prayer_global_admin`           | Platform-wide staff work; not the super-admin actions                        |
 | `administrator`                 | Super admin: everything on the platform                                      |
 
 ### Step 5 — Read an empty table correctly
@@ -65,6 +65,7 @@ A pastor mainly uses **My Voice**; church content pages are read-only or blocked
 | What you see                             | What it means                                                       |
 | ---------------------------------------- | ------------------------------------------------------------------- |
 | The menu opens, the table says "No data" | You have no records in your scope, or no permission for that data   |
+| A menu entry is missing                  | Your role is not allowed that page                                  |
 | "You don't have access to that church."  | The church exists, but your role is not bound to it                 |
 | A button is missing                      | Your role is not allowed that action                                |
 | A page shows only counters with `—`      | No church is selected yet; open one from **Churches → My Churches** |
@@ -86,11 +87,11 @@ One indirect effect is worth knowing: when a role has no permission to publish, 
 
 ## Common problems
 
-| Symptom                                    | Cause                                                                   | Fix                                                             |
-| ------------------------------------------ | ----------------------------------------------------------------------- | --------------------------------------------------------------- |
-| "You don't have access to that church."    | Your role is not bound to that church                                   | Ask a super admin to change your jurisdiction in chapter 12     |
-| Private requests are missing from the list | Your role reads standard requests only                                  | A super admin must give the private role or the private grant   |
-| Central pages show empty counters          | Your account has no platform-wide scope                                 | Normal for church-level roles                                   |
-| You can see a menu you should not use      | The sidebar is shared; permissions are enforced per page and per action | Ignore it; the action will be refused or the list will be empty |
+| Symptom                                      | Cause                                   | Fix                                                           |
+| -------------------------------------------- | --------------------------------------- | ------------------------------------------------------------- |
+| "You don't have access to that church."      | Your role is not bound to that church   | Ask a super admin to change your jurisdiction in chapter 12   |
+| Private requests are missing from the list   | Your role reads standard requests only  | A super admin must give the private role or the private grant |
+| Central pages show empty counters            | Your account has no platform-wide scope | Normal for church-level roles                                 |
+| You type a page address your role cannot use | The page belongs to another role        | You are sent back to the dashboard with a short notice        |
 
 Next: [03. My churches](03-my-churches.md)

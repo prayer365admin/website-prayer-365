@@ -71,7 +71,7 @@ hr { border: 0; border-top: 1px solid #ddd; margin: 12pt 0; }
 <ol>
 <li>Lugege <a href="#ch-00">00. Raamatu kaart</a> — täielik peatükkide loend ja ekraanipiltide legend.</li>
 <li>Lugege <a href="#ch-01">01. Alustamine</a>, kui te ei ole kunagi sisse loginud.</li>
-<li>Lugege <a href="#ch-02">02. Rollid ja see, mida näete</a> — külgmenüü näeb kõigi jaoks ühesugune välja; selle sees olevad andmed mitte.</li>
+<li>Lugege <a href="#ch-02">02. Rollid ja see, mida näete</a> — külgmenüü näitab ainult seda, mida teie roll saab kasutada, ja samamoodi on piiratud andmed selle sees.</li>
 <li>Hoidke töötades lahti <a href="#ch-26">26. Veebilehe mõju kaart</a>: see on ainus leht, mis vastab küsimusele &quot;mida see külastajate jaoks muutis?&quot;.</li>
 </ol>
 <h2>Mida raamat katab</h2>
@@ -334,14 +334,14 @@ hr { border: 0; border-top: 1px solid #ddd; margin: 12pt 0; }
 </section>
 <section class="chapter" data-file="02-roles-and-what-you-can-see.md"><h1 id="ch-02">02. Rollid ja see, mida näete</h1>
 <h2>Mille jaoks see leht on</h2>
-<p>Igal töötaja kontol on üks roll. Roll otsustab, milliseid kogudusi saate avada, milliseid andmeid lugeda ja millised nupud töötavad. See peatükk näitab kümmet rolli, mis platvormiga kaasas on, ja ausat reeglit tühjade tabelite taga: <strong>külgmenüü näeb kõigile ühesugune välja, selle sees olevad andmed mitte.</strong></p>
+<p>Igal töötaja kontol on üks roll. Roll otsustab, milliseid kogudusi saate avada, milliseid andmeid lugeda ja millised nupud töötavad. See peatükk näitab kümmet rolli, mis platvormiga kaasas on, ja reeglit menüüde taga: <strong>külgmenüü näitab ainult seda, mida teie roll saab kasutada, ja andmed selle sees on samamoodi piiratud.</strong></p>
 <h2>Kes seda kasutada saab</h2>
 <table>
 <thead>
 <tr><th>Roll</th><th>Kasutab seda peatükki, et</th></tr>
 </thead>
 <tbody>
-<tr><td>Kõik töötajad</td><td>Mõista, miks menüü on nähtav, kuid tühi</td></tr>
+<tr><td>Kõik töötajad</td><td>Mõista, miks mõni menüükirje teie rolli jaoks puudub</td></tr>
 <tr><td>Superadministraator</td><td>Otsustada, millise rolli anda uuele töötajale (peatükk 12)</td></tr>
 </tbody>
 </table>
@@ -352,10 +352,10 @@ hr { border: 0; border-top: 1px solid #ddd; margin: 12pt 0; }
 </ul>
 <h2>Samm-sammult</h2>
 <h3>Samm 1 — Võrrelge koguduse administraatorit superadministraatoriga</h3>
-<p>Koguduse administraator näeb samu külgmenüü gruppe, kuid koguduste loendis on ainult üks kogudus ja teistele kogudustele vastatakse <em>&quot;You don't have access to that church.&quot;</em></p>
+<p>Koguduse administraator näeb ainult Dashboard, My Voice ja Churches — User Management ja Central on peidetud — ja koguduste loendis on üks kogudus. Teistele kogudustele vastatakse <em>&quot;You don't have access to that church.&quot;</em></p>
 <p><img src="file:///Users/yosarama/Documents/PROJECT/CATATIA/prayer365/prayer-365-dashboard/docs/guide/assets/02-roles/01-sidebar-church-admin.png" alt="Koguduse administraatori külgmenüü ja töölaud"></p>
 <ol>
-<li>Pange tähele külgmenüüd: Dashboard, My Voice, Churches, User Management, Central.</li>
+<li>Pange tähele külgmenüüd: Dashboard, My Voice, Churches. Ülejäänud grupid on selle rolli jaoks peidetud.</li>
 <li>Pange tähele päist: teie konto nimi ja teie roll.</li>
 <li>Loendurid kuuluvad nendele kogudustele, millega teie roll on seotud.</li>
 </ol>
@@ -375,15 +375,15 @@ hr { border: 0; border-top: 1px solid #ddd; margin: 12pt 0; }
 <tr><th>Roll (süsteemi nimi)</th><th>Mille jaoks see on</th></tr>
 </thead>
 <tbody>
-<tr><td><code>prayer_user</code></td><td>Baasroll, administratiivset tööd ei ole</td></tr>
+<tr><td><code>prayer_user</code></td><td>Mobiilirakenduse kliendi roll; töölauale juurdepääs puudub</td></tr>
 <tr><td><code>prayer_request_reader</code></td><td>Ühe koguduse tavaliste palvesoovide lugemine</td></tr>
 <tr><td><code>prayer_private_request_reader</code></td><td>Tavaliste <strong>ja</strong> privaatsete palvesoovide lugemine</td></tr>
-<tr><td><code>prayer_pastor</code></td><td>Pastori konto: My Voice, koguduse sisu lugemine</td></tr>
+<tr><td><code>prayer_pastor</code></td><td>Pastori konto: My Voice ning oma koguduse ja palvete lugemine</td></tr>
 <tr><td><code>prayer_church_admin</code></td><td>Ühe koguduse haldamine: profiil, palved, sündmused, teadaanded, pöördumised, annetused</td></tr>
-<tr><td><code>prayer_deanery_admin</code></td><td>Praostkonna koondvaade</td></tr>
-<tr><td><code>prayer_diocese_admin</code></td><td>Piiskopkonna koondvaade</td></tr>
-<tr><td><code>prayer_country_admin</code></td><td>Riigi koondvaade</td></tr>
-<tr><td><code>prayer_global_admin</code></td><td>Globaalne koondvaade</td></tr>
+<tr><td><code>prayer_deanery_admin</code></td><td>Praostkonna arvud piirkonna ülevaatel</td></tr>
+<tr><td><code>prayer_diocese_admin</code></td><td>Piiskopkonna arvud piirkonna ülevaatel</td></tr>
+<tr><td><code>prayer_country_admin</code></td><td>Riigi arvud piirkonna ülevaatel</td></tr>
+<tr><td><code>prayer_global_admin</code></td><td>Platvormiülene töö; mitte superadministraatori toimingud</td></tr>
 <tr><td><code>administrator</code></td><td>Superadministraator: kõik platvormil</td></tr>
 </tbody>
 </table>
@@ -394,6 +394,7 @@ hr { border: 0; border-top: 1px solid #ddd; margin: 12pt 0; }
 </thead>
 <tbody>
 <tr><td>Menüü avaneb, tabel ütleb &quot;No data&quot;</td><td>Teie ulatuses ei ole kirjeid või teil ei ole nendele andmetele õigust</td></tr>
+<tr><td>Menüükirje puudub</td><td>Teie rollil ei ole sellele lehele luba</td></tr>
 <tr><td>&quot;You don't have access to that church.&quot;</td><td>Kogudus on olemas, kuid teie roll ei ole sellega seotud</td></tr>
 <tr><td>Nupp on puudu</td><td>Teie rollil ei ole selleks tegevuseks luba</td></tr>
 <tr><td>Leht näitab ainult loendureid <code>—</code>-ga</td><td>Kogudus ei ole veel valitud; avage üks jaotisest <strong>Churches → My Churches</strong></td></tr>
@@ -1402,7 +1403,7 @@ hr { border: 0; border-top: 1px solid #ddd; margin: 12pt 0; }
 </section>
 <section class="chapter" data-file="13-roles-and-permissions.md"><h1 id="ch-13">13. Rollid ja õigused</h1>
 <h2>Mille jaoks see leht on</h2>
-<p>Roll on nimega määratud õiguste kogum. See leht loetleb rollid, näitab ühe rolli täielikku õiguste puud ja lubab superadministraatoril luua uue rolli. Platvormil on 88 õigust, mis on rühmitatud valdkondade kaupa.</p>
+<p>Roll on nimega määratud õiguste kogum. See leht loetleb rollid, näitab ühe rolli täielikku õiguste puud ja lubab superadministraatoril luua uue rolli. Platvormil on 92 õigust, mis on rühmitatud 38 valdkonda.</p>
 <h2>Kes seda kasutada saab</h2>
 <table>
 <thead>

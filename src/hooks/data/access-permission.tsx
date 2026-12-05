@@ -4,9 +4,14 @@ import { AccessControl } from 'accesscontrol'
 import { useSession } from 'next-auth/react'
 import { useRole } from './role'
 
-export const useAccessPermission = () => {
-  const { data: session } = useSession()
-  const { data: role } = useRole(session?.user.role?.id)
+/**
+ * Session role plus its permission rows, with a loading flag. The menu and the
+ * page guard wait for the role before hiding or redirecting anything: acting on
+ * the empty fallback would flash a "no access" state on every first paint.
+ */
+export const useNavAccess = () => {
+  const { data: session, status } = useSession()
+  const { data: role, loading } = useRole(session?.user.role?.id)
 
   const grantObject = TransformRoleToAccessControl({
     role: role
@@ -17,7 +22,11 @@ export const useAccessPermission = () => {
         } as RoleDataModel),
   })
   const accessPermission = new AccessControl(grantObject)
-  const permission = accessPermission.can(role ? role.name : 'non-user')
 
-  return permission
+  return {
+    permission: accessPermission.can(role ? role.name : 'non-user'),
+    loading: status === 'loading' || loading,
+  }
 }
+
+export const useAccessPermission = () => useNavAccess().permission

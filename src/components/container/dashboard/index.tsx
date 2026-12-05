@@ -2,10 +2,12 @@
 
 import MainBreadcrumb from '@/components/common/main-breadcrumb'
 import { Layout } from 'antd'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
+import AccessNotice from './access-notice'
 import MainFooter from './footer'
 import MainHeader from './header'
 import s from './index.module.scss'
+import PageAccessGuard from './page-access-guard'
 import SideBar from './sider'
 
 export default function MainContainer({
@@ -27,7 +29,14 @@ export default function MainContainer({
             <div className={s.mobileBreadcrumb}>
               <MainBreadcrumb />
             </div>
-            <div className="flex flex-1 flex-col">{children}</div>
+            <div className="flex flex-1 flex-col">
+              <PageAccessGuard>
+                <Suspense fallback={null}>
+                  <AccessNotice />
+                </Suspense>
+                {children}
+              </PageAccessGuard>
+            </div>
           </div>
           <MainFooter />
         </Layout>

@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
   try {
     const { permission } = await requiredAuth(req)
 
-    if (!permission.readAny('prayer_administrator').granted) {
+    if (!permission.readAny('prayer_customer').granted) {
       return httpError(
         new GeneralError({
           code: 403,

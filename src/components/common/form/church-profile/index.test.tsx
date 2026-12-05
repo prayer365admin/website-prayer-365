@@ -107,6 +107,23 @@ describe('FormChurchProfileTabs', () => {
     expect(screen.getByDisplayValue('10:00')).toBeTruthy()
   })
 
+  it('disables saving when the role may only read the profile', async () => {
+    axiosMock.get.mockResolvedValueOnce({ data: { result: pastors } })
+
+    renderWithProviders(
+      <FormChurchProfileTabs
+        initialValues={profile as unknown as ChurchProfileOutput}
+        serviceTimes={serviceTimes}
+        churchId="c1"
+        canSave={false}
+        onSubmit={vi.fn()}
+        onSubmitSchedule={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty('disabled', true)
+  })
+
   it('triggers onSubmit with correctly merged payload and removes nulls', async () => {
     axiosMock.get.mockResolvedValueOnce({ data: { result: pastors } })
     const submitSpy = vi.fn().mockResolvedValue({ ...profile, version: 4 })

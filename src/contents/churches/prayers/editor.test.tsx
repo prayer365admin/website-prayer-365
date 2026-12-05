@@ -5,6 +5,26 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ContentsChurchesPrayersEditor from './editor'
 
+// The editor is exercised as a user who may edit and publish; the read-only
+// shape is covered by the list screen and the audio tab gates.
+vi.mock('@/hooks/data/access-permission', () => {
+  const granted = () => ({ granted: true })
+  return {
+    useAccessPermission: () => ({
+      readAny: granted,
+      readOwn: granted,
+      // Voice generation stays denied: the clone/regenerate control has its own
+      // cases and must not appear in the missing-voice scenario.
+      createAny: (subject: string) => ({ granted: subject !== 'prayer_voice_generation' }),
+      createOwn: (subject: string) => ({ granted: subject !== 'prayer_voice_generation' }),
+      updateAny: granted,
+      updateOwn: granted,
+      deleteAny: granted,
+      deleteOwn: granted,
+    }),
+  }
+})
+
 // React Quill is client-only and is covered by production compilation. Keep
 // these form-flow tests focused on the controlled value contract.
 vi.mock('@/components/common/rich-text-editor', () => ({

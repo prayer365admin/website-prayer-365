@@ -58,6 +58,8 @@ interface FormChurchProfileTabsProps {
   serviceTimes: ServiceTimeEntry[]
   churchId: string
   loading?: boolean
+  /** false = the role may read the profile but not save it. */
+  canSave?: boolean
   visibleTabs?: ChurchProfileTabKey[]
   onSubmit: (payload: ChurchProfileInput) => Promise<ChurchProfileOutput | undefined>
   onSubmitSchedule: (payload: ServiceTimeScheduleInput) => Promise<unknown>
@@ -114,6 +116,7 @@ export default function FormChurchProfileTabs({
   serviceTimes,
   churchId,
   loading,
+  canSave = true,
   visibleTabs,
   onSubmit,
   onSubmitSchedule,
@@ -1107,6 +1110,7 @@ export default function FormChurchProfileTabs({
             schedule: toRows(serviceTimes),
           }}
           form={form}
+          disabled={!canSave}
           className="flex flex-col flex-1"
         >
           <Form.Item name="name" hidden>

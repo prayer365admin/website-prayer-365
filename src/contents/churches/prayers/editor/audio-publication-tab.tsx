@@ -65,7 +65,12 @@ export default function PrayerAudioPublicationTab({
   const { onPublish, loading: publishLoading } = usePublishPrayer(churchId, prayerId)
 
   // Server authorization is authoritative; this only controls button visibility.
-  const canReclone = useAccessPermission().createAny('prayer_voice_generation').granted
+  const permission = useAccessPermission()
+  const canReclone = permission.createAny('prayer_voice_generation').granted
+  // Publishing is its own grant: reading a prayer must not expose the button.
+  const canPublish =
+    permission.updateAny('prayer_prayer_publication').granted ||
+    permission.updateOwn('prayer_prayer_publication').granted
   const currentPastor = pastors?.find((pastor) => pastor.id === saved?.current?.pastorId)
   const voiceProfileId = currentPastor?.activeVoiceProfileId ?? null
   const voiceReady = currentPastor?.voiceReady ?? false
@@ -327,7 +332,11 @@ export default function PrayerAudioPublicationTab({
         <div className="flex justify-end gap-2 mt-4">
           <SiteButton
             disabled={
-              !scheduledIso || !saved?.current || !saved?.textApproved || currentAlreadyPublished
+              !canPublish ||
+              !scheduledIso ||
+              !saved?.current ||
+              !saved?.textApproved ||
+              currentAlreadyPublished
             }
             icon={<CalendarOutlined aria-hidden className={styles.editorIcon} />}
             iconPlacement="end"
@@ -338,7 +347,7 @@ export default function PrayerAudioPublicationTab({
             Schedule publication
           </SiteButton>
           <SiteButton
-            disabled={!saved?.current || !saved?.textApproved}
+            disabled={!canPublish || !saved?.current || !saved?.textApproved}
             icon={<CheckOutlined aria-hidden className={styles.editorIcon} />}
             iconPlacement="end"
             loading={publishLoading}

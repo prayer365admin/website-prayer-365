@@ -3,6 +3,22 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import ContentsChurchProfile from './index'
+
+vi.mock('@/hooks/data/access-permission', () => {
+  const granted = () => ({ granted: true })
+  return {
+    useAccessPermission: () => ({
+      readAny: granted,
+      readOwn: granted,
+      createAny: granted,
+      createOwn: granted,
+      updateAny: granted,
+      updateOwn: granted,
+      deleteAny: granted,
+      deleteOwn: granted,
+    }),
+  }
+})
 import { ChurchProfileInputSchema } from '@/models/church'
 import { ServiceTimeScheduleInputSchema } from '@/models/service-time'
 

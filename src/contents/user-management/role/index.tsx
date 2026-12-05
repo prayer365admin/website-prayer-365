@@ -22,7 +22,7 @@ export default function ContentsUserManagementRole() {
           onClick={() => {
             router.push('/dashboard/user-management/role/create')
           }}
-          permissionSubject="user_management_role"
+          permissionSubject="prayer_role"
         />
         <Table
           dataSource={roleData}

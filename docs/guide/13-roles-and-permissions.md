@@ -4,7 +4,7 @@
 
 ## What this page is for
 
-A role is a named set of permissions. This page lists the roles, shows the full permission tree of one role, and lets a super admin create a new role. The platform ships 88 permissions grouped by subject.
+A role is a named set of permissions. This page lists the roles, shows the full permission tree of one role, and lets a super admin create a new role. The platform ships 92 permissions grouped into 38 subjects.
 
 ## Who can use it
 

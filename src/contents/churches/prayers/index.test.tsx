@@ -1,9 +1,24 @@
-import { describe, beforeEach, it, expect } from 'vitest'
+import { describe, beforeEach, it, expect, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axiosMock, pushMock, renderWithProviders, resolveGet } from '@/test/frontend/render'
 import { PrayerOutput } from '@/models/prayer'
 import ContentsChurchesPrayers from './index'
+
+let canCreate = true
+
+vi.mock('@/hooks/data/access-permission', () => ({
+  useAccessPermission: () => ({
+    readAny: () => ({ granted: true }),
+    readOwn: () => ({ granted: false }),
+    createAny: () => ({ granted: canCreate }),
+    createOwn: () => ({ granted: false }),
+    updateAny: () => ({ granted: true }),
+    updateOwn: () => ({ granted: false }),
+    deleteAny: () => ({ granted: false }),
+    deleteOwn: () => ({ granted: false }),
+  }),
+}))
 const mockPrayers: PrayerOutput[] = [
   {
     id: 'p1',
@@ -93,6 +108,17 @@ describe('ContentsChurchesPrayers', () => {
         '/api/v1/admin/churches/c1/prayers?page=1&limit=10&order_by=created_at&order_direction=desc',
       ),
     )
+  })
+
+  it('hides the create action when the role cannot create prayers', async () => {
+    canCreate = false
+    axiosMock.get.mockResolvedValue({ data: resolveGet(mockPrayers, 2) })
+
+    renderWithProviders(<ContentsChurchesPrayers churchId="c1" />)
+
+    await screen.findByText('Morning prayer')
+    expect(screen.queryByRole('button', { name: /new prayer/i })).toBeNull()
+    canCreate = true
   })
 
   it('navigates to editor route on row Open', async () => {
