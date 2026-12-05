@@ -8,11 +8,11 @@ Sündmused on kuupäevaga koguduse tegevused: jumalateenistused, kontserdid, pii
 
 ## Kes seda kasutada saab
 
-| Roll                  | Mida saab teha                             |
-| --------------------- | ------------------------------------------ |
-| Church admin          | Koguduse sündmusi luua, muuta ja kustutada |
-| Pastor                | Lugeda                                     |
-| Central / super admin | Lugeda kõigi koguduste sündmusi            |
+| Roll                  | Mida saab teha                               |
+| --------------------- | -------------------------------------------- |
+| Church admin          | Koguduse sündmusi luua, muuta ja kustutada   |
+| Pastor                | Lugeda                                       |
+| Central / super admin | Lugeda kõigi koguduste sündmusi oma ulatuses |
 
 ## Enne alustamist
 

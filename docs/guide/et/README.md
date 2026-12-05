@@ -4,7 +4,7 @@
 | --------- | ---------------------------------------------------------------------------- |
 | Dokument  | Admini käsiraamat — iga töölaua funktsioon ja selle mõju veebilehele         |
 | Versioon  | 1.0                                                                          |
-| Kuupäev   | 12. november 2026                                                            |
+| Kuupäev   | 5. detsember 2026                                                            |
 | Autor     | Catatia engineering                                                          |
 | Kinnitaja | [Täpsustamisel]                                                              |
 | Lugejad   | Koguduse administraatorid, keskuse töötajad, superadministraatorid, pastorid |
@@ -34,7 +34,7 @@ Raamat kirjeldab toodet **nii, nagu see praegu töötab**. Kui vaade on ajutine 
 
 ## Ekraanipiltidest
 
-- 64 kommenteeritud ekraanipilti, mis on tehtud kohalikult töötava tootekoopia põhjal.
+- 61 kommenteeritud ekraanipilti, mis on tehtud kohalikult töötava tootekoopia põhjal.
 - Iga ekraanipilt pärineb **demobaasist**: valed kogudused, valed pastorid, valed annetused, tegelikke kliendiandmeid ei ole.
 - Punased kastid märgivad elemendi, millele samm viitab; punane number näitab sammude järjekorda.
 - Ühelgi pildil ei ole parooli, tokenit ega kliendi saladust.
@@ -60,11 +60,11 @@ Raamat kirjeldab toodet **nii, nagu see praegu töötab**. Kui vaade on ajutine 
 
 ## PDF-väljaanne
 
-Selles kaustas olev `Prayer365-Admin-Guidebook-v1.0.pdf` on sama raamat ühe A4-failina (130 lehekülge, klikitavad järjehoidjad, leheküljenumbrid). Pärast mis tahes peatüki muutmist ehitage see uuesti:
+Selles kaustas olev `Prayer365-Admin-Guidebook-v1.0-ET.pdf` on sama raamat ühe A4-failina (135 lehekülge, klikitavad järjehoidjad, leheküljenumbrid). Pärast mis tahes peatüki muutmist ehitage see uuesti:
 
 ```bash
-node .hermes/scripts/guide/build-guide-html.mjs   # markdown -> docs/guide/.build/guide.html
+node .hermes/scripts/guide/build-guide-html.mjs docs/guide/et et   # markdown -> docs/guide/.build/guide-et.html
 # then print that HTML to PDF with the print-to-PDF CDP call (see .hermes/scripts/guide/README.md)
 ```
 
-Kokkuvõte: 29 dokumenti, 64 kommenteeritud ekraanipilti ja üks kontrollskript väravana.
+Kokkuvõte: 29 dokumenti, 61 kommenteeritud ekraanipilti ja üks kontrollskript väravana.

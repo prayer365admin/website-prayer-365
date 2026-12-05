@@ -8,11 +8,11 @@ The church profile is the public identity of a parish. Everything a visitor read
 
 ## Who can use it
 
-| Role                  | Can edit                |
-| --------------------- | ----------------------- |
-| Church admin          | Yes, for their churches |
-| Pastor                | Read-only               |
-| Central / super admin | Yes, every church       |
+| Role                         | Can edit                         |
+| ---------------------------- | -------------------------------- |
+| Church admin                 | Yes, for their churches          |
+| Pastor                       | Read-only                        |
+| Area / central / super admin | Yes, every church in their scope |
 
 ## Before you start
 

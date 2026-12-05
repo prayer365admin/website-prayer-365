@@ -8,11 +8,11 @@ Annetuste leht näitab raha, mille makseteenuse pakkuja on ühe koguduse jaoks k
 
 ## Kes seda kasutada saab
 
-| Roll                                              | Mida saab teha                                                                                  |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Koguduse administraator, kellel on finantsõigused | Lugeda koguduse annetusi                                                                        |
-| Keskuse / superadministraator                     | Lugeda mis tahes koguduse annetusi ja kõigi koguduste aruannet jaotises **CENTRAL → Donations** |
-| Kõik teised                                       | Juurdepääs puudub                                                                               |
+| Roll                                              | Mida saab teha                                                                                     |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Koguduse administraator, kellel on finantsõigused | Lugeda koguduse annetusi                                                                           |
+| Piirkonna / keskuse / superadministraator         | Lugeda oma ulatuse koguduste annetusi ja kõigi koguduste aruannet jaotises **CENTRAL → Donations** |
+| Kõik teised                                       | Juurdepääs puudub                                                                                  |
 
 ## Enne alustamist
 

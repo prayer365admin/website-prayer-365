@@ -4,63 +4,63 @@
 
 ## What this page is for
 
-Every staff account has one role. The role decides which churches you can open, which data you can read, and which buttons work. This chapter shows the ten roles that ship with the platform and the rule behind the menus: **the sidebar shows only what your role can use, and the data inside it is limited the same way.**
+Every staff account has one role. The role decides which part of the organization you can open, which data you can read, and which buttons work. This chapter shows the ten roles that ship with the platform and the rule behind the menus: **the sidebar shows only what your role can use, and the data inside it is limited the same way.**
 
 ## Who can use it
 
 | Role        | Uses this chapter to                                      |
 | ----------- | --------------------------------------------------------- |
-| All staff   | Understand why a menu entry is missing for your role      |
-| Super admin | Decide which role to give a new staff member (chapter 12) |
+| All staff   | Understand why a menu entry or a button is missing        |
+| Super admin | Decide which role to give a staff member (chapter 12)     |
+| Area admin  | Confirm which staff roles you may create inside your area |
 
 ## Before you start
 
 - Sign in first (chapter 01).
 - Know your own role. It is shown next to your name in the header, for example `Church Admin` or `Administrator`.
+- A role is always tied to an organization node: a church, a deanery, a diocese, a country, or the global root.
 
 ## Step by step
 
-### Step 1 — Compare a church admin with a super admin
+### Step 1 — Understand the three levels of reach
 
-A church admin sees Dashboard and Churches only — no My Voice, no User Management and no Central — and the church list contains the churches of their assigned area. A church outside that area answers _"You don't have access to that church."_
+| Level             | What it means                                              | Example roles                           |
+| ----------------- | ---------------------------------------------------------- | --------------------------------------- |
+| Own work          | You see only records you created or submitted              | Pastor                                  |
+| One church        | You run every feature of the church bound to your account  | Church admin                            |
+| An area or global | You run everything inside your node, or the whole platform | Deanery, diocese, country, global admin |
 
-![Sidebar and dashboard for a church admin](assets/02-roles/01-sidebar-church-admin.png)
+The level is enforced on the server, not only by hiding menus. Typing the address of a record outside your level returns a "not found" or "no access" answer.
 
-1. Note the sidebar: Dashboard and Churches. The other groups are hidden for this role.
-2. Note the header: your account name and your role.
-3. The counters belong to the churches your role is bound to.
+### Step 2 — Compare the main roles
 
-### Step 2 — Compare a request reader
+| Role (system name)                                       | What the person can do                                                                                                                                                                                                                                               |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Customer (`prayer_user`)                                 | Use the mobile app and the public website. No dashboard access.                                                                                                                                                                                                      |
+| Pastor (`prayer_pastor`)                                 | My Prayers: create, edit and delete only their own prayers. My Voice: submit and track their own voice samples. Generate audio for their own prayer. Read the pastor list needed by the prayer form.                                                                 |
+| Church admin (`prayer_church_admin`)                     | Everything inside one church: profile, pastors, prayers (including delete), text review, audio generation, publication, events, announcements, service times, requests, donations, numbers, media. No staff accounts, no church create/delete, no platform settings. |
+| Deanery admin (`prayer_deanery_admin`)                   | The church admin work for every church in the deanery, plus staff accounts below their level and the church lifecycle. Cannot grant a role above their own level.                                                                                                    |
+| Diocese admin (`prayer_diocese_admin`)                   | The same work for every church in the diocese.                                                                                                                                                                                                                       |
+| Country admin (`prayer_country_admin`)                   | The same work for every church in the country.                                                                                                                                                                                                                       |
+| Global admin (`prayer_global_admin`)                     | The whole platform: every node, every church, every staff account, and platform settings.                                                                                                                                                                            |
+| Super admin (`administrator`)                            | Everything the global admin can do, plus role and permission definitions.                                                                                                                                                                                            |
+| Request reader (`prayer_request_reader`)                 | Read standard prayer requests for the bound church.                                                                                                                                                                                                                  |
+| Private request reader (`prayer_private_request_reader`) | Read standard and private prayer requests for the bound church.                                                                                                                                                                                                      |
 
-A request reader can open the Requests page, but sees fewer rows than an administrator on the same church.
+### Step 3 — Know what stays super-admin only
 
-![Requests page opened by a request reader showing one row](assets/02-roles/02-sidebar-request-reader.png)
+These actions are never available to a church or area admin:
 
-1. Same page, same church, fewer rows: the private request is filtered out.
-2. The footer explains it: _"Only requests allowed by your church and sensitive-data permissions are visible."_
+| Area                      | Examples                                                     |
+| ------------------------- | ------------------------------------------------------------ |
+| Role definitions          | Creating a custom role, changing a built-in role             |
+| Organization hierarchy    | Creating or moving countries, dioceses, deaneries            |
+| Platform settings         | Countries and languages, general prayers, notification rules |
+| Built-in role permissions | The ten shipped roles are read-only; the seed is the source  |
 
-### Step 3 — Compare a pastor
+Area admins can read the hierarchy and the role list so the staff form can show a node picker and a role picker. They cannot change either.
 
-A pastor uses **My Voice**, and can open their own church and read its prayers. Nothing on that church can be edited or published.
-
-![Dashboard sidebar for a pastor account](assets/02-roles/03-sidebar-pastor.png)
-
-### Step 4 — Know the ten roles
-
-| Role (system name)              | What it is for                                                               |
-| ------------------------------- | ---------------------------------------------------------------------------- |
-| `prayer_user`                   | Mobile app customer role; no dashboard access                                |
-| `prayer_request_reader`         | Read standard requests for one church                                        |
-| `prayer_private_request_reader` | Read standard **and** private requests                                       |
-| `prayer_pastor`                 | Pastor account: My Voice, plus read-only own church and prayers              |
-| `prayer_church_admin`           | Run one church: profile, prayers, events, announcements, requests, donations |
-| `prayer_deanery_admin`          | Numbers for a deanery, on the region overview                                |
-| `prayer_diocese_admin`          | Numbers for a diocese, on the region overview                                |
-| `prayer_country_admin`          | Numbers for a country, on the region overview                                |
-| `prayer_global_admin`           | Platform-wide staff work; not the super-admin actions                        |
-| `administrator`                 | Super admin: everything on the platform                                      |
-
-### Step 5 — Read an empty table correctly
+### Step 4 — Read an empty table correctly
 
 | What you see                             | What it means                                                       |
 | ---------------------------------------- | ------------------------------------------------------------------- |
@@ -87,11 +87,12 @@ One indirect effect is worth knowing: when a role has no permission to publish, 
 
 ## Common problems
 
-| Symptom                                      | Cause                                   | Fix                                                           |
-| -------------------------------------------- | --------------------------------------- | ------------------------------------------------------------- |
-| "You don't have access to that church."      | Your role is not bound to that church   | Ask a super admin to change your jurisdiction in chapter 12   |
-| Private requests are missing from the list   | Your role reads standard requests only  | A super admin must give the private role or the private grant |
-| Central pages show empty counters            | Your account has no platform-wide scope | Normal for church-level roles                                 |
-| You type a page address your role cannot use | The page belongs to another role        | You are sent back to the dashboard with a short notice        |
+| Symptom                                      | Cause                                    | Fix                                                           |
+| -------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------- |
+| "You don't have access to that church."      | Your role is not bound to that church    | Ask a super admin or area admin to change your jurisdiction   |
+| A pastor sees other people's prayers         | The account still holds an old role      | Ask an admin to re-apply the pastor role, then sign in again  |
+| Private requests are missing from the list   | Your role reads standard requests only   | A super admin must give the private role or the private grant |
+| Central pages show empty counters            | Your account has no scope over that node | Normal for church-level roles                                 |
+| You type a page address your role cannot use | The page belongs to another role         | You are sent back to the dashboard with a short notice        |
 
 Next: [03. My churches](03-my-churches.md)

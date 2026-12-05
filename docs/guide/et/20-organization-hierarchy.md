@@ -8,11 +8,11 @@ Hierarhia on platvormi skelett: iga kogudus asub praostkonnas, praostkond piisko
 
 ## Kes seda kasutada saab
 
-| Roll                                              | Mida saab teha                                   |
-| ------------------------------------------------- | ------------------------------------------------ |
-| Superadministraator                               | Luua ja ümber korraldada mis tahes sõlme         |
-| Riigi / piiskopkonna / praostkonna administraator | Hallata sõlmi oma harus                          |
-| Koguduse töötaja                                  | Ainult lugeda; tema koguduse sõlm on fikseeritud |
+| Roll                                              | Mida saab teha                                        |
+| ------------------------------------------------- | ----------------------------------------------------- |
+| Superadministraator                               | Luua ja ümber korraldada mis tahes sõlme              |
+| Riigi / piiskopkonna / praostkonna administraator | Lugeda puud; muudatused jäävad superadministraatorile |
+| Koguduse töötaja                                  | Ainult lugeda; tema koguduse sõlm on fikseeritud      |
 
 ## Enne alustamist
 

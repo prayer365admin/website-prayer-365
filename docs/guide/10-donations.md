@@ -8,11 +8,11 @@ The donations page reports money the payment provider has confirmed for one chur
 
 ## Who can use it
 
-| Role                             | Can do                                                                               |
-| -------------------------------- | ------------------------------------------------------------------------------------ |
-| Church admin with finance rights | Read the church's donations                                                          |
-| Central / super admin            | Read any church's donations, and the all-church report under **CENTRAL → Donations** |
-| Everyone else                    | No access                                                                            |
+| Role                             | Can do                                                                                             |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Church admin with finance rights | Read the church's donations                                                                        |
+| Area / central / super admin     | Read donations of churches in their scope, and the all-church report under **CENTRAL → Donations** |
+| Everyone else                    | No access                                                                                          |
 
 ## Before you start
 

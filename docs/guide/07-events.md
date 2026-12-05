@@ -8,11 +8,11 @@ Events are dated church activities: services, concerts, study groups, volunteer 
 
 ## Who can use it
 
-| Role                  | Can do                                       |
-| --------------------- | -------------------------------------------- |
-| Church admin          | Create, edit and delete events of the church |
-| Pastor                | Read                                         |
-| Central / super admin | Read every church's events                   |
+| Role                         | Can do                                       |
+| ---------------------------- | -------------------------------------------- |
+| Church admin                 | Create, edit and delete events of the church |
+| Pastor                       | Read                                         |
+| Area / central / super admin | Read events of every church in their scope   |
 
 ## Before you start
 

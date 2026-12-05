@@ -8,11 +8,11 @@ Koguduste nimekiri on uks kõige muu juurde. Koguduse administraator näeb kogud
 
 ## Kes seda kasutada saab
 
-| Roll                          | Mida nimekiri näitab                                      |
-| ----------------------------- | --------------------------------------------------------- |
-| Koguduse administraator       | Ainult kontoga seotud kogudused                           |
-| Pastor                        | Määratud kogudus, enamiku tegevuste puhul ainult lugemine |
-| Keskuse / superadministraator | Kõik kogudused koos riigi ja organisatsiooni sõlmega      |
+| Roll                                      | Mida nimekiri näitab                                              |
+| ----------------------------------------- | ----------------------------------------------------------------- |
+| Koguduse administraator                   | Ainult kontoga seotud kogudused                                   |
+| Pastor                                    | Määratud kogudus, enamiku tegevuste puhul ainult lugemine         |
+| Piirkonna / keskuse / superadministraator | Kõik kogudused oma ulatuses koos riigi ja organisatsiooni sõlmega |
 
 ## Enne alustamist
 

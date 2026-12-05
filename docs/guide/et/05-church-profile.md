@@ -8,11 +8,11 @@ Koguduse profiil on koguduse avalik identiteet. Kõik, mida külastaja koguduse 
 
 ## Kes seda kasutada saab
 
-| Roll                          | Kas saab muuta           |
-| ----------------------------- | ------------------------ |
-| Koguduse administraator       | Jah, oma koguduste puhul |
-| Pastor                        | Ainult lugemine          |
-| Keskuse / superadministraator | Jah, kõiki kogudusi      |
+| Roll                                      | Kas saab muuta                   |
+| ----------------------------------------- | -------------------------------- |
+| Koguduse administraator                   | Jah, oma koguduste puhul         |
+| Pastor                                    | Ainult lugemine                  |
+| Piirkonna / keskuse / superadministraator | Jah, kõiki kogudusi oma ulatuses |
 
 ## Enne alustamist
 

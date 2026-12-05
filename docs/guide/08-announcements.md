@@ -8,11 +8,11 @@ An announcement is short church news: a schedule change, a registration window, 
 
 ## Who can use it
 
-| Role                  | Can do                                            |
-| --------------------- | ------------------------------------------------- |
-| Church admin          | Create, edit, publish and unpublish announcements |
-| Pastor                | Read                                              |
-| Central / super admin | Read every church's announcements                 |
+| Role                         | Can do                                            |
+| ---------------------------- | ------------------------------------------------- |
+| Church admin                 | Create, edit, publish and unpublish announcements |
+| Pastor                       | Read                                              |
+| Area / central / super admin | Read announcements of every church in their scope |
 
 ## Before you start
 

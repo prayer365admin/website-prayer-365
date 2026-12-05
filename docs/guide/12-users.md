@@ -8,17 +8,18 @@ Staff accounts are the people who work inside the dashboard. This page creates t
 
 ## Who can use it
 
-| Role                          | Can do                               |
-| ----------------------------- | ------------------------------------ |
-| Super admin (`administrator`) | Create and edit staff accounts       |
-| Central staff                 | Read the list for their scope        |
-| Church staff                  | No access to other people's accounts |
+| Role                              | Can do                                                                                  |
+| --------------------------------- | --------------------------------------------------------------------------------------- |
+| Super admin (`administrator`)     | Create and edit any staff account, any role                                             |
+| Country / diocese / deanery admin | Create and edit staff inside the area, but only with a role at or below their own level |
+| Church staff                      | No access to other people's accounts                                                    |
 
 ## Before you start
 
 - Know the person's role before you start (chapter 02). A role is required.
 - Know the jurisdiction: a church, a deanery, a diocese, a country, or the global root.
 - Have a temporary password ready to hand over. There is no self-registration.
+- An area admin can only pick roles that do not sit above their own level. The role picker is filtered, and the server refuses an escalation if the form is bypassed.
 
 ## Step by step
 
@@ -32,6 +33,7 @@ Go to **User Management → Users**.
 2. Use **All Roles** and **All Statuses** to filter.
 3. Columns: **Staff Member, Role, Jurisdictions, Login with, Status, Last Active, Actions**.
 4. The footer counts the rows: _"Showing 1 - 9 of 9 staff"_.
+5. A person whose church was revoked stays in this list, with no active jurisdiction. Revoking a church does not delete the account.
 
 ### Step 2 — Create a staff member
 
@@ -57,6 +59,8 @@ Press **Add Staff Member**.
 
 Press **Edit** on a row to change the role, the jurisdiction, the permitted modules, or to deactivate the account.
 
+Revoking a church assignment removes the person's access to that church but keeps the login. To stop the login as well, set the account **Status** to inactive. An account with no active assignment still appears in the staff list so you can find it and fix it.
+
 ## Fields explained
 
 | Field                       | What it means                                  | Required  |
@@ -81,11 +85,13 @@ Nothing. Staff accounts never appear on the public site. There is no public staf
 
 ## Common problems
 
-| Symptom                                           | Cause                                                  | Fix                                                        |
-| ------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------- |
-| The new person can sign in but sees nothing       | Wrong jurisdiction, or no church bound                 | Edit the account and set the right jurisdiction            |
-| "Access Denied (Airgapped)" on a module they need | The module switch is off                               | Turn the module on and save                                |
-| Email already used                                | An account with that address exists                    | Edit the existing account instead of creating a second one |
-| Person cannot sign in at all                      | Account created without a password, or status inactive | Re-open the account, reset the password, set status Active |
+| Symptom                                                | Cause                                                  | Fix                                                        |
+| ------------------------------------------------------ | ------------------------------------------------------ | ---------------------------------------------------------- |
+| The new person can sign in but sees nothing            | Wrong jurisdiction, or no church bound                 | Edit the account and set the right jurisdiction            |
+| "Access Denied (Airgapped)" on a module they need      | The module switch is off                               | Turn the module on and save                                |
+| Email already used                                     | An account with that address exists                    | Edit the existing account instead of creating a second one |
+| Person cannot sign in at all                           | Account created without a password, or status inactive | Re-open the account, reset the password, set status Active |
+| Person was removed from a church but can still sign in | Revoking a church does not disable the login           | Set the account status to inactive, or assign a new church |
+| A role is missing from the picker                      | It sits above your own role level                      | Ask a super admin to assign that role                      |
 
 Next: [13. Roles and permissions](13-roles-and-permissions.md)

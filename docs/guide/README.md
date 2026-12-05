@@ -4,7 +4,7 @@
 | -------- | ------------------------------------------------------------------ |
 | Document | Admin Guidebook — every dashboard feature, with the website effect |
 | Version  | 1.0                                                                |
-| Date     | 12 November 2026                                                   |
+| Date     | 5 December 2026                                                    |
 | Author   | Catatia engineering                                                |
 | Approver | [TBD]                                                              |
 | Audience | Church administrators, central staff, super admins, pastors        |
@@ -34,7 +34,7 @@ It describes the product **as it runs today**. Where a screen is a placeholder o
 
 ## About the screenshots
 
-- 64 annotated screenshots, captured from a locally running copy of the product.
+- 61 annotated screenshots, captured from a locally running copy of the product.
 - Every screenshot comes from a **demo database**: fake churches, fake pastors, fake donations, no real customer data.
 - Red boxes mark the element a step refers to; the red number gives the step order.
 - No password, token or customer secret appears in any image.
@@ -60,11 +60,11 @@ It describes the product **as it runs today**. Where a screen is a placeholder o
 
 ## PDF edition
 
-`Prayer365-Admin-Guidebook-v1.0.pdf` in this folder is the same book as one A4 file (130 pages, clickable bookmarks, page numbers). Rebuild it after editing any chapter:
+`Prayer365-Admin-Guidebook-v1.0.pdf` in this folder is the same book as one A4 file (133 pages, clickable bookmarks, page numbers). Rebuild it after editing any chapter:
 
 ```bash
-node .hermes/scripts/guide/build-guide-html.mjs   # markdown -> docs/guide/.build/guide.html
+node .hermes/scripts/guide/build-guide-html.mjs   # markdown -> docs/guide/.build/guide-en.html
 # then print that HTML to PDF with the print-to-PDF CDP call (see .hermes/scripts/guide/README.md)
 ```
 
-Summary: 29 documents, 64 annotated screenshots, one checker script as the gate.
+Summary: 29 documents, 61 annotated screenshots, one checker script as the gate.

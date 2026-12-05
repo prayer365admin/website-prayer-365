@@ -1,28 +1,38 @@
-# 06. Palved ja heli
+# 06. Palved, My Prayers ja heli
 
 > Osa raamatust: Admini käsiraamat v1.0
 
 ## Mille jaoks see leht on
 
-Palve on toote põhisisu: pealkiri, tekst ja helisalvestis pastori enda hääles. See peatükk viib ühe palve uuest avaldatud olekuni, sealhulgas ülevaatamise ja heli kinnitamise sammud, mis peavad toimuma enne, kui palvet saab kuulata.
+Palve on toote põhisisu: pealkiri, tekst ja helisalvestis pastori enda hääles. See peatükk viib ühe palve uuesti avaldatud olekuni, sealhulgas ülevaatamise ja heli kinnitamise sammud, mis peavad toimuma enne, kui palvet saab kuulata. Samuti käsitleb see **My Prayers** vaadet, kus pastor haldab ainult oma palveid, ja kustutamise toimingut.
 
 ## Kes seda kasutada saab
 
-| Roll                  | Mida saab teha                                                   |
-| --------------------- | ---------------------------------------------------------------- |
-| Church admin          | Palveid luua ja muuta, heli tellida, kinnitada, avaldada         |
-| Pastor                | Lugeda määratud koguduse palveid                                 |
-| Central / super admin | Samad tegevused, lisaks kõiki kogudusi hõlmav loend (peatükk 18) |
+| Roll                  | Mida saab teha                                                                      |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| Church admin          | Palveid luua, muuta ja kustutada, heli tellida, kinnitada, avaldada                 |
+| Pastor                | Ainult My Prayers: oma palveid luua, muuta ja kustutada, heli luua; ei saa avaldada |
+| Central / super admin | Samad tegevused oma ulatuses, lisaks kõiki kogudusi hõlmav loend (peatükk 18)       |
 
 ## Enne alustamist
 
-- Kogudusel peab olema pastor, kellel on **READY** hääleprofiil. Ilma selleta ei saa heli sammu teha (peatükk 19).
-- Avage kogudus ja seejärel koguduse menüüs **Prayers**.
+- Kogudusel peab olema pastor, kellel on **READY** hääleprofiil. Ilma selleta ei saa heli loomise sammu teha (peatükk 19).
+- Avage kogudus ja seejärel koguduse menüüs **Prayers**. Pastor alustab hoopis **My Prayers** lehelt (samm 1).
 - Hoidke palve lõplik tekst käepärast. Tekst vaadatakse üle enne heli loomist.
 
 ## Samm-sammult
 
-### Samm 1 — Palvete loendi avamine
+### Samm 1 — Pastorid: avage My Prayers
+
+Pastor ei ava koguduste loendit. Külgmenüü kirje **My Prayers** näitab ainult selle pastori kirjutatud palveid koguduses, millega ta on seotud.
+
+1. Vajutage külgmenüüs **My Prayers**.
+2. Tabelil on samad veerud nagu koguduse palvete loendil: **No., Title, Publication information, Action**.
+3. Uue palve kirjutamiseks vajutage **New Prayer**. Kogudus määratakse teie konto järgi; eraldi koguduse valikut ei ole.
+4. Kui kontol ei ole koguduse määratlust, on leht tühi. Paluge adminil pastor kõigepealt kogudusega siduda (peatükk 12).
+5. Pastor ei näe siin teiste pastorite palveid ega saa avaldada. Admin vaatab palve üle ja avaldab selle koguduse loendist.
+
+### Samm 2 — Palvete loendi avamine
 
 ![Palvete loend nupuga New Prayer ja kahe vahekaardiga](../assets/06-prayers/01-prayer-list.png)
 
@@ -30,7 +40,7 @@ Palve on toote põhisisu: pealkiri, tekst ja helisalvestis pastori enda hääles
 2. **Published archive** sisaldab palveid, mille avaldamise kuupäev on möödunud.
 3. Uue palve alustamiseks vajutage **New Prayer**.
 
-### Samm 2 — Palve loomine
+### Samm 3 — Palve loomine
 
 ![Uue palve leht pealkirja, teksti ja heli vahekaartidega](../assets/06-prayers/02-new-prayer.png)
 
@@ -42,7 +52,7 @@ Palve on toote põhisisu: pealkiri, tekst ja helisalvestis pastori enda hääles
 6. Kirjutage või kleepige **Full prayer text**. Redaktor säilitab vorminduse; väli on enne salvestamist kohustuslik.
 7. Vajutage **Save text**.
 
-### Samm 3 — Palve uuesti leidmine
+### Samm 4 — Palve uuesti leidmine
 
 ![Avaldatud arhiivi vahekaart nelja avaldatud palvega](../assets/06-prayers/03-published-archive.png)
 
@@ -50,14 +60,14 @@ Palve on toote põhisisu: pealkiri, tekst ja helisalvestis pastori enda hääles
 2. Iga rida näitab numbrit, pealkirja, avaldamise infot ja tegevust **Open**.
 3. Muutmiseks vajutage **Open**.
 
-### Samm 4 — Teksti ülevaatamine ja parandamine
+### Samm 5 — Teksti ülevaatamine ja parandamine
 
 ![Palve teksti vahekaart pealkirja, pastori, keele ja palvetekstiga](../assets/06-prayers/04-prayer-text.png)
 
 1. Lugege tekst veel kord läbi; kirjavea loeks häälemudel valjusti ette.
 2. Muutke, mida vaja, ja vajutage seejärel **Save text**.
 
-### Samm 5 — Heli loomine ja kinnitamine
+### Samm 6 — Heli loomine ja kinnitamine
 
 Avage vahekaart **Audio & Publication**.
 
@@ -69,7 +79,7 @@ Avage vahekaart **Audio & Publication**.
 4. Kuulake korra. Kinnitage heli.
 5. Valige **Publication** all **Publication date** ja **Time**, kontrollige **Time zone** ning vajutage seejärel **Schedule publication** või **Publish now**.
 
-### Samm 6 — Avaldatud oleku mõistmine
+### Samm 7 — Avaldatud oleku mõistmine
 
 Kui palve on avalik, näitab vahekaart järgmist:
 
@@ -79,6 +89,16 @@ Kui palve on avalik, näitab vahekaart järgmist:
 | Audio approved.                                                            | Kuulajale esitatakse just seda kinnitatud heli                       |
 | Published 24 Oct 2026 08:10                                                | Millal see avalikuks läks, koguduse ajavööndis                       |
 | This version is already published. Edit the text to publish a new version. | Avaldatud versioon on lukustatud; teksti muutmine loob uue versiooni |
+
+### Samm 8 — Palve kustutamine
+
+Palvete tabelis on nüüd **Open** kõrval ka **Delete**. See kuvatakse ainult siis, kui teie roll lubab palveid kustutada.
+
+1. Vajutage real **Delete**.
+2. Lugege kinnitust. Avaldatud palve puhul selgitab see, et palve eemaldatakse kõigepealt avalikult lehelt; mustandi puhul öeldakse, et toimingut ei saa tagasi võtta.
+3. Kinnitamiseks vajutage uuesti **Delete**, säilitamiseks **Cancel**.
+
+Kustutamine eemaldab palve, selle versioonid ja helilingi. Seda ei saa tagasi võtta. Koguduse admin saab kustutada kõiki koguduse palveid; pastor ainult palvet, mille ta ise kirjutas.
 
 ## Väljade selgitus
 
@@ -105,6 +125,7 @@ Kui palve on avalik, näitab vahekaart järgmist:
 | Ajastatud palve                   | Kuvatakse siis, kui ajastatud hetk saabub, mitte varem                                                                  |
 | Teksti muutmine pärast avaldamist | Loob uue versiooni; avalik leht esitab edasi avaldatud versiooni, kuni uus versioon avaldatakse                         |
 | Avaldamata mustand                | Midagi avalikku                                                                                                         |
+| Palve kustutatud                  | Leht ja heli lõpetatakse teenindamast; palve kaob avalikest loenditest                                                  |
 
 Demobaasil kontrollitud: avalik palve leht näitab helipleierit ligipääsetava helifailiga ja koguduse leht loetleb samad neli palvet.
 
@@ -117,5 +138,7 @@ Demobaasil kontrollitud: avalik palve leht näitab helipleierit ligipääsetava 
 | "Full prayer text is required."                      | Teksti väli on tühi                                   | Kleepige tekst ja vajutage **Save text**                    |
 | Palve puudub veebilehelt                             | Ei ole avaldatud (mustand või ajastatud)              | Avaldage see või kontrollige ajastatud kuupäeva             |
 | Avaldatud palve muutmine ei muutnud avalikult midagi | Avaldatud versioon on lukustatud                      | Salvestage uus tekst ja avaldage seejärel uus versioon      |
+| Real puudub **Delete** toiming                       | Teie roll ei saa palveid kustutada                    | Paluge koguduse adminil või palve kirjutanud pastoril       |
+| My Prayers lehel puudub **New Prayer**               | Kontol ei ole koguduse määratlust                     | Siduge pastor kogudusega (peatükk 12)                       |
 
 Järgmine: [07. Sündmused](07-events.md)

@@ -8,11 +8,11 @@ Koguduse ülevaade on ühe koguduse avaleht. See vastab ühe pilguga neljale kü
 
 ## Kes seda kasutada saab
 
-| Roll                          | Kas saab avada           |
-| ----------------------------- | ------------------------ |
-| Koguduse administraator       | Jah, oma koguduste puhul |
-| Pastor                        | Jah, ainult lugemiseks   |
-| Keskuse / superadministraator | Jah, kõiki kogudusi      |
+| Roll                                      | Kas saab avada                   |
+| ----------------------------------------- | -------------------------------- |
+| Koguduse administraator                   | Jah, oma koguduste puhul         |
+| Pastor                                    | Jah, ainult lugemiseks           |
+| Piirkonna / keskuse / superadministraator | Jah, kõiki kogudusi oma ulatuses |
 
 ## Enne alustamist
 

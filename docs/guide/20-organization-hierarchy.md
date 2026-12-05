@@ -8,11 +8,11 @@ The hierarchy is the skeleton of the platform: every church sits inside a deaner
 
 ## Who can use it
 
-| Role                              | Can do                                |
-| --------------------------------- | ------------------------------------- |
-| Super admin                       | Create and reorganize any node        |
-| Country / diocese / deanery admin | Manage nodes inside their own branch  |
-| Church staff                      | Read only; their church node is fixed |
+| Role                              | Can do                                      |
+| --------------------------------- | ------------------------------------------- |
+| Super admin                       | Create and reorganize any node              |
+| Country / diocese / deanery admin | Read the tree; writes stay super-admin only |
+| Church staff                      | Read only; their church node is fixed       |
 
 ## Before you start
 

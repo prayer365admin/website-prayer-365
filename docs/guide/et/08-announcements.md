@@ -12,7 +12,7 @@ Teadaanne on lühike koguduse uudis: ajakava muudatus, registreerimise ajavahemi
 | --------------------- | ----------------------------------------------------------- |
 | Church admin          | Teadaandeid luua, muuta, avaldada ja avaldamisest eemaldada |
 | Pastor                | Lugeda                                                      |
-| Central / super admin | Lugeda kõigi koguduste teadaandeid                          |
+| Central / super admin | Lugeda kõigi koguduste teadaandeid oma ulatuses             |
 
 ## Enne alustamist
 

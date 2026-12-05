@@ -8,11 +8,11 @@ The church list is the door to everything else. A church admin sees the church o
 
 ## Who can use it
 
-| Role                  | What the list shows                                  |
-| --------------------- | ---------------------------------------------------- |
-| Church admin          | Only the churches bound to the account               |
-| Pastor                | The assigned church, read-only for most actions      |
-| Central / super admin | Every church, with its country and organization node |
+| Role                         | What the list shows                                                 |
+| ---------------------------- | ------------------------------------------------------------------- |
+| Church admin                 | Only the churches bound to the account                              |
+| Pastor                       | The assigned church, read-only for most actions                     |
+| Area / central / super admin | Every church in their scope, with its country and organization node |
 
 ## Before you start
 

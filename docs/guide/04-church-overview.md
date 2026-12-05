@@ -8,11 +8,11 @@ The church overview is the home screen of one church. It answers four questions 
 
 ## Who can use it
 
-| Role                  | Can open it             |
-| --------------------- | ----------------------- |
-| Church admin          | Yes, for their churches |
-| Pastor                | Yes, read-only          |
-| Central / super admin | Yes, every church       |
+| Role                         | Can open it                      |
+| ---------------------------- | -------------------------------- |
+| Church admin                 | Yes, for their churches          |
+| Pastor                       | Yes, read-only                   |
+| Area / central / super admin | Yes, every church in their scope |
 
 ## Before you start
 
