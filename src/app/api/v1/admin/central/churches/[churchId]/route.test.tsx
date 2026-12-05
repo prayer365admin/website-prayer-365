@@ -40,7 +40,7 @@ describe('DELETE /api/v1/admin/central/churches/[churchId]', () => {
     expect(res.status).toBe(204)
     expect(requiredScope).toHaveBeenCalledWith(
       expect.objectContaining({
-        central: true,
+        churchId: 'ch1',
         subject: 'prayer_church',
         action: 'delete',
       }),

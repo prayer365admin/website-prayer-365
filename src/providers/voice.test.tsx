@@ -25,6 +25,7 @@ describe('LIST_CENTRAL_PROFILES', () => {
     db.voiceProfile.count.mockResolvedValue(2)
 
     const result = await LIST_CENTRAL_PROFILES({
+      churchIds: new Set(['c1']),
       query: {
         page: 1,
         limit: 25,
@@ -35,6 +36,7 @@ describe('LIST_CENTRAL_PROFILES', () => {
     })
 
     expect(db.voiceProfile.findMany).toHaveBeenNthCalledWith(1, {
+      where: { church_id: { in: ['c1'] } },
       distinct: ['pastor_id'],
       orderBy: [{ pastor_id: 'asc' }, { created_at: 'desc' }, { id: 'desc' }],
       select: { id: true },

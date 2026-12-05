@@ -72,12 +72,6 @@ export const getEffectiveAccess = async ({
     if (!role) continue
 
     for (const perm of role.permission) {
-      // Sensitive rule (SPEC §3.4): prayer_private_request requires a grant
-      // DIRECTLY at the church node. An ancestor-level grant does not carry.
-      if (target.kind === 'CHURCH' && perm.subject === 'prayer_private_request') {
-        if (a.org_node_id !== target.orgNodeId) continue
-      }
-
       const existing = subjectsObject[perm.subject]
       const set = existing ? new Set(existing) : new Set<string>()
       for (const action of perm.actions.split(',')) {

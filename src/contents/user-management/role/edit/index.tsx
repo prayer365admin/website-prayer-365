@@ -26,7 +26,11 @@ export default function ContentsUserManagementRoleEdit() {
     <Fragment>
       <Card title={<CardTitle title="Update Role" />}>
         {roleData && !roleLoading ? (
-          <FormRole onSubmit={handleCreateRole} initialValues={roleData} />
+          <FormRole
+            onSubmit={handleCreateRole}
+            initialValues={roleData}
+            readOnly={roleData.type === 'SYSTEM'}
+          />
         ) : (
           <Skeleton />
         )}

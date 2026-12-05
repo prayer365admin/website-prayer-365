@@ -514,9 +514,12 @@ export const submitSubmission = async ({
 
 export const listCentralProfiles = async ({
   query,
+  churchIds,
 }: {
   query: VoiceProfileListQuery
-}): Promise<{ result: VoiceProfileListItem[]; total: number }> => LIST_CENTRAL_PROFILES({ query })
+  churchIds: Set<string>
+}): Promise<{ result: VoiceProfileListItem[]; total: number }> =>
+  LIST_CENTRAL_PROFILES({ query, churchIds })
 
 export const getCentralProfile = async ({
   profileId,

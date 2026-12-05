@@ -60,6 +60,7 @@ const ownScope = async (userId: string) => {
     churchId: anchorChurchId,
     subject: 'prayer_voice_submission',
     action: 'read',
+    allowOwn: true,
   })
 }
 
@@ -91,6 +92,7 @@ export async function POST(req: NextRequest) {
       churchId: input.churchId,
       subject: 'prayer_voice_submission',
       action: 'create',
+      allowOwn: true,
     })
     const result = await createSubmission({
       userId: session.user.user_id,

@@ -17,10 +17,42 @@ import { GET_GLOBAL_ORG_NODE } from '@/providers/scope'
 import { createRoleAssignment } from './role-assignment'
 import { ADMINISTRATOR_ROLE } from '@/utils/constant'
 import { GeneralError } from '@/utils/general-error'
+import { manageableRoleIds, notAllowed, resolveArea } from '@/utils/area-scope'
+import { db } from '@/utils/db-connection'
 import { hashSecret } from '@/utils/hash'
 import { logger } from '@/utils/logger'
 
 export const getFellowshipMemberCount = (): Promise<number> => COUNT_ACTIVE_CUSTOMERS()
+
+/**
+ * A region admin may read or edit only a staff account whose identity role sits
+ * at or below their own level and whose every active scope is inside their area.
+ */
+export const assertUserEditable = async ({
+  userId,
+  actorId,
+  action = 'update',
+}: {
+  userId: string
+  actorId: string
+  action?: 'read' | 'update'
+}) => {
+  const { nodeIds } = await resolveArea({
+    userId: actorId,
+    subject: 'prayer_administrator',
+    action,
+  })
+  const target = await GET_USER_BY_ID({ user_id: userId })
+  if (!target) return null
+  const roleIds = await manageableRoleIds({ userId: actorId })
+  if (!target.role_id || !roleIds.has(target.role_id)) throw notAllowed()
+  const assignments = await db.roleAssignment.findMany({
+    where: { user_id: userId, revoked_at: null },
+    select: { org_node_id: true },
+  })
+  if (assignments.some((assignment) => !nodeIds.has(assignment.org_node_id))) throw notAllowed()
+  return target
+}
 
 /**
  * The avatar asset must be the caller's own READY USER_AVATAR upload. Mirrors the
@@ -142,6 +174,7 @@ const ensureGlobalAdminAssignment = async ({
     await createRoleAssignment({
       payload: { userId, roleKey: ADMINISTRATOR_ROLE, orgNodeId: globalNode.id },
       actorId: actorId ?? userId,
+      nodeIds: new Set([globalNode.id]),
       requestId: request,
     })
   } catch (e) {

@@ -96,7 +96,7 @@ export const useCurrentChurch = (churchId: string) => {
   return { data, loading: isLoading }
 }
 
-export const useChurchProfile = (churchId: string) => {
+export const useChurchProfile = (churchId: string, enabled = true) => {
   const queryClient = useQueryClient()
   const notification = useMainNotification()
   const { notification: antdNotification } = App.useApp()
@@ -107,7 +107,7 @@ export const useChurchProfile = (churchId: string) => {
       const result = await axios.get(`${baseUrl}/${churchId}/profile`)
       return result.data.result as ChurchProfileOutput
     },
-    enabled: !!churchId,
+    enabled: !!churchId && enabled,
   })
 
   const { mutateAsync: onUpdate, isPending: onUpdateLoading } = useMutation({

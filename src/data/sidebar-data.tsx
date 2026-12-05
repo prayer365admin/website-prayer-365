@@ -29,6 +29,12 @@ export const NAV_ENTRIES: NavEntry[] = [
     href: '/dashboard/my-voice',
   },
   {
+    key: '/dashboard/my-prayers',
+    label: 'My Prayers',
+    icon: 'handsPraying',
+    href: '/dashboard/my-prayers',
+  },
+  {
     key: 'churches',
     label: 'Churches',
     icon: 'church',
@@ -153,7 +159,7 @@ export const NAV_ENTRIES: NavEntry[] = [
 export const SidebarMenu = () => {
   const router = useRouter()
   const permission = useAccessPermission()
-  const { central } = useMyScopes()
+  const { central, staff } = useMyScopes()
 
   const build = (entries: NavEntry[]): NonNullable<MenuProps['items']> =>
     entries.reduce<NonNullable<MenuProps['items']>>((items, entry) => {
@@ -170,7 +176,7 @@ export const SidebarMenu = () => {
       }
       // The guard reads the same map for the same address, so a menu entry can
       // never survive while the page refuses it.
-      if (!canUseNav(permission, requirementForPath(entry.href as string), { central }))
+      if (!canUseNav(permission, requirementForPath(entry.href as string), { central, staff }))
         return items
       items.push({
         key: entry.key,

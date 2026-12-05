@@ -24,7 +24,9 @@ registerPath({
     {
       status: 200,
       description: 'Assigned churches',
-      schema: z.array(z.object({ id: z.string(), name: z.string() })),
+      schema: z.array(
+        z.object({ id: z.string(), name: z.string(), languageCodes: z.array(z.string()) }),
+      ),
     },
     { status: 401, description: 'Not authenticated' },
     { status: 403, description: 'Not linked to an assigned pastor / not allowed' },
@@ -48,6 +50,7 @@ export async function GET(req: NextRequest) {
       churchId: anchorChurchId,
       subject: 'prayer_voice_submission',
       action: 'read',
+      allowOwn: true,
     })
     return ok(await listOwnChurches({ userId }), 'Assigned churches.')
   } catch (e) {

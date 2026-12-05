@@ -52,13 +52,42 @@ export const GET_USERS = async ({
   role,
   status,
   pastorLinked,
-}: GeneralQueryParams & { role?: string; status?: string; pastorLinked?: boolean }) => {
+  manageableRoleIds,
+  orgNodeIds,
+}: GeneralQueryParams & {
+  role?: string
+  status?: string
+  pastorLinked?: boolean
+  manageableRoleIds?: string[]
+  orgNodeIds?: string[]
+}) => {
   const offset = page && limit && (page - 1) * limit
 
   const filter: Prisma.UserWhereInput = {
     role: { is: { name: { not: CUSTOMER_ROLE } } },
     ...(role ? { role_id: role } : {}),
     ...(pastorLinked ? { pastors: { some: { deleted_at: null } } } : {}),
+    ...(manageableRoleIds && orgNodeIds
+      ? {
+          AND: [
+            { role_id: { in: manageableRoleIds } },
+            {
+              // A revoked assignment is history, not a filter signal. Only an
+              // ACTIVE assignment outside the area hides the account; otherwise
+              // revoking a church made the person vanish from the staff list
+              // while the account could still sign in.
+              OR: [
+                { roleAssignments: { none: { revoked_at: null } } },
+                {
+                  roleAssignments: {
+                    some: { revoked_at: null, org_node_id: { in: orgNodeIds } },
+                  },
+                },
+              ],
+            },
+          ],
+        }
+      : {}),
     ...(status === 'active'
       ? { status: 'active', deleted_at: null }
       : status === 'inactive'

@@ -1,5 +1,9 @@
+import { RoleDataModel } from '@/models/role'
+import { TransformRoleToAccessControl } from '@/utils/role-to-access-control'
+import { AccessControl } from 'accesscontrol'
 import { describe, expect, it } from 'vitest'
-import { canUseNav, requirementForPath, type NavPermission } from './nav-access'
+import { PRAYER_CATALOGUE } from '../../prisma/seeds/prayer-roles'
+import { canUseNav, NAV_RULES, requirementForPath, type NavPermission } from './nav-access'
 
 type GrantScope = 'any' | 'own'
 type GrantRows = Record<string, GrantScope>[]
@@ -25,6 +29,7 @@ describe('requirementForPath', () => {
     expect(requirementForPath('/dashboard/churches/c1/prayers')).toEqual({
       subject: 'prayer_prayer',
       actions: ['read'],
+      mode: 'either',
     })
     expect(requirementForPath('/dashboard/churches/c1/requests/r1')).toEqual({
       subject: 'prayer_request',
@@ -59,11 +64,11 @@ describe('requirementForPath', () => {
     })
   })
 
-  it('marks the central pages as platform-wide', () => {
+  it('marks the registry pages as staff-wide, not platform-wide', () => {
     expect(requirementForPath('/dashboard/central/churches')).toEqual({
       subject: 'prayer_church',
       actions: ['read'],
-      scope: 'central',
+      scope: 'staff',
     })
   })
 })
@@ -116,5 +121,53 @@ describe('canUseNav', () => {
         requirementForPath('/dashboard/customer'),
       ),
     ).toBe(false)
+  })
+})
+
+describe('canUseNav against the real engine', () => {
+  const row = (
+    subject: string,
+    actions: string,
+    scope: 'ANY' | 'OWN',
+  ): RoleDataModel['permission'][number] => ({
+    id: `${subject}:${actions}`,
+    subject,
+    actions,
+    scope,
+    created_at: new Date(),
+    updated_at: null,
+    deleted_at: null,
+  })
+
+  const queryFor = (name: string, permission: RoleDataModel['permission']) => {
+    const grants = TransformRoleToAccessControl({ role: { name, permission } as RoleDataModel })
+    return new AccessControl(grants).can(name) as unknown as NavPermission
+  }
+
+  it('keeps the query receiver, so accesscontrol checks do not throw', () => {
+    // Regression: reading the method off the query dropped `this` and threw
+    // "Cannot read properties of undefined (reading '_getPermission')".
+    const query = queryFor('prayer_church_admin', [row('prayer_church', 'read', 'ANY')])
+
+    expect(canUseNav(query, requirementForPath('/dashboard/churches'))).toBe(true)
+  })
+
+  it('still denies a subject the engine does not grant', () => {
+    const query = queryFor('prayer_pastor', [row('prayer_church', 'read', 'ANY')])
+
+    expect(canUseNav(query, requirementForPath('/dashboard/churches/c1/prayers'))).toBe(false)
+  })
+})
+
+describe('nav rules vs the permission catalogue', () => {
+  it('only requires subjects the catalogue can grant', () => {
+    // A subject missing from the catalogue hides its menu entry from every role,
+    // super admin included: the menu is right, the data would be wrong.
+    const catalogue = new Set(PRAYER_CATALOGUE.map((grant) => grant.subject))
+    const referenced = new Set(
+      NAV_RULES.flatMap((rule) => (rule.requirement ? [rule.requirement.subject] : [])),
+    )
+
+    expect(Array.from(referenced).filter((subject) => !catalogue.has(subject))).toEqual([])
   })
 })

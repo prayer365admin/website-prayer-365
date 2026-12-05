@@ -13,9 +13,11 @@ import {
   APPROVE_TEXT,
   CREATE_PRAYER_WITH_VERSION,
   CREATE_VERSION_SNAPSHOT,
+  DELETE_PRAYER,
   GET_PRAYER,
   GET_VERSION,
   LIST_PRAYERS,
+  PRAYER_OWNED_BY,
   SCHEDULE_PRAYER,
 } from '@/providers/prayer'
 import {
@@ -152,10 +154,44 @@ const validateFeaturedAsset = async (churchId: string, assetId: string | null | 
 export const listPrayers = async ({
   churchIds,
   query,
+  createdBy,
 }: {
   churchIds: Set<string>
   query: PrayerListQuery
-}): Promise<{ result: PrayerOutput[]; total: number }> => LIST_PRAYERS({ churchIds, query })
+  createdBy?: string
+}): Promise<{ result: PrayerOutput[]; total: number }> =>
+  LIST_PRAYERS({ churchIds, query, createdBy })
+
+/** Delete an own prayer; a published one is unpublished in the same transaction. */
+export const deletePrayer = async ({
+  userId,
+  churchId,
+  churchIds,
+  prayerId,
+  canDeleteAny,
+  requestId,
+}: {
+  userId: string
+  churchId: string
+  churchIds: Set<string>
+  prayerId: string
+  canDeleteAny: boolean
+  requestId: string
+}): Promise<void> => {
+  const row = await GET_PRAYER({ churchIds, prayerId })
+  if (!row) throw notFound()
+  if (!canDeleteAny) {
+    const owned = await PRAYER_OWNED_BY({ prayerId, userId, churchIds })
+    if (!owned) throw scopeError()
+  }
+  await DELETE_PRAYER({
+    prayerId,
+    churchId,
+    actorId: userId,
+    unpublish: Boolean(row.published),
+    requestId,
+  })
+}
 
 /**
  * Central (cross-church) prayer list (plan 023). Reuses the church list query with

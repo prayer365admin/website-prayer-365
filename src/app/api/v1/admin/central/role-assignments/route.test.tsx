@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/utils/required-auth', () => ({ default: vi.fn() }))
-vi.mock('@/utils/required-scope', () => ({ requiredScope: vi.fn() }))
+vi.mock('@/utils/area-scope', () => ({
+  resolveArea: vi.fn(),
+  assertChurchInArea: vi.fn(),
+  assertNodeInArea: vi.fn(),
+  manageableRoleIds: vi.fn(),
+  notAllowed: vi.fn(),
+}))
 vi.mock('@/controller/role-assignment', () => ({
   createRoleAssignment: vi.fn(),
   listRoleAssignments: vi.fn(),
@@ -17,7 +23,7 @@ import {
   revokeRoleAssignment,
 } from '@/controller/role-assignment'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { DELETE as DeleteAssignment } from './[assignmentId]/route'
 import { GET, POST } from './route'
 
@@ -27,7 +33,11 @@ describe('GET /api/v1/admin/central/role-assignments', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(requiredAuth).mockResolvedValue(auth as never)
-    vi.mocked(requiredScope).mockResolvedValue({} as never)
+    vi.mocked(resolveArea).mockResolvedValue({
+      churchIds: new Set(['c1']),
+      nodeIds: new Set(['n1']),
+      scope: { kind: 'global', orgNodeId: 'n1', name: 'Global' },
+    } as never)
   })
 
   it('returns 200 with the list envelope and request_id', async () => {
@@ -42,7 +52,7 @@ describe('GET /api/v1/admin/central/role-assignments', () => {
   })
 
   it('enforces permission — 403 when the central scope is denied', async () => {
-    vi.mocked(requiredScope).mockRejectedValue(
+    vi.mocked(resolveArea).mockRejectedValue(
       new GeneralError({
         code: 403,
         error: 'UNAUTHORIZED',
@@ -62,7 +72,11 @@ describe('POST /api/v1/admin/central/role-assignments', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(requiredAuth).mockResolvedValue(auth as never)
-    vi.mocked(requiredScope).mockResolvedValue({} as never)
+    vi.mocked(resolveArea).mockResolvedValue({
+      churchIds: new Set(['c1']),
+      nodeIds: new Set(['n1']),
+      scope: { kind: 'global', orgNodeId: 'n1', name: 'Global' },
+    } as never)
   })
 
   it('creates an assignment and returns 201', async () => {
@@ -90,7 +104,11 @@ describe('DELETE /api/v1/admin/central/role-assignments/:assignmentId', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(requiredAuth).mockResolvedValue(auth as never)
-    vi.mocked(requiredScope).mockResolvedValue({} as never)
+    vi.mocked(resolveArea).mockResolvedValue({
+      churchIds: new Set(['c1']),
+      nodeIds: new Set(['n1']),
+      scope: { kind: 'global', orgNodeId: 'n1', name: 'Global' },
+    } as never)
   })
 
   it('revokes via the controller (soft delete) and returns 200', async () => {
@@ -108,7 +126,7 @@ describe('DELETE /api/v1/admin/central/role-assignments/:assignmentId', () => {
   })
 
   it('enforces permission — 403 when denylest', async () => {
-    vi.mocked(requiredScope).mockRejectedValue(
+    vi.mocked(resolveArea).mockRejectedValue(
       new GeneralError({
         code: 403,
         error: 'UNAUTHORIZED',

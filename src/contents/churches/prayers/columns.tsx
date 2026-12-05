@@ -1,13 +1,17 @@
 import { PrayerOutput } from '@/models/prayer'
 import { ID_COLUMN_WIDTH, ACTION_COLUMN_WIDTH, ADDITIONAL_COLUMN_CONFIG } from '@/utils/constant'
-import { Button, TableProps } from 'antd'
+import { Button, Popconfirm, TableProps } from 'antd'
 
 export const PrayerColumns = ({
   onOpen,
+  onDelete,
+  deleting = false,
   page,
   pageSize,
 }: {
   onOpen: (prayerId: string) => void
+  onDelete?: (prayerId: string) => void
+  deleting?: boolean
   page: number
   pageSize: number
 }) => {
@@ -41,9 +45,28 @@ export const PrayerColumns = ({
       width: ACTION_COLUMN_WIDTH,
       ...ADDITIONAL_COLUMN_CONFIG,
       render: (_text, record) => (
-        <Button type="link" size="small" onClick={() => onOpen(record.id)}>
-          Open
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button type="link" size="small" onClick={() => onOpen(record.id)}>
+            Open
+          </Button>
+          {onDelete && (
+            <Popconfirm
+              title="Delete this prayer?"
+              description={
+                record.published
+                  ? 'It will be removed from the public page first.'
+                  : 'This cannot be undone.'
+              }
+              okText="Delete"
+              okButtonProps={{ danger: true, loading: deleting }}
+              onConfirm={() => onDelete(record.id)}
+            >
+              <Button danger type="link" size="small" disabled={deleting}>
+                Delete
+              </Button>
+            </Popconfirm>
+          )}
+        </div>
       ),
     },
   ]

@@ -52,6 +52,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       churchId: anchorChurchId,
       subject: 'prayer_voice_submission',
       action: 'update',
+      allowOwn: true,
     })
     const result = await submitSubmission({
       userId: session.user.user_id,

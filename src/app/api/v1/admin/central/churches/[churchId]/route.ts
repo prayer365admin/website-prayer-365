@@ -52,13 +52,13 @@ registerPath({
 export async function GET(req: NextRequest, { params }: { params: Promise<{ churchId: string }> }) {
   try {
     const { session } = await requiredAuth(req)
+    const { churchId } = await params
     await requiredScope({
       userId: session.user.user_id,
-      central: true,
+      churchId,
       subject: 'prayer_church',
       action: 'read',
     })
-    const { churchId } = await params
     const result = await getChurch({ churchId })
     return ok(result, 'Successfully fetched church', 200)
   } catch (e) {
@@ -73,13 +73,8 @@ export async function PATCH(
   try {
     const { session } = await requiredAuth(req)
     const actorId = session.user.user_id
-    await requiredScope({
-      userId: actorId,
-      central: true,
-      subject: 'prayer_church',
-      action: 'update',
-    })
     const { churchId } = await params
+    await requiredScope({ userId: actorId, churchId, subject: 'prayer_church', action: 'update' })
     const body = await req.json().catch(() => ({}))
     const payload = validate(ChurchUpdateSchema, body)
     const result = await updateChurch({ churchId, payload, actorId, requestId: genRequestId() })
@@ -96,13 +91,8 @@ export async function DELETE(
   try {
     const { session } = await requiredAuth(req)
     const actorId = session.user.user_id
-    await requiredScope({
-      userId: actorId,
-      central: true,
-      subject: 'prayer_church',
-      action: 'delete',
-    })
     const { churchId } = await params
+    await requiredScope({ userId: actorId, churchId, subject: 'prayer_church', action: 'delete' })
     const body = await req.json().catch(() => ({}))
     const payload = validate(ChurchPurgeSchema, body)
     await purgeChurch({ churchId, payload, actorId, requestId: genRequestId() })

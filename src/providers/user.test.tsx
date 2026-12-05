@@ -115,6 +115,25 @@ describe('staff vs customer lists (R-01/R-02)', () => {
     )
   })
 
+  it('keeps a staff account whose only assignment was revoked', async () => {
+    await GET_USERS({
+      limit: 10,
+      page: 1,
+      manageableRoleIds: ['r-pastor'],
+      orgNodeIds: ['n1'],
+    })
+
+    const where = db.user.findMany.mock.calls[0][0].where
+    const visibility = where.AND[1].OR
+
+    // A revoked assignment is history. "No ACTIVE assignment" must still match,
+    // so revoking a church does not make the person vanish from the staff list.
+    expect(visibility[0]).toEqual({ roleAssignments: { none: { revoked_at: null } } })
+    expect(visibility[1]).toEqual({
+      roleAssignments: { some: { revoked_at: null, org_node_id: { in: ['n1'] } } },
+    })
+  })
+
   it('customer list = no role OR prayer_user, combined with the search', async () => {
     await GET_CUSTOMERS({ limit: 10, page: 1, search: 'maria' })
 

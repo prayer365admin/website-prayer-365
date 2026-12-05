@@ -7,6 +7,8 @@ import { validate } from '@/utils/validate'
 import { registerPath } from '@/utils/openapi'
 import { PrayerInputSchema, PrayerListQuerySchema, PrayerOutputSchema } from '@/models/prayer'
 import { createPrayer, listPrayers } from '@/controller/prayer'
+import { GET_PASTOR_BY_USER_ID } from '@/providers/pastor'
+import { GeneralError } from '@/utils/general-error'
 
 /*
  * GET/POST /api/v1/admin/churches/:churchId/prayers (SPEC §8.2 / Task 21).
@@ -47,15 +49,17 @@ registerPath({
 export async function GET(req: NextRequest, { params }: { params: Promise<{ churchId: string }> }) {
   try {
     const { churchId } = await params
-    const { session } = await requiredAuth(req)
+    const { session, permission } = await requiredAuth(req)
     const query = validate(PrayerListQuerySchema, Object.fromEntries(req.nextUrl.searchParams))
     const { churchIds } = await requiredScope({
       userId: session.user.user_id,
       churchId,
       subject: 'prayer_prayer',
       action: 'read',
+      allowOwn: true,
     })
-    const { result, total } = await listPrayers({ churchIds, query })
+    const createdBy = permission.readAny('prayer_prayer').granted ? undefined : session.user.user_id
+    const { result, total } = await listPrayers({ churchIds, query, createdBy })
     return list(result as unknown[], total, query.page, query.limit, 'Prayers retrieved.')
   } catch (e) {
     return httpError(e)
@@ -68,14 +72,27 @@ export async function POST(
 ) {
   try {
     const { churchId } = await params
-    const { session } = await requiredAuth(req)
+    const { session, permission } = await requiredAuth(req)
     const input = validate(PrayerInputSchema, await req.json())
     const { churchIds } = await requiredScope({
       userId: session.user.user_id,
       churchId,
       subject: 'prayer_prayer',
       action: 'create',
+      allowOwn: true,
     })
+    if (!permission.createAny('prayer_prayer').granted) {
+      const pastor = await GET_PASTOR_BY_USER_ID({ userId: session.user.user_id })
+      if (!pastor) {
+        throw new GeneralError({
+          code: 422,
+          error: 'VALIDATION_ERROR',
+          error_code: 'UNLINKED_PASTOR',
+          details: 'Your account is not linked to a pastor profile.',
+        })
+      }
+      input.pastorId = pastor.id
+    }
     const result = await createPrayer({
       userId: session.user.user_id,
       churchId,

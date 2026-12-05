@@ -2,7 +2,7 @@
 
 import AddButton from '@/components/common/add-button'
 import { useAccessPermission } from '@/hooks/data/access-permission'
-import { usePrayers } from '@/hooks/data/prayer'
+import { useDeletePrayer, usePrayers } from '@/hooks/data/prayer'
 import { useUrlPagination } from '@/hooks/ui/url-pagination'
 import { Table, Tabs } from 'antd'
 import { useRouter } from 'next/navigation'
@@ -16,6 +16,9 @@ export default function ContentsChurchesPrayers({ churchId }: { churchId: string
   const permission = useAccessPermission()
   const canCreate =
     permission.createAny('prayer_prayer').granted || permission.createOwn('prayer_prayer').granted
+  const canDelete =
+    permission.deleteAny('prayer_prayer').granted || permission.deleteOwn('prayer_prayer').granted
+  const { onDelete, loading: deleteLoading } = useDeletePrayer(churchId)
 
   const orderBy = tab === 'current' ? 'created_at' : 'published_at'
 
@@ -43,6 +46,8 @@ export default function ContentsChurchesPrayers({ churchId }: { churchId: string
     onOpen: (prayerId) => {
       router.push(`/dashboard/churches/${churchId}/prayers/${prayerId}`)
     },
+    onDelete: canDelete ? (prayerId) => onDelete(prayerId) : undefined,
+    deleting: deleteLoading,
   })
 
   return (

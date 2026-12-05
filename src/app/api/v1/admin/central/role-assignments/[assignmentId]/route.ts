@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { revokeRoleAssignment } from '@/controller/role-assignment'
 import { registerPath } from '@/utils/openapi'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { httpError, ok, requestId as genRequestId } from '@/utils/response'
 
 registerPath({
@@ -27,14 +27,18 @@ export async function DELETE(
   try {
     const { session } = await requiredAuth(req)
     const actorId = session.user.user_id
-    await requiredScope({
+    const { nodeIds } = await resolveArea({
       userId: actorId,
-      central: true,
       subject: 'prayer_role_assignment',
       action: 'delete',
     })
     const { assignmentId } = await params
-    const result = await revokeRoleAssignment({ assignmentId, actorId, requestId: genRequestId() })
+    const result = await revokeRoleAssignment({
+      assignmentId,
+      actorId,
+      nodeIds,
+      requestId: genRequestId(),
+    })
     return ok(result, 'Role assignment revoked', 200)
   } catch (e) {
     return httpError(e)

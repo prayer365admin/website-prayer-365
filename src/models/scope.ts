@@ -14,6 +14,12 @@ export interface RequiredScopeResult {
   scope: AccessScope
 }
 
+export interface AreaScopeResult {
+  churchIds: Set<string>
+  nodeIds: Set<string>
+  scope: AccessScope
+}
+
 /** Parameters for a scope-guarded call. Exactly one of churchId/regionId/central. */
 export interface ScopeRequest {
   userId: string
@@ -22,6 +28,8 @@ export interface ScopeRequest {
   central?: boolean
   subject: string
   action: string
+  /** Accept an OWN grant for this call. Default false: own never widens a church route. */
+  allowOwn?: boolean
   /** Require the granting assignment to be scoped directly to the church node. */
   churchLocalGrant?: boolean
 }
@@ -39,5 +47,10 @@ export interface ResolvedUserScope {
   /** org subtree ancestry: nodeId -> ancestor node ids (parent, grandparent, ...) */
   ancestors: Map<string, string[]>
   /** full org node table; kind is the DB enum */
-  _orgNodes: Array<{ id: string; parent_id: string | null; kind: string }>
+  _orgNodes: Array<{
+    id: string
+    parent_id: string | null
+    kind: 'GLOBAL' | 'COUNTRY' | 'DIOCESE' | 'DEANERY' | 'CHURCH'
+    name: string
+  }>
 }

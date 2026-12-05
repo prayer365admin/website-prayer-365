@@ -235,6 +235,7 @@ describe('super-admin scope assignment (tenancy layer)', () => {
     expect(createRoleAssignment).toHaveBeenCalledWith({
       payload: { userId: 'u1', roleKey: 'administrator', orgNodeId: 'g1' },
       actorId: 'actor-1',
+      nodeIds: new Set(['g1']),
       requestId: 'req-1',
     })
   })

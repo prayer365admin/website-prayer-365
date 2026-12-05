@@ -100,13 +100,27 @@ describe('updateRole', () => {
     ).rejects.toMatchObject({ code: 409, error_code: 'SYSTEM_ROLE_RENAME' })
   })
 
-  it('re-permissions a SYSTEM role without renaming it', async () => {
+  it('refuses to re-permission a SYSTEM role', async () => {
+    m.GET_ROLE_BY_ID.mockResolvedValue(systemRole)
+
+    await expect(
+      updateRole({
+        role_id: 'r-sys',
+        payload: { name: 'prayer_church_admin', permission_list: { p1: true } },
+        actorId: 'actor',
+        requestId: 'req',
+      }),
+    ).rejects.toMatchObject({ code: 409, error_code: 'SYSTEM_ROLE_PERMISSIONS' })
+    expect(m.UPDATE_ROLE).not.toHaveBeenCalled()
+  })
+
+  it('keeps a SYSTEM role when the permission set is resubmitted unchanged', async () => {
     m.GET_ROLE_BY_ID.mockResolvedValue(systemRole)
     m.UPDATE_ROLE.mockResolvedValue({ id: 'r-sys' })
 
     await updateRole({
       role_id: 'r-sys',
-      payload: { name: 'prayer_church_admin', permission_list: { p1: true } },
+      payload: { name: 'prayer_church_admin', permission_list: {} },
       actorId: 'actor',
       requestId: 'req',
     })

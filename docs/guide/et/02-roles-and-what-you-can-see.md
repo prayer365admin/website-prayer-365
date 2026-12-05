@@ -22,11 +22,11 @@ Igal töötaja kontol on üks roll. Roll otsustab, milliseid kogudusi saate avad
 
 ### Samm 1 — Võrrelge koguduse administraatorit superadministraatoriga
 
-Koguduse administraator näeb ainult Dashboard, My Voice ja Churches — User Management ja Central on peidetud — ja koguduste loendis on üks kogudus. Teistele kogudustele vastatakse _"You don't have access to that church."_
+Koguduse administraator näeb ainult Dashboard ja Churches — My Voice, User Management ja Central on peidetud — ja koguduste loendis on tema piirkonna kogudused. Väljapoole jäävale kogudusele vastatakse _"You don't have access to that church."_
 
 ![Koguduse administraatori külgmenüü ja töölaud](../assets/02-roles/01-sidebar-church-admin.png)
 
-1. Pange tähele külgmenüüd: Dashboard, My Voice, Churches. Ülejäänud grupid on selle rolli jaoks peidetud.
+1. Pange tähele külgmenüüd: Dashboard ja Churches. Ülejäänud grupid on selle rolli jaoks peidetud.
 2. Pange tähele päist: teie konto nimi ja teie roll.
 3. Loendurid kuuluvad nendele kogudustele, millega teie roll on seotud.
 

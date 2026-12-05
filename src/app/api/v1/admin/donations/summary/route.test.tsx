@@ -3,12 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/utils/required-auth', () => ({ default: vi.fn() }))
-vi.mock('@/utils/required-scope', () => ({ requiredScope: vi.fn() }))
+vi.mock('@/utils/area-scope', () => ({
+  resolveArea: vi.fn(),
+  assertChurchInArea: vi.fn(),
+  assertNodeInArea: vi.fn(),
+  manageableRoleIds: vi.fn(),
+  notAllowed: vi.fn(),
+}))
 vi.mock('@/controller/donation', () => ({ getDonationSummaryByType: vi.fn() }))
 
 import { getDonationSummaryByType } from '@/controller/donation'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { GeneralError } from '@/utils/general-error'
 import { GET } from './route'
 
@@ -31,7 +37,7 @@ const summary = {
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(requiredAuth).mockResolvedValue({ session: { user: { user_id: 'admin' } } } as never)
-  vi.mocked(requiredScope).mockResolvedValue({ churchIds: new Set(['c1']) } as never)
+  vi.mocked(resolveArea).mockResolvedValue({ churchIds: new Set(['c1']) } as never)
   vi.mocked(getDonationSummaryByType).mockResolvedValue(summary as never)
 })
 
@@ -45,9 +51,8 @@ describe('GET /admin/donations/summary', () => {
 
     expect(res.status).toBe(200)
     expect(res.headers.get('Cache-Control')).toBe('private, no-store')
-    expect(requiredScope).toHaveBeenCalledWith({
+    expect(resolveArea).toHaveBeenCalledWith({
       userId: 'admin',
-      central: true,
       subject: 'prayer_donation',
       action: 'read',
     })
@@ -89,7 +94,7 @@ describe('GET /admin/donations/summary', () => {
   })
 
   it('403s a caller without central donation read', async () => {
-    vi.mocked(requiredScope).mockRejectedValue(
+    vi.mocked(resolveArea).mockRejectedValue(
       new GeneralError({
         code: 403,
         error: 'UNAUTHORIZED',

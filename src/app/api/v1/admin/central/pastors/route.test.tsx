@@ -4,6 +4,13 @@ import { NextRequest } from 'next/server'
 
 vi.mock('@/utils/required-auth', () => ({ default: vi.fn() }))
 vi.mock('@/utils/required-scope', () => ({ requiredScope: vi.fn() }))
+vi.mock('@/utils/area-scope', () => ({
+  resolveArea: vi.fn(),
+  assertChurchInArea: vi.fn(),
+  assertNodeInArea: vi.fn(),
+  manageableRoleIds: vi.fn(),
+  notAllowed: vi.fn(),
+}))
 vi.mock('@/controller/pastor', () => ({
   createPastor: vi.fn(),
   getPastor: vi.fn(),
@@ -22,6 +29,7 @@ import {
 } from '@/controller/pastor'
 import requiredAuth from '@/utils/required-auth'
 import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { PUT as PutAssignments } from '../churches/[churchId]/pastors/route'
 import { GET as GetPastor, PATCH } from './[pastorId]/route'
 import { GET, POST } from './route'
@@ -32,6 +40,12 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(requiredAuth).mockResolvedValue(auth as never)
   vi.mocked(requiredScope).mockResolvedValue({} as never)
+  vi.mocked(getPastor).mockResolvedValue({ id: 'p1', churches: [{ churchId: 'c1' }] } as never)
+  vi.mocked(resolveArea).mockResolvedValue({
+    churchIds: new Set(['c1']),
+    nodeIds: new Set(['n1']),
+    scope: { kind: 'global', orgNodeId: 'n1', name: 'Global' },
+  } as never)
 })
 
 describe('central pastor routes', () => {
@@ -98,6 +112,7 @@ describe('central pastor routes', () => {
       id: 'p1',
       name: 'Pastor A',
       user_id: null,
+      churches: [{ churchId: 'c1' }],
     } as never)
     const response = await GetPastor(
       new NextRequest('http://localhost/api/v1/admin/central/pastors/p1'),

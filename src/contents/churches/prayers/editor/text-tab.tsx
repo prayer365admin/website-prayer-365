@@ -4,7 +4,6 @@ import SiteButton from '@/components/common/button'
 import RichTextEditor from '@/components/common/rich-text-editor'
 import SelectPastor from '@/components/common/select/pastor'
 import UploadBox from '@/components/common/upload-box'
-import { ChurchProfileOutput } from '@/models/church'
 import { PrayerInput, PrayerOutput } from '@/models/prayer'
 import { plainTextToRichText } from '@/utils/rich-text-plain'
 import { CheckOutlined, UploadOutlined } from '@ant-design/icons'
@@ -20,7 +19,8 @@ export default function PrayerTextTab({
   featuredAsset,
   form,
   formDisabled,
-  profile,
+  languageCodes,
+  ownMode,
   saveLoading,
   saved,
   setFeaturedAsset,
@@ -31,7 +31,8 @@ export default function PrayerTextTab({
   featuredAsset: PrayerFeaturedAsset
   form: FormInstance<PrayerInput>
   formDisabled: boolean
-  profile?: ChurchProfileOutput
+  languageCodes: string[]
+  ownMode: boolean
   saveLoading: boolean
   saved: PrayerOutput | null
   setFeaturedAsset: Dispatch<SetStateAction<PrayerFeaturedAsset>>
@@ -64,25 +65,27 @@ export default function PrayerTextTab({
         >
           <Input disabled={formDisabled} size="large" />
         </Form.Item>
-        <Form.Item label="Featured image">
-          <UploadBox
-            formName="featuredAssetId"
-            churchId={churchId}
-            purpose="IMAGE"
-            disabled={formDisabled}
-            upload={featuredAsset}
-            setUpload={(value) => {
-              const next = value as { url: string | null; assetId?: string | null }
-              setFeaturedAsset({
-                assetId: next.assetId ?? null,
-                url: next.url,
-              })
-              form.setFieldValue('featuredAssetId', next.assetId ?? null)
-            }}
-            width="320px"
-            height="180px"
-          />
-        </Form.Item>
+        {!ownMode && (
+          <Form.Item label="Featured image">
+            <UploadBox
+              formName="featuredAssetId"
+              churchId={churchId}
+              purpose="IMAGE"
+              disabled={formDisabled}
+              upload={featuredAsset}
+              setUpload={(value) => {
+                const next = value as { url: string | null; assetId?: string | null }
+                setFeaturedAsset({
+                  assetId: next.assetId ?? null,
+                  url: next.url,
+                })
+                form.setFieldValue('featuredAssetId', next.assetId ?? null)
+              }}
+              width="320px"
+              height="180px"
+            />
+          </Form.Item>
+        )}
         <Form.Item name="introduction" label="Introduction">
           <RichTextEditor
             ariaLabel="Introduction"
@@ -111,7 +114,7 @@ export default function PrayerTextTab({
               <Select
                 className="prayer-form-select"
                 disabled={formDisabled}
-                options={(profile?.languageCodes ?? []).map((code) => ({
+                options={languageCodes.map((code) => ({
                   value: code,
                   label: code,
                 }))}

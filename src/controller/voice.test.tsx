@@ -446,7 +446,9 @@ describe('DTOs never expose provider secrets (Task 37, F4VO V2)', () => {
   })
   it('listCentralProfiles delegates to provider', async () => {
     vi.mocked(voice.LIST_CENTRAL_PROFILES).mockResolvedValue({ result: [], total: 0 })
-    await expect(listCentralProfiles({ query: {} as never })).resolves.toEqual({
+    await expect(
+      listCentralProfiles({ query: {} as never, churchIds: new Set(['c1']) }),
+    ).resolves.toEqual({
       result: [],
       total: 0,
     })

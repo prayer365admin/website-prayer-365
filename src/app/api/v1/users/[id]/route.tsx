@@ -1,6 +1,5 @@
-import { deactivateUser, updateUser } from '@/controller/user'
+import { assertUserEditable, deactivateUser, updateUser } from '@/controller/user'
 import { UserPayloadUpdateModel } from '@/models/user'
-import { GET_USER_BY_ID } from '@/providers/user'
 import { ok, httpError, requestId } from '@/utils/response'
 import { registerPath } from '@/utils/openapi'
 import { GeneralError } from '@/utils/general-error'
@@ -20,7 +19,7 @@ export async function GET(req: NextRequest, segmentData: { params: Params }) {
   const params = await segmentData.params
   const id = params.id
   try {
-    const { permission } = await requiredAuth(req)
+    const { session, permission } = await requiredAuth(req)
 
     if (!permission.readAny('prayer_administrator').granted) {
       return httpError(
@@ -33,7 +32,11 @@ export async function GET(req: NextRequest, segmentData: { params: Params }) {
       )
     }
 
-    const result = await GET_USER_BY_ID({ user_id: id })
+    const result = await assertUserEditable({
+      userId: id,
+      actorId: session.user.user_id,
+      action: 'read',
+    })
     if (!result) {
       return httpError(
         new GeneralError({
@@ -69,7 +72,11 @@ export async function PUT(req: NextRequest, segmentData: { params: Params }) {
       )
     }
 
-    const existing = await GET_USER_BY_ID({ user_id: id })
+    const existing = await assertUserEditable({
+      userId: id,
+      actorId: session.user.user_id,
+      action: 'update',
+    })
     if (!existing) {
       return httpError(
         new GeneralError({

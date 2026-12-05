@@ -242,6 +242,28 @@ export const usePatchPrayer = (churchId: string, prayerId: string) => {
   return { onPatch, loading }
 }
 
+export const useDeletePrayer = (churchId: string) => {
+  const queryClient = useQueryClient()
+  const notification = useMainNotification()
+
+  const { mutateAsync: onDelete, isPending: loading } = useMutation({
+    mutationFn: useCallback(
+      async (prayerId: string) => {
+        await axios.delete(`/api/v1/admin/churches/${churchId}/prayers/${prayerId}`)
+        return prayerId
+      },
+      [churchId],
+    ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['prayers'] })
+      notification({ type: 'success', entity: 'prayer', action: 'deleted' })
+    },
+    onError: () => notification({ type: 'error', entity: 'prayer', action: 'deleted' }),
+  })
+
+  return { onDelete, loading }
+}
+
 export const useApproveText = (churchId: string, prayerId: string) => {
   const queryClient = useQueryClient()
   const notification = useMainNotification()

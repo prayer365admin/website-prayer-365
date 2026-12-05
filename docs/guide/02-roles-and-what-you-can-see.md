@@ -22,11 +22,11 @@ Every staff account has one role. The role decides which churches you can open, 
 
 ### Step 1 — Compare a church admin with a super admin
 
-A church admin sees Dashboard, My Voice and Churches only — no User Management and no Central — and the church list contains one church. Other churches answer _"You don't have access to that church."_
+A church admin sees Dashboard and Churches only — no My Voice, no User Management and no Central — and the church list contains the churches of their assigned area. A church outside that area answers _"You don't have access to that church."_
 
 ![Sidebar and dashboard for a church admin](assets/02-roles/01-sidebar-church-admin.png)
 
-1. Note the sidebar: Dashboard, My Voice, Churches. The other groups are hidden for this role.
+1. Note the sidebar: Dashboard and Churches. The other groups are hidden for this role.
 2. Note the header: your account name and your role.
 3. The counters belong to the churches your role is bound to.
 

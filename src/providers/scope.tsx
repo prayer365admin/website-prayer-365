@@ -10,6 +10,7 @@ export interface OrgNodeRow {
   id: string
   parent_id: string | null
   kind: 'GLOBAL' | 'COUNTRY' | 'DIOCESE' | 'DEANERY' | 'CHURCH'
+  name: string
 }
 
 /**

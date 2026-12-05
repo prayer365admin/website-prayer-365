@@ -6,16 +6,18 @@ import { PrayerOutput } from '@/models/prayer'
 import ContentsChurchesPrayers from './index'
 
 let canCreate = true
+let canCreateOwn = false
+let canDelete = false
 
 vi.mock('@/hooks/data/access-permission', () => ({
   useAccessPermission: () => ({
     readAny: () => ({ granted: true }),
     readOwn: () => ({ granted: false }),
     createAny: () => ({ granted: canCreate }),
-    createOwn: () => ({ granted: false }),
+    createOwn: () => ({ granted: canCreateOwn }),
     updateAny: () => ({ granted: true }),
     updateOwn: () => ({ granted: false }),
-    deleteAny: () => ({ granted: false }),
+    deleteAny: () => ({ granted: canDelete }),
     deleteOwn: () => ({ granted: false }),
   }),
 }))
@@ -146,5 +148,32 @@ describe('ContentsChurchesPrayers', () => {
     await waitFor(() => {
       expect(axiosMock.get).toHaveBeenCalledWith(expect.stringContaining('order_by=published_at'))
     })
+  })
+
+  it('shows New Prayer for an own-only grant such as a pastor', async () => {
+    canCreate = false
+    canCreateOwn = true
+    renderWithProviders(<ContentsChurchesPrayers churchId="c1" />)
+
+    expect(await screen.findByRole('button', { name: /New Prayer/ })).toBeTruthy()
+    canCreate = true
+    canCreateOwn = false
+  })
+
+  it('deletes a prayer after confirmation when the role allows it', async () => {
+    canDelete = true
+    axiosMock.delete.mockResolvedValue({ data: {} })
+    const user = userEvent.setup()
+    renderWithProviders(<ContentsChurchesPrayers churchId="c1" />)
+
+    const buttons = await screen.findAllByRole('button', { name: 'Delete' })
+    await user.click(buttons[0])
+    const confirm = await screen.findAllByRole('button', { name: 'Delete' })
+    await user.click(confirm[confirm.length - 1])
+
+    await waitFor(() =>
+      expect(axiosMock.delete).toHaveBeenCalledWith('/api/v1/admin/churches/c1/prayers/p1'),
+    )
+    canDelete = false
   })
 })

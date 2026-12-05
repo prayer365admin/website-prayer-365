@@ -45,20 +45,22 @@ export type NavAction = 'read' | 'create' | 'update' | 'delete'
 export type NavRequirement = {
   subject: NavSubject
   actions: NavAction[]
-  scope?: 'central'
+  scope?: 'central' | 'staff'
+  /** any = ANY grant only (default); own = OWN only; either = both count. */
+  mode?: 'any' | 'own' | 'either'
 } | null
 
 type NavRule = { pattern: RegExp; requirement: NavRequirement }
 
-const need = (subject: NavSubject, ...actions: NavAction[]): NavRequirement => ({
+const need = (subject: NavSubject, ...actions: NavAction[]) => ({
   subject,
   actions,
 })
 
-const central = (subject: NavSubject): NavRequirement => ({
+const central = (subject: NavSubject) => ({
   subject,
-  actions: ['read'],
-  scope: 'central',
+  actions: ['read'] as NavAction[],
+  scope: 'central' as const,
 })
 
 /**
@@ -67,8 +69,18 @@ const central = (subject: NavSubject): NavRequirement => ({
  */
 export const NAV_RULES: NavRule[] = [
   { pattern: /^\/dashboard$/, requirement: null },
-  { pattern: /^\/dashboard\/my-voice/, requirement: need('prayer_voice_submission', 'read') },
-  { pattern: /^\/dashboard\/churches\/[^/]+\/prayers/, requirement: need('prayer_prayer', 'read') },
+  {
+    pattern: /^\/dashboard\/my-prayers/,
+    requirement: { subject: 'prayer_prayer', actions: ['read'], mode: 'own' },
+  },
+  {
+    pattern: /^\/dashboard\/my-voice/,
+    requirement: { subject: 'prayer_voice_submission', actions: ['read'], mode: 'either' },
+  },
+  {
+    pattern: /^\/dashboard\/churches\/[^/]+\/prayers/,
+    requirement: { subject: 'prayer_prayer', actions: ['read'], mode: 'either' },
+  },
   { pattern: /^\/dashboard\/churches\/[^/]+\/events/, requirement: need('prayer_event', 'read') },
   {
     pattern: /^\/dashboard\/churches\/[^/]+\/announcements/,
@@ -89,29 +101,44 @@ export const NAV_RULES: NavRule[] = [
   { pattern: /^\/dashboard\/churches/, requirement: need('prayer_church', 'read') },
   {
     pattern: /^\/dashboard\/user-management\/user/,
-    requirement: central('prayer_administrator'),
+    requirement: { ...central('prayer_administrator'), scope: 'staff' },
   },
   { pattern: /^\/dashboard\/user-management\/role/, requirement: central('prayer_role') },
   { pattern: /^\/dashboard\/customer/, requirement: central('prayer_customer') },
-  { pattern: /^\/dashboard\/donations/, requirement: central('prayer_donation') },
-  { pattern: /^\/dashboard\/regions/, requirement: need('prayer_analytics', 'read') },
+  {
+    pattern: /^\/dashboard\/donations/,
+    requirement: { ...central('prayer_donation'), scope: 'staff' },
+  },
+  {
+    pattern: /^\/dashboard\/regions/,
+    requirement: { ...need('prayer_analytics', 'read'), scope: 'staff' },
+  },
   {
     pattern: /^\/dashboard\/central\/general-prayers/,
     requirement: central('prayer_general_prayer'),
   },
-  { pattern: /^\/dashboard\/central\/churches/, requirement: central('prayer_church') },
+  {
+    pattern: /^\/dashboard\/central\/churches/,
+    requirement: { ...central('prayer_church'), scope: 'staff' },
+  },
   {
     pattern: /^\/dashboard\/central\/announcements/,
-    requirement: central('prayer_announcement'),
+    requirement: { ...central('prayer_announcement'), scope: 'staff' },
   },
-  { pattern: /^\/dashboard\/central\/prayers/, requirement: central('prayer_prayer') },
-  { pattern: /^\/dashboard\/central\/pastors/, requirement: central('prayer_pastor') },
+  {
+    pattern: /^\/dashboard\/central\/prayers/,
+    requirement: { ...central('prayer_prayer'), scope: 'staff' },
+  },
+  {
+    pattern: /^\/dashboard\/central\/pastors/,
+    requirement: { ...central('prayer_pastor'), scope: 'staff' },
+  },
   { pattern: /^\/dashboard\/central\/hierarchy/, requirement: central('prayer_hierarchy') },
   { pattern: /^\/dashboard\/central\/countries/, requirement: central('prayer_country') },
   { pattern: /^\/dashboard\/central\/languages/, requirement: central('prayer_language') },
   {
     pattern: /^\/dashboard\/central\/voice-profiles/,
-    requirement: central('prayer_voice_profile'),
+    requirement: { ...central('prayer_voice_profile'), scope: 'staff' },
   },
   {
     pattern: /^\/dashboard\/central\/notifications/,
@@ -131,13 +158,21 @@ export const requirementForPath = (pathname: string): NavRequirement =>
 export const canUseNav = (
   permission: NavPermission,
   requirement: NavRequirement,
-  options: { central?: boolean } = {},
+  options: { central?: boolean; staff?: boolean } = {},
 ): boolean => {
   if (!requirement) return true
   if (requirement.scope === 'central' && !options.central) return false
+  if (requirement.scope === 'staff' && !options.central && !options.staff) return false
+  const mode = requirement.mode ?? 'any'
   return requirement.actions.every((action) => {
-    const any = permission[`${action}Any` as const] as (subject: string) => { granted: boolean }
-    const own = permission[`${action}Own` as const] as (subject: string) => { granted: boolean }
-    return any(requirement.subject).granted || own(requirement.subject).granted
+    // Call through the query object: accesscontrol's checks read `this`, so a
+    // detached reference throws "reading '_getPermission' of undefined".
+    const any = permission[`${action}Any` as const]
+    const own = permission[`${action}Own` as const]
+    const hasAny = any.call(permission, requirement.subject).granted
+    const hasOwn = own.call(permission, requirement.subject).granted
+    if (mode === 'own') return hasOwn
+    if (mode === 'either') return hasAny || hasOwn
+    return hasAny
   })
 }

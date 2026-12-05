@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { ok, httpError } from '@/utils/response'
 import { validate } from '@/utils/validate'
 import { registerPath } from '@/utils/openapi'
@@ -19,6 +19,20 @@ import { disableProfile, getCentralProfile, revokeProfileConsent } from '@/contr
  */
 
 const idSchema = z.string().uuid()
+
+const notFound = () =>
+  new GeneralError({
+    code: 404,
+    error: 'NOT_FOUND',
+    error_code: 'RESOURCE_NOT_FOUND',
+    details: 'Voice profile not found.',
+  })
+
+const loadInArea = async (voiceId: string, churchIds: Set<string>) => {
+  const profile = await getCentralProfile({ profileId: voiceId })
+  if (!profile || !churchIds.has(profile.churchId)) throw notFound()
+  return profile
+}
 
 registerPath({
   path: '/admin/central/voice-profiles/:voiceId',
@@ -53,21 +67,13 @@ registerPath({
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ voiceId: string }> }) {
   try {
     const { session } = await requiredAuth(_req)
-    await requiredScope({
+    const { churchIds } = await resolveArea({
       userId: session.user.user_id,
-      central: true,
       subject: 'prayer_voice_profile',
       action: 'read',
     })
     const { voiceId } = await params
-    const result = await getCentralProfile({ profileId: voiceId })
-    if (!result)
-      throw new GeneralError({
-        code: 404,
-        error: 'NOT_FOUND',
-        error_code: 'RESOURCE_NOT_FOUND',
-        details: 'Voice profile not found.',
-      })
+    const result = await loadInArea(voiceId, churchIds)
     return ok(result, 'Voice profile.')
   } catch (e) {
     return httpError(e)
@@ -80,13 +86,13 @@ export async function PATCH(
 ) {
   try {
     const { session } = await requiredAuth(req)
-    await requiredScope({
+    const { churchIds } = await resolveArea({
       userId: session.user.user_id,
-      central: true,
       subject: 'prayer_voice_profile',
       action: 'update',
     })
     const { voiceId } = await params
+    await loadInArea(voiceId, churchIds)
     const input = validate(VoiceDisableInputSchema, await req.json())
     const args = {
       userId: session.user.user_id,

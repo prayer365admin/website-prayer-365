@@ -66,7 +66,8 @@ const canScope = async ({
   action: 'read' | 'create' | 'update' | 'delete'
 }): Promise<boolean> => {
   try {
-    await requiredScope({ userId, churchId, subject, action })
+    const allowOwn = subject === 'prayer_voice_submission'
+    await requiredScope({ userId, churchId, subject, action, allowOwn })
     return true
   } catch {
     return false
@@ -85,7 +86,9 @@ const assertPurposeScope = async ({
   purpose: MediaPurpose
   action: 'read' | 'create' | 'update'
 }) => {
-  const scope = await requiredScope({ userId, churchId, subject: purposeSubject(purpose), action })
+  const subject = purposeSubject(purpose)
+  const allowOwn = subject === 'prayer_voice_submission'
+  const scope = await requiredScope({ userId, churchId, subject, action, allowOwn })
   if (!scope.churchIds.has(churchId)) throw scopeError()
   return scope.churchIds
 }

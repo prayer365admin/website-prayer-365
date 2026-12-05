@@ -2,7 +2,7 @@ import { getCentralPrayer } from '@/controller/prayer'
 import requiredAuth from '@/utils/required-auth'
 import { registerPath } from '@/utils/openapi'
 import { httpError, ok } from '@/utils/response'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 
@@ -25,9 +25,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ pray
   try {
     const { prayerId } = await params
     const { session } = await requiredAuth(req)
-    const { churchIds } = await requiredScope({
+    const { churchIds } = await resolveArea({
       userId: session.user.user_id,
-      central: true,
       subject: 'prayer_prayer',
       action: 'read',
     })

@@ -8,9 +8,11 @@ import SelectRoleStatus from '@/components/common/select/role-type'
 export default function FormRole({
   initialValues,
   onSubmit,
+  readOnly = false,
 }: {
   initialValues?: RoleDataModel
   onSubmit: (payload: RoleFormModel) => Promise<void>
+  readOnly?: boolean
 }) {
   const [form] = Form.useForm<RoleFormModel>()
   const [permissionForm] = Form.useForm<{ [key: string]: boolean }>()
@@ -47,9 +49,9 @@ export default function FormRole({
         <div className="w-[50%]">
           <Form initialValues={initialValues} form={form} layout="vertical">
             <Form.Item name={'name'} label="Name">
-              <Input placeholder="Administrator" />
+              <Input disabled={readOnly} placeholder="Administrator" />
             </Form.Item>
-            <SelectRoleStatus name="type" label="Type" />
+            <SelectRoleStatus name="type" label="Type" disabled={readOnly} />
           </Form>
         </div>
 
@@ -85,6 +87,7 @@ export default function FormRole({
                               >
                                 <Switch
                                   size="default"
+                                  disabled={readOnly}
                                   checkedChildren={'ON'}
                                   unCheckedChildren={'OFF'}
                                   checked={true}
@@ -102,9 +105,11 @@ export default function FormRole({
           </>
         )}
 
-        <Button onClick={handleSubmit} type="primary" className="self-end">
-          Submit
-        </Button>
+        {!readOnly && (
+          <Button onClick={handleSubmit} type="primary" className="self-end">
+            Submit
+          </Button>
+        )}
       </div>
     </>
   )

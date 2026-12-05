@@ -6,12 +6,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   getCentralPrayer: vi.fn(),
   requiredAuth: vi.fn(),
-  requiredScope: vi.fn(),
+  resolveArea: vi.fn(),
 }))
 
 vi.mock('@/controller/prayer', () => ({ getCentralPrayer: mocks.getCentralPrayer }))
 vi.mock('@/utils/required-auth', () => ({ default: mocks.requiredAuth }))
-vi.mock('@/utils/required-scope', () => ({ requiredScope: mocks.requiredScope }))
+vi.mock('@/utils/area-scope', () => ({ resolveArea: mocks.resolveArea }))
 
 import { GET } from './route'
 
@@ -22,7 +22,7 @@ describe('GET /api/v1/admin/central/prayers/:prayerId', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.requiredAuth.mockResolvedValue({ session: { user: { user_id: 'user-1' } } })
-    mocks.requiredScope.mockResolvedValue({ churchIds: new Set(['church-1']) })
+    mocks.resolveArea.mockResolvedValue({ churchIds: new Set(['church-1']) })
     mocks.getCentralPrayer.mockResolvedValue({
       id: 'prayer-1',
       churchId: 'church-1',
@@ -36,9 +36,8 @@ describe('GET /api/v1/admin/central/prayers/:prayerId', () => {
 
     expect(response.status).toBe(200)
     expect(body.result.churchName).toBe('Authorized Church')
-    expect(mocks.requiredScope).toHaveBeenCalledWith({
+    expect(mocks.resolveArea).toHaveBeenCalledWith({
       userId: 'user-1',
-      central: true,
       subject: 'prayer_prayer',
       action: 'read',
     })
@@ -49,7 +48,7 @@ describe('GET /api/v1/admin/central/prayers/:prayerId', () => {
   })
 
   it('does not query the prayer when central scope is denied', async () => {
-    mocks.requiredScope.mockRejectedValue(
+    mocks.resolveArea.mockRejectedValue(
       new GeneralError({
         code: 403,
         error: 'UNAUTHORIZED',

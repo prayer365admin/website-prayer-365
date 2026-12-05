@@ -6,7 +6,8 @@ import { ChurchCreateSchema } from '@/models/central-church'
 import { registerPath } from '@/utils/openapi'
 import { parseListQuery } from '@/utils/pagination'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { assertNodeInArea, resolveArea } from '@/utils/area-scope'
+import { GeneralError } from '@/utils/general-error'
 import { httpError, list, ok, requestId as genRequestId } from '@/utils/response'
 import { validate } from '@/utils/validate'
 
@@ -47,9 +48,8 @@ registerPath({
 export async function GET(req: NextRequest) {
   try {
     const { session } = await requiredAuth(req)
-    await requiredScope({
+    const { churchIds } = await resolveArea({
       userId: session.user.user_id,
-      central: true,
       subject: 'prayer_church',
       action: 'read',
     })
@@ -61,6 +61,7 @@ export async function GET(req: NextRequest) {
       order_direction: q.order_direction,
       status,
       search: q.search,
+      churchIds,
     })
     return list(data.result, data.total, q.page, q.limit, 'Successfully fetched churches')
   } catch (e) {
@@ -72,14 +73,23 @@ export async function POST(req: NextRequest) {
   try {
     const { session } = await requiredAuth(req)
     const actorId = session.user.user_id
-    await requiredScope({
+    const { nodeIds, scope } = await resolveArea({
       userId: actorId,
-      central: true,
       subject: 'prayer_church',
       action: 'create',
     })
     const body = await req.json().catch(() => ({}))
     const payload = validate(ChurchCreateSchema, body)
+    if (payload.parentId) {
+      assertNodeInArea({ nodeId: payload.parentId, nodeIds })
+    } else if (scope.kind !== 'global') {
+      throw new GeneralError({
+        code: 422,
+        error: 'VALIDATION_ERROR',
+        error_code: 'PARENT_REQUIRED',
+        details: 'Choose a country, diocese or deanery for this church.',
+      })
+    }
     const result = await createChurch({ payload, actorId, requestId: genRequestId() })
     return ok(result, 'Church created', 201)
   } catch (e) {

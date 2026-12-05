@@ -9,6 +9,8 @@ const useChurches = vi.hoisted(() => vi.fn())
 const useChurchOverview = vi.hoisted(() => vi.fn())
 const useMyVoiceSubmissions = vi.hoisted(() => vi.fn())
 const useMyVoiceChurches = vi.hoisted(() => vi.fn())
+const useMyScopes = vi.hoisted(() => vi.fn())
+const useAccessPermission = vi.hoisted(() => vi.fn())
 
 vi.mock('@/hooks/data/central', () => ({ useCentralChurches }))
 vi.mock('@/hooks/data/voice', () => ({
@@ -18,6 +20,8 @@ vi.mock('@/hooks/data/voice', () => ({
 }))
 vi.mock('@/hooks/data/prayer', () => ({ useCentralPrayers }))
 vi.mock('@/hooks/data/church', () => ({ useChurches, useChurchOverview }))
+vi.mock('@/hooks/data/me', () => ({ useMyScopes }))
+vi.mock('@/hooks/data/access-permission', () => ({ useAccessPermission }))
 
 import ContentsOverview from './index'
 
@@ -49,6 +53,13 @@ describe('ContentsOverview', () => {
     useMyVoiceSubmissions.mockReturnValue({ data: [], total: 0, loading: false })
     useMyVoiceChurches.mockReturnValue({ data: [], loading: false })
     sessionMock.mockReturnValue(undefined)
+    useMyScopes.mockReturnValue({ scopes: [], central: false, staff: false, loading: false })
+    useAccessPermission.mockReturnValue({
+      readAny: () => ({ granted: true }),
+      readOwn: () => ({ granted: true }),
+      createAny: () => ({ granted: true }),
+      updateAny: () => ({ granted: true }),
+    })
   })
 
   it('renders the central KPI grid and navigate panel from live counts', () => {
@@ -142,6 +153,18 @@ describe('ContentsOverview', () => {
       ],
       loading: false,
     })
+    useMyScopes.mockReturnValue({
+      scopes: [{ kind: 'church' }],
+      central: false,
+      staff: false,
+      loading: false,
+    })
+    useAccessPermission.mockReturnValue({
+      readAny: (subject: string) => ({ granted: subject !== 'prayer_church' }),
+      readOwn: () => ({ granted: true }),
+      createAny: () => ({ granted: true }),
+      updateAny: () => ({ granted: true }),
+    })
 
     const { container } = renderWithProviders(<ContentsOverview variant="home" />)
 
@@ -154,7 +177,7 @@ describe('ContentsOverview', () => {
     expect(screen.queryByText('Published announcements')).toBeNull()
     expect(container.querySelector('.ant-select')).toBeNull()
 
-    expect(linkHref(container, /^Grace/)).toBe('/dashboard/churches/c1')
-    expect(linkHref(container, /^Hope/)).toBe('/dashboard/churches/c2')
+    // A pastor opens their own prayers, not the church admin screen.
+    expect(linkHref(container, /^My Prayers/)).toBe('/dashboard/my-prayers')
   })
 })

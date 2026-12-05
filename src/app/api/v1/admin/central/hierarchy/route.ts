@@ -4,7 +4,9 @@ import { createNode, getHierarchyTree } from '@/controller/hierarchy'
 import { NodeCreateSchema } from '@/models/hierarchy'
 import { registerPath } from '@/utils/openapi'
 import requiredAuth from '@/utils/required-auth'
+import { resolveArea } from '@/utils/area-scope'
 import { requiredScope } from '@/utils/required-scope'
+import type { HierarchyNode } from '@/models/hierarchy'
 import { httpError, ok, requestId as genRequestId } from '@/utils/response'
 import { validate } from '@/utils/validate'
 
@@ -28,13 +30,16 @@ registerPath({
 export async function GET(req: NextRequest) {
   try {
     const { session } = await requiredAuth(req)
-    await requiredScope({
+    const { nodeIds } = await resolveArea({
       userId: session.user.user_id,
-      central: true,
       subject: 'prayer_hierarchy',
       action: 'read',
     })
-    const result = await getHierarchyTree()
+    const prune = (nodes: HierarchyNode[]): HierarchyNode[] =>
+      nodes
+        .map((node) => ({ ...node, children: prune(node.children ?? []) }))
+        .filter((node) => nodeIds.has(node.id) || node.children.length > 0)
+    const result = prune(await getHierarchyTree())
     return ok(result, 'Successfully fetched hierarchy', 200)
   } catch (e) {
     return httpError(e)

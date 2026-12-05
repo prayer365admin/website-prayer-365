@@ -69,8 +69,7 @@ const useVoiceError = () => {
     if (axios.isAxiosError(error)) {
       const status = error.response?.status
       const data = error.response?.data as
-        | { error_code?: string; details?: string; message?: string }
-        | undefined
+        { error_code?: string; details?: string; message?: string } | undefined
       if (data?.error_code === 'STALE_VERSION') {
         antdNotification.error({
           title: 'Version Conflict',
@@ -122,7 +121,7 @@ export const useMyVoiceChurches = () => {
     queryKey: ['voice-churches', userId],
     queryFn: async () => {
       const response = await axios.get(`${ME_URL}/voice-churches`)
-      return response.data.result as { id: string; name: string }[]
+      return response.data.result as { id: string; name: string; languageCodes: string[] }[]
     },
     enabled: !!userId,
   })

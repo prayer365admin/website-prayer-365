@@ -2,14 +2,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
-import { approveProfile } from '@/controller/voice'
+import { resolveArea } from '@/utils/area-scope'
+import { approveProfile, getCentralProfile } from '@/controller/voice'
 import { GeneralError } from '@/utils/general-error'
 import { POST } from './route'
 
 vi.mock('@/utils/required-auth', () => ({ default: vi.fn() }))
-vi.mock('@/utils/required-scope', () => ({ requiredScope: vi.fn() }))
-vi.mock('@/controller/voice', () => ({ approveProfile: vi.fn() }))
+vi.mock('@/utils/area-scope', () => ({ resolveArea: vi.fn() }))
+vi.mock('@/controller/voice', () => ({ approveProfile: vi.fn(), getCentralProfile: vi.fn() }))
 
 const auth = () => ({ session: { user: { user_id: 'reviewer-u' } } })
 const params = { params: Promise.resolve({ voiceId: 'profile-1' }) }
@@ -20,7 +20,8 @@ beforeEach(() => vi.clearAllMocks())
 describe('POST /central/voice-profiles/:voiceId/approve', () => {
   it('returns 202 with the approved profile', async () => {
     vi.mocked(requiredAuth).mockResolvedValue(auth() as never)
-    vi.mocked(requiredScope).mockResolvedValue({} as never)
+    vi.mocked(resolveArea).mockResolvedValue({ churchIds: new Set(['c1']) } as never)
+    vi.mocked(getCentralProfile).mockResolvedValue({ id: 'profile-1', churchId: 'c1' } as never)
     vi.mocked(approveProfile).mockResolvedValue({
       id: 'profile-1',
       reviewState: 'APPROVED',
@@ -37,7 +38,7 @@ describe('POST /central/voice-profiles/:voiceId/approve', () => {
 
   it('returns 403 when the caller lacks voice-review permission (unauthorized)', async () => {
     vi.mocked(requiredAuth).mockResolvedValue(auth() as never)
-    vi.mocked(requiredScope).mockRejectedValue(
+    vi.mocked(resolveArea).mockRejectedValue(
       new GeneralError({
         code: 403,
         error: 'UNAUTHORIZED',

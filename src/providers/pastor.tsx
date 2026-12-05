@@ -52,6 +52,7 @@ export const GET_PASTORS = async ({
   staff_assignment,
   church_id,
   user_id,
+  churchIds,
 }: {
   page: number
   limit: number
@@ -62,6 +63,7 @@ export const GET_PASTORS = async ({
   staff_assignment?: 'assigned' | 'unassigned'
   church_id?: string
   user_id?: string
+  churchIds?: Set<string>
 }) => {
   const term = search?.trim()
   const where: Prisma.PastorWhereInput = {
@@ -92,6 +94,9 @@ export const GET_PASTORS = async ({
         ? { user_id: null }
         : {}),
     ...(church_id ? { churchPastors: { some: { church_id } } } : {}),
+    ...(churchIds && churchIds.size
+      ? { churchPastors: { some: { church_id: { in: Array.from(churchIds) } } } }
+      : {}),
     ...(user_id ? { user_id } : {}),
   }
   const [total, rows] = await db.$transaction([

@@ -5,7 +5,7 @@ import { PastorCreateSchema } from '@/models/pastor'
 import { registerPath } from '@/utils/openapi'
 import { parseListQuery } from '@/utils/pagination'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { httpError, list, ok, requestId as genRequestId } from '@/utils/response'
 import { validate } from '@/utils/validate'
 
@@ -29,9 +29,8 @@ registerPath({
 export async function GET(req: NextRequest) {
   try {
     const { session } = await requiredAuth(req)
-    await requiredScope({
+    const { churchIds } = await resolveArea({
       userId: session.user.user_id,
-      central: true,
       subject: 'prayer_pastor',
       action: 'read',
     })
@@ -45,6 +44,7 @@ export async function GET(req: NextRequest) {
       order_direction: q.order_direction,
       order_by: q.order_by as 'name' | 'introduction' | 'staff_account' | 'churches',
       search: q.search,
+      churchIds,
       assignment: req.nextUrl.searchParams.get('assignment') as
         'assigned' | 'unassigned' | undefined,
       staff_assignment: req.nextUrl.searchParams.get('staff_assignment') as
@@ -62,12 +62,7 @@ export async function POST(req: NextRequest) {
   try {
     const { session } = await requiredAuth(req)
     const actorId = session.user.user_id
-    await requiredScope({
-      userId: actorId,
-      central: true,
-      subject: 'prayer_pastor',
-      action: 'create',
-    })
+    await resolveArea({ userId: actorId, subject: 'prayer_pastor', action: 'create' })
     const body = await req.json().catch(() => ({}))
     const payload = validate(PastorCreateSchema, body)
     const result = await createPastor({ payload, actorId, requestId: genRequestId() })

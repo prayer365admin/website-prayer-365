@@ -101,7 +101,7 @@ describe('getEffectiveAccess', () => {
     expect(out.subjects).toEqual({})
   })
 
-  it('does not grant prayer_private_request from an ancestor-level grant at church scope', async () => {
+  it('grants prayer_private_request from an ancestor-level grant at church scope', async () => {
     vi.mocked(RESOLVE_SCOPE_TARGET).mockResolvedValue({
       orgNodeId: 'churchNode',
       kind: 'CHURCH',
@@ -127,6 +127,6 @@ describe('getEffectiveAccess', () => {
     } as never)
 
     const out = await getEffectiveAccess({ userId: 'u1', churchId: 'c1' })
-    expect(out.subjects).toEqual({})
+    expect(out.subjects.prayer_private_request).toBeDefined()
   })
 })

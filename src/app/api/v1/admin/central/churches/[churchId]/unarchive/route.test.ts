@@ -36,7 +36,7 @@ describe('POST /api/v1/admin/central/churches/[churchId]/unarchive', () => {
     expect(res.status).toBe(200)
     expect(requiredScope).toHaveBeenCalledWith(
       expect.objectContaining({
-        central: true,
+        churchId: 'ch1',
         subject: 'prayer_church_lifecycle',
         action: 'update',
       }),

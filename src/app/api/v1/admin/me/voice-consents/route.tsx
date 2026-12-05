@@ -49,6 +49,7 @@ export async function POST(req: NextRequest) {
       churchId: asset.church_id,
       subject: 'prayer_voice_submission',
       action: 'create',
+      allowOwn: true,
     })
     const result = await createVoiceConsent({
       userId: session.user.user_id,

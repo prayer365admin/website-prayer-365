@@ -54,6 +54,7 @@ export const listPastors = async ({
   staff_assignment,
   church_id,
   user_id,
+  churchIds,
 }: {
   page: number
   limit: number
@@ -64,6 +65,7 @@ export const listPastors = async ({
   staff_assignment?: 'assigned' | 'unassigned'
   church_id?: string
   user_id?: string
+  churchIds?: Set<string>
 }) =>
   GET_PASTORS({
     page,
@@ -75,6 +77,7 @@ export const listPastors = async ({
     staff_assignment,
     church_id,
     user_id,
+    churchIds,
   })
 
 export const getPastor = async ({ pastorId }: { pastorId: string }) => {

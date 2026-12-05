@@ -16,8 +16,8 @@ export default function PageAccessGuard({ children }: { children: React.ReactNod
   const pathname = usePathname()
   const router = useRouter()
   const { permission, loading } = useNavAccess()
-  const { central, loading: scopeLoading } = useMyScopes()
-  const allowed = canUseNav(permission, requirementForPath(pathname), { central })
+  const { central, staff, loading: scopeLoading } = useMyScopes()
+  const allowed = canUseNav(permission, requirementForPath(pathname), { central, staff })
 
   useEffect(() => {
     if (!loading && !scopeLoading && !allowed) router.replace('/dashboard?notice=no_access')

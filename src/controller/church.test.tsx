@@ -61,9 +61,9 @@ const scopeData = (
   roles: assignments.map((a) => a.role),
   ancestors: new Map<string, string[]>(),
   _orgNodes: [
-    { id: 'n-global', parent_id: null, kind: 'GLOBAL' },
-    { id: 'n-church-a', parent_id: 'n-global', kind: 'CHURCH' },
-    { id: 'n-church-b', parent_id: 'n-global', kind: 'CHURCH' },
+    { id: 'n-global', parent_id: null, kind: 'GLOBAL', name: 'Global' },
+    { id: 'n-church-a', parent_id: 'n-global', kind: 'CHURCH', name: 'Church A' },
+    { id: 'n-church-b', parent_id: 'n-global', kind: 'CHURCH', name: 'Church B' },
   ],
 })
 

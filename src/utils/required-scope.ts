@@ -22,16 +22,16 @@ const methodKey = (action: Method, own: boolean) => `${action}${own ? 'Own' : 'A
 
 type QueryMethod = (subject: string) => { granted: boolean }
 
-const anyRoleGrants = (
+const roleGrants = (
   ac: AccessControl,
   roleName: string,
   subject: string,
   action: Method,
+  allowOwn: boolean,
 ): boolean => {
   const q = ac.can(roleName) as unknown as Record<string, QueryMethod>
-  return Boolean(
-    q[methodKey(action, false)](subject).granted || q[methodKey(action, true)](subject).granted,
-  )
+  if (q[methodKey(action, false)](subject).granted) return true
+  return allowOwn && q[methodKey(action, true)](subject).granted
 }
 
 export const requiredScope = async ({
@@ -41,6 +41,7 @@ export const requiredScope = async ({
   central,
   subject,
   action,
+  allowOwn = false,
   churchLocalGrant = false,
 }: ScopeRequest): Promise<RequiredScopeResult> => {
   const modes = [
@@ -118,7 +119,7 @@ export const requiredScope = async ({
 
   // Assignments granting the action on the subject.
   const granting = scopeData.assignments.filter((a) =>
-    anyRoleGrants(ac, a.role_name, subject, action as Method),
+    roleGrants(ac, a.role_name, subject, action as Method, allowOwn),
   )
 
   // Among grants, which cover the target node (ancestor-or-self)?

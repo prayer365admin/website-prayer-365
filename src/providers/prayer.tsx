@@ -229,12 +229,86 @@ export const GET_PRAYER = async ({
   return mapPrayer(p, current)
 }
 
+/** Own-row check for a pastor: the prayer was written by this user in scope. */
+export const PRAYER_OWNED_BY = async ({
+  prayerId,
+  userId,
+  churchIds,
+}: {
+  prayerId: string
+  userId: string
+  churchIds: Set<string>
+}): Promise<boolean> => {
+  const ids = toIds(churchIds)
+  if (ids.length === 0) return false
+  const row = await db.prayer.findFirst({
+    where: { id: prayerId, created_by: userId, church_id: { in: ids } },
+    select: { id: true },
+  })
+  return Boolean(row)
+}
+
+/** Delete a prayer: optional unpublish first, then children, then the row. */
+export const DELETE_PRAYER = async ({
+  prayerId,
+  churchId,
+  actorId,
+  unpublish,
+  requestId,
+}: {
+  prayerId: string
+  churchId: string
+  actorId: string
+  unpublish: boolean
+  requestId: string
+}) =>
+  db.$transaction(async (tx) => {
+    if (unpublish) {
+      await tx.prayer.update({
+        where: { id: prayerId },
+        data: {
+          published_version_id: null,
+          published_at: null,
+          scheduled_version_id: null,
+          scheduled_at: null,
+        },
+      })
+    }
+    const versions = await tx.prayerVersion.findMany({
+      where: { prayer_id: prayerId },
+      select: { id: true },
+    })
+    const versionIds = versions.map((version) => version.id)
+    await tx.prayerVersion.updateMany({
+      where: { prayer_id: prayerId },
+      data: { selected_audio_id: null },
+    })
+    if (versionIds.length) {
+      await tx.prayerAudio.deleteMany({ where: { prayer_version_id: { in: versionIds } } })
+    }
+    await tx.prayerVersion.deleteMany({ where: { prayer_id: prayerId } })
+    await tx.prayer.delete({ where: { id: prayerId } })
+    await tx.auditLog.create({
+      data: auditPayload({
+        actorId,
+        churchId,
+        action: unpublish ? 'prayer.unpublish_delete' : 'prayer.delete',
+        resourceType: 'prayer',
+        resourceId: prayerId,
+        outcome: 'success',
+        requestId,
+      }),
+    })
+  })
+
 export const LIST_PRAYERS = async ({
   churchIds,
   query,
+  createdBy,
 }: {
   churchIds: Set<string>
   query: PrayerListQuery
+  createdBy?: string
 }): Promise<{ result: PrayerOutput[]; total: number }> => {
   const ids = toIds(churchIds)
   if (ids.length === 0) return { result: [], total: 0 }
@@ -253,6 +327,7 @@ export const LIST_PRAYERS = async ({
   const now = new Date()
   const where: Prisma.PrayerWhereInput = {
     church_id: { in: ids },
+    ...(createdBy ? { created_by: createdBy } : {}),
     ...(idFilter ? { id: { in: idFilter } } : {}),
     ...(query.status === 'archive'
       ? { published_at: { not: null, lte: now } }

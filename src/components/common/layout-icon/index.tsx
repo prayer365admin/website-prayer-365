@@ -32,6 +32,11 @@ export type LayoutIconName = keyof typeof iconSources
 
 const glyphSizes: Partial<Record<LayoutIconName, number>> = {
   back: 20,
+  // These two files draw edge to edge (100% of their viewBox), unlike the rest
+  // of the set which keeps ~30% padding. At 24 they overshoot their neighbours,
+  // so give them a smaller optical box.
+  bible: 18,
+  handsPraying: 18,
   home: 15,
   information: 20,
   user: 20,

@@ -66,10 +66,24 @@ export const LIST_OWN_CHURCHES = ({ userId }: { userId: string }) =>
   db.churchPastor
     .findMany({
       where: { pastor: { user_id: userId } },
-      select: { church: { select: { id: true, name: true } } },
+      select: {
+        church: {
+          select: {
+            id: true,
+            name: true,
+            churchLanguages: { select: { language_code: true } },
+          },
+        },
+      },
       orderBy: { church: { name: 'asc' } },
     })
-    .then((rows) => rows.map((r) => r.church))
+    .then((rows) =>
+      rows.map((row) => ({
+        id: row.church.id,
+        name: row.church.name,
+        languageCodes: row.church.churchLanguages.map((language) => language.language_code),
+      })),
+    )
 
 /** Generic media asset read (used for evidence + sample validation / review). */
 export const GET_ASSET = async ({
@@ -361,13 +375,16 @@ export const LIST_OWN_PROFILES = async ({
 /** Central review list w/ registration state. */
 export const LIST_CENTRAL_PROFILES = async ({
   query,
+  churchIds,
 }: {
   query: VoiceProfileListQuery
+  churchIds: Set<string>
 }): Promise<{ result: VoiceProfileListItem[]; total: number }> => {
   // The central queue represents pastors, not submission history. Resolve the
   // newest profile for every pastor first so filters and pagination can never
   // surface an older profile or count the same pastor more than once.
   const latestProfiles = await db.voiceProfile.findMany({
+    where: churchIds.size ? { church_id: { in: Array.from(churchIds) } } : {},
     distinct: ['pastor_id'],
     orderBy: [{ pastor_id: 'asc' }, { created_at: 'desc' }, { id: 'desc' }],
     select: { id: true },

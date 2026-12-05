@@ -117,6 +117,22 @@ export const updateRole = async ({
   if (name !== existing.name && (await GET_ROLE_BY_NAME({ name })))
     throw conflict('ROLE_EXISTS', 'That role name is taken.')
 
+  if (existing.type === 'SYSTEM') {
+    const next = Object.entries(payload.permission_list ?? {})
+      .filter(([, allowed]) => allowed)
+      .map(([id]) => id)
+      .sort()
+    const current = existing.permission.map((permission) => permission.id).sort()
+    const unchanged =
+      next.length === current.length && next.every((id, index) => id === current[index])
+    if (!unchanged) {
+      throw conflict(
+        'SYSTEM_ROLE_PERMISSIONS',
+        'A built-in role keeps its permissions. Create a new role instead.',
+      )
+    }
+  }
+
   return dbTransaction(async (tx) => {
     const updated = await UPDATE_ROLE(
       {

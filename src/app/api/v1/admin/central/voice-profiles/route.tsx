@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { list, httpError } from '@/utils/response'
 import { validate } from '@/utils/validate'
 import { registerPath } from '@/utils/openapi'
@@ -44,14 +44,13 @@ registerPath({
 export async function GET(req: NextRequest) {
   try {
     const { session } = await requiredAuth(req)
-    await requiredScope({
+    const { churchIds } = await resolveArea({
       userId: session.user.user_id,
-      central: true,
       subject: 'prayer_voice_profile',
       action: 'read',
     })
     const query = validate(querySchema, Object.fromEntries(req.nextUrl.searchParams))
-    const result = await listCentralProfiles({ query })
+    const result = await listCentralProfiles({ query, churchIds })
     return list(result.result, result.total, query.page, query.limit, 'Voice profiles.')
   } catch (e) {
     return httpError(e)

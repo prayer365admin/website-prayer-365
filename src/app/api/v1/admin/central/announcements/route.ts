@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { list, httpError } from '@/utils/response'
 import { validate } from '@/utils/validate'
 import { registerPath } from '@/utils/openapi'
@@ -54,9 +54,8 @@ export async function GET(req: NextRequest) {
     )
     // ponytail: churchIds is every church under the root, passed as an IN list;
     // switch to an unfiltered central query if church count reaches the tens of thousands.
-    const { churchIds } = await requiredScope({
+    const { churchIds } = await resolveArea({
       userId: session.user.user_id,
-      central: true,
       subject: 'prayer_announcement',
       action: 'read',
     })

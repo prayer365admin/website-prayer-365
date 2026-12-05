@@ -28,13 +28,13 @@ export async function POST(
   try {
     const { session } = await requiredAuth(req)
     const actorId = session.user.user_id
+    const { churchId } = await params
     await requiredScope({
       userId: actorId,
-      central: true,
+      churchId,
       subject: 'prayer_church_lifecycle',
       action: 'update',
     })
-    const { churchId } = await params
     const body = await req.json().catch(() => ({}))
     const { version } = validate(ChurchVersionSchema, body)
     const result = await unsuspendChurch({ churchId, version, actorId, requestId: genRequestId() })

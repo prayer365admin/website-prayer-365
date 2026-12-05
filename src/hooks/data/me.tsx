@@ -28,9 +28,13 @@ export const useMyScopes = () => {
   })
 
   const scopes = data?.scopes ?? []
+  const central = scopes.some((scope) => scope.kind === 'global')
+  // Any assignment above a church: country, diocese, deanery or global.
+  const staff = scopes.some((scope) => scope.kind !== 'church')
   return {
     scopes,
-    central: scopes.some((scope) => scope.kind === 'GLOBAL'),
+    central,
+    staff,
     loading: isLoading,
   }
 }

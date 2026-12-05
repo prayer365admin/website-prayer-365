@@ -3,6 +3,7 @@
 import Tabs from '@/components/common/tabs'
 import { useAccessPermission } from '@/hooks/data/access-permission'
 import { useChurchProfile } from '@/hooks/data/church'
+import { useMyVoiceChurches } from '@/hooks/data/voice'
 import { useChurchPastors } from '@/hooks/data/pastor'
 import { useApproveText, useCreatePrayer, usePatchPrayer, usePrayer } from '@/hooks/data/prayer'
 import { PrayerInput, PrayerOutput } from '@/models/prayer'
@@ -38,8 +39,11 @@ export default function ContentsChurchesPrayersEditor({
   // A read-only role opens the prayer, never edits it.
   const canEdit =
     permission.createAny('prayer_prayer').granted ||
+    permission.createOwn('prayer_prayer').granted ||
     permission.updateAny('prayer_prayer').granted ||
     permission.updateOwn('prayer_prayer').granted
+  // Own-only on prayers is the pastor's own list, on any page that opens it.
+  const ownMode = !permission.readAny('prayer_prayer').granted
   const [form] = Form.useForm<PrayerInput>()
   const [saved, setSaved] = useState<PrayerOutput | null>(null)
   const [featuredAsset, setFeaturedAsset] = useState<PrayerFeaturedAsset>({
@@ -49,7 +53,11 @@ export default function ContentsChurchesPrayersEditor({
   const [reviewOpen, setReviewOpen] = useState(false)
 
   const { data: prayer } = usePrayer(churchId, prayerId ?? '')
-  const { data: profile } = useChurchProfile(churchId)
+  const { data: profile } = useChurchProfile(churchId, !ownMode)
+  const { data: myChurches } = useMyVoiceChurches()
+  const languageCodes = ownMode
+    ? (myChurches.find((church) => church.id === churchId)?.languageCodes ?? [])
+    : (profile?.languageCodes ?? [])
   const { data: pastors } = useChurchPastors(churchId)
   const { onCreate, loading: createLoading } = useCreatePrayer(churchId)
   const { onPatch, loading: patchLoading } = usePatchPrayer(churchId, prayerId ?? '')
@@ -114,7 +122,8 @@ export default function ContentsChurchesPrayersEditor({
           form={form}
           formDisabled={formDisabled || !canEdit}
           onSubmit={handleSubmit}
-          profile={profile}
+          languageCodes={languageCodes}
+          ownMode={ownMode}
           saveLoading={createLoading || patchLoading}
           saved={saved}
           setFeaturedAsset={setFeaturedAsset}

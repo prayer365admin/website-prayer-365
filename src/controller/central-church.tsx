@@ -63,13 +63,15 @@ export const listChurches = async ({
   order_direction,
   status,
   search,
+  churchIds,
 }: {
   page: number
   limit: number
   order_direction: 'asc' | 'desc'
   status?: ChurchStatus
   search?: string
-}) => GET_CHURCHES({ page, limit, order_direction, status, search })
+  churchIds: Set<string>
+}) => GET_CHURCHES({ page, limit, order_direction, status, search, churchIds })
 
 export const getChurch = async ({ churchId }: { churchId: string }) => {
   const church = await GET_CHURCH_BY_ID({ churchId })

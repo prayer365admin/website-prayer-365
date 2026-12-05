@@ -5,12 +5,18 @@ import { GeneralError } from '@/utils/general-error'
 
 const m = vi.hoisted(() => ({
   requiredAuth: vi.fn(),
-  requiredScope: vi.fn(),
+  resolveArea: vi.fn(),
   listCentralPrayers: vi.fn(),
 }))
 
 vi.mock('@/utils/required-auth', () => ({ default: m.requiredAuth }))
-vi.mock('@/utils/required-scope', () => ({ requiredScope: m.requiredScope }))
+vi.mock('@/utils/area-scope', () => ({
+  resolveArea: m.resolveArea,
+  assertChurchInArea: vi.fn(),
+  assertNodeInArea: vi.fn(),
+  manageableRoleIds: vi.fn(),
+  notAllowed: vi.fn(),
+}))
 vi.mock('@/controller/prayer', () => ({ listCentralPrayers: m.listCentralPrayers }))
 
 import { GET } from './route'
@@ -28,7 +34,7 @@ describe('GET /api/v1/admin/central/prayers', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     m.requiredAuth.mockResolvedValue({ session: { user: { user_id: 'u1' } } })
-    m.requiredScope.mockResolvedValue({ churchIds: new Set(['c1', 'c2']) })
+    m.resolveArea.mockResolvedValue({ churchIds: new Set(['c1', 'c2']) })
     m.listCentralPrayers.mockResolvedValue({
       result: [
         {
@@ -54,9 +60,8 @@ describe('GET /api/v1/admin/central/prayers', () => {
     expect(res.status).toBe(200)
     expect(body.total).toBe(1)
     expect(body.result[0].churchName).toBe('Parish One')
-    expect(m.requiredScope).toHaveBeenCalledWith({
+    expect(m.resolveArea).toHaveBeenCalledWith({
       userId: 'u1',
-      central: true,
       subject: 'prayer_prayer',
       action: 'read',
     })
@@ -72,7 +77,7 @@ describe('GET /api/v1/admin/central/prayers', () => {
   })
 
   it('returns 403 when the caller has no central prayer read', async () => {
-    m.requiredScope.mockRejectedValue(denied)
+    m.resolveArea.mockRejectedValue(denied)
 
     const res = await GET(req())
 

@@ -6,17 +6,15 @@ vi.mock('@/utils/required-auth', () => ({
   default: vi.fn(),
 }))
 
-vi.mock('@/providers/user', () => ({
-  GET_USER_BY_ID: vi.fn(),
-}))
+vi.mock('@/providers/user', () => ({}))
 
 vi.mock('@/controller/user', () => ({
+  assertUserEditable: vi.fn(),
   updateUser: vi.fn(),
   deactivateUser: vi.fn(),
 }))
 
-import { deactivateUser, updateUser } from '@/controller/user'
-import { GET_USER_BY_ID } from '@/providers/user'
+import { assertUserEditable, deactivateUser, updateUser } from '@/controller/user'
 import requiredAuth from '@/utils/required-auth'
 import { GeneralError } from '@/utils/general-error'
 import { GET, PUT, DELETE } from './route'
@@ -37,7 +35,7 @@ describe('GET /api/v1/users/[id]', () => {
 
   it('returns user detail when prayer_administrator readAny granted', async () => {
     vi.mocked(requiredAuth).mockResolvedValue(makeAuth(true) as never)
-    vi.mocked(GET_USER_BY_ID).mockResolvedValue({
+    vi.mocked(assertUserEditable).mockResolvedValue({
       id: 'u1',
       email: 'a@b.com',
       name: 'A',
@@ -53,7 +51,7 @@ describe('GET /api/v1/users/[id]', () => {
 
   it('never returns password in detail', async () => {
     vi.mocked(requiredAuth).mockResolvedValue(makeAuth(true) as never)
-    vi.mocked(GET_USER_BY_ID).mockResolvedValue({
+    vi.mocked(assertUserEditable).mockResolvedValue({
       id: 'u1',
       email: 'a@b.com',
       name: 'A',
@@ -73,7 +71,7 @@ describe('GET /api/v1/users/[id]', () => {
 
   it('returns 404 when user missing', async () => {
     vi.mocked(requiredAuth).mockResolvedValue(makeAuth(true) as never)
-    vi.mocked(GET_USER_BY_ID).mockResolvedValue(null as never)
+    vi.mocked(assertUserEditable).mockResolvedValue(null as never)
     const res = (await GET(new NextRequest('http://localhost/api/v1/users/u1'), params as never))!
     expect(res.status).toBe(404)
   })
@@ -84,7 +82,7 @@ describe('PUT /api/v1/users/[id]', () => {
 
   it('updates via controller when prayer_administrator updateAny granted', async () => {
     vi.mocked(requiredAuth).mockResolvedValue(makeAuth(true) as never)
-    vi.mocked(GET_USER_BY_ID).mockResolvedValue({ id: 'u1', name: 'A' } as never)
+    vi.mocked(assertUserEditable).mockResolvedValue({ id: 'u1', name: 'A' } as never)
     vi.mocked(updateUser).mockResolvedValue({ id: 'u1', name: 'B' } as never)
 
     const req = new NextRequest('http://localhost/api/v1/users/u1', {
@@ -100,7 +98,7 @@ describe('PUT /api/v1/users/[id]', () => {
 
   it('rejects role_id on update (422 through controller)', async () => {
     vi.mocked(requiredAuth).mockResolvedValue(makeAuth(true) as never)
-    vi.mocked(GET_USER_BY_ID).mockResolvedValue({ id: 'u1', name: 'A' } as never)
+    vi.mocked(assertUserEditable).mockResolvedValue({ id: 'u1', name: 'A' } as never)
     vi.mocked(updateUser).mockRejectedValue(
       new GeneralError({
         code: 422,

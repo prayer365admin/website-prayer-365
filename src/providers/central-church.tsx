@@ -15,14 +15,17 @@ export const GET_CHURCHES = async ({
   order_direction,
   status,
   search,
+  churchIds,
 }: {
   page: number
   limit: number
   order_direction: 'asc' | 'desc'
   status?: ChurchStatus
   search?: string
+  churchIds: Set<string>
 }) => {
   const where: Prisma.ChurchWhereInput = {
+    id: { in: Array.from(churchIds) },
     ...(status ? { status } : {}),
     ...(search ? { name: { contains: search, mode: 'insensitive' as const } } : {}),
   }

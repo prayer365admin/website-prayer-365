@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { axiosMock, renderWithProviders } from '@/test/frontend/render'
 import ContentsUserManagementRoleEdit from './index'
 
-const role = { id: 'r1', name: 'Administrator', type: 'SYSTEM', permission: [] }
+const role = { id: 'r1', name: 'Administrator', type: 'USER', permission: [] }
+const systemRole = { id: 'r1', name: 'Prayer Admin', type: 'SYSTEM', permission: [] }
 
 describe('ContentsUserManagementRoleEdit', () => {
   beforeEach(() => {
@@ -30,5 +31,18 @@ describe('ContentsUserManagementRoleEdit', () => {
       '/api/v1/roles/r1',
       expect.objectContaining({ name: 'Super' }),
     )
+  })
+
+  it('opens a SYSTEM role read-only', async () => {
+    axiosMock.get.mockImplementation((url: unknown) => {
+      if (String(url).includes('/roles/r1'))
+        return Promise.resolve({ data: { result: systemRole } })
+      return Promise.resolve({ data: { result: [] } })
+    })
+    renderWithProviders(<ContentsUserManagementRoleEdit />)
+
+    const input = await screen.findByPlaceholderText('Administrator')
+    expect((input as HTMLInputElement).disabled).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Submit' })).toBeNull()
   })
 })

@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { ok, httpError } from '@/utils/response'
 import { registerPath } from '@/utils/openapi'
 import { AnnouncementListItemSchema } from '@/models/announcement'
@@ -33,9 +33,8 @@ export async function GET(
   try {
     const { announcementId } = await params
     const { session } = await requiredAuth(req)
-    const { churchIds } = await requiredScope({
+    const { churchIds } = await resolveArea({
       userId: session.user.user_id,
-      central: true,
       subject: 'prayer_announcement',
       action: 'read',
     })

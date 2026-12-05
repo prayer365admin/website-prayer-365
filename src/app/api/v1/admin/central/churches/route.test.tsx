@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/utils/required-auth', () => ({ default: vi.fn() }))
-vi.mock('@/utils/required-scope', () => ({ requiredScope: vi.fn() }))
+vi.mock('@/utils/area-scope', () => ({
+  resolveArea: vi.fn(),
+  assertNodeInArea: vi.fn(),
+  assertChurchInArea: vi.fn(),
+  manageableRoleIds: vi.fn(),
+  notAllowed: vi.fn(),
+}))
 vi.mock('@/controller/central-church', () => ({
   createChurch: vi.fn(),
   listChurches: vi.fn(),
@@ -12,7 +18,7 @@ vi.mock('@/controller/central-church', () => ({
 import { GeneralError } from '@/utils/general-error'
 import { createChurch, listChurches } from '@/controller/central-church'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { GET, POST } from './route'
 
 const auth = { session: { user: { user_id: 'actor' } } }
@@ -21,7 +27,11 @@ describe('GET /api/v1/admin/central/churches', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(requiredAuth).mockResolvedValue(auth as never)
-    vi.mocked(requiredScope).mockResolvedValue({} as never)
+    vi.mocked(resolveArea).mockResolvedValue({
+      churchIds: new Set(['ch1']),
+      nodeIds: new Set(['n1']),
+      scope: { kind: 'global', orgNodeId: 'n1', name: 'Global' },
+    } as never)
   })
 
   it('returns 200 with the church list envelope', async () => {
@@ -34,7 +44,7 @@ describe('GET /api/v1/admin/central/churches', () => {
   })
 
   it('enforces permission — 403 when the central church scope is denied', async () => {
-    vi.mocked(requiredScope).mockRejectedValue(
+    vi.mocked(resolveArea).mockRejectedValue(
       new GeneralError({
         code: 403,
         error: 'UNAUTHORIZED',
@@ -52,7 +62,11 @@ describe('POST /api/v1/admin/central/churches', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(requiredAuth).mockResolvedValue(auth as never)
-    vi.mocked(requiredScope).mockResolvedValue({} as never)
+    vi.mocked(resolveArea).mockResolvedValue({
+      churchIds: new Set(['ch1']),
+      nodeIds: new Set(['n1']),
+      scope: { kind: 'global', orgNodeId: 'n1', name: 'Global' },
+    } as never)
   })
 
   it('creates a pending church and returns 201', async () => {

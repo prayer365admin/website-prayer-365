@@ -47,7 +47,8 @@ export const PRAYER_CATALOGUE: PrayerGrant[] = [
   { subject: 'prayer_org_node', actions: 'read,create,update', scope: 'ANY' },
 
   // Content
-  ...ANY_CRUD('prayer_prayer', 'read,create,update'),
+  ...ANY_CRUD('prayer_prayer', 'read,create,update,delete'),
+  { subject: 'prayer_prayer', actions: 'read,create,update,delete', scope: 'OWN' },
   // Platform daily prayer (general prayer). No `delete`: removing a cycle
   // position would silently shorten the cycle, so retirement is `is_active=false`.
   ...ANY_CRUD('prayer_general_prayer', 'read,create,update'),
@@ -101,99 +102,74 @@ export interface PrayerRole {
   grants: PrayerGrant[]
 }
 
+/**
+ * Everything a person who runs ONE church needs: its profile, pastors,
+ * prayers, voice, service times, events, announcements, requests, money and
+ * numbers. No church create/delete and no staff accounts — those sit above.
+ */
+const CHURCH_ADMIN_GRANTS: PrayerGrant[] = [
+  { subject: 'prayer_church', actions: 'read,update', scope: 'ANY' },
+  { subject: 'prayer_pastor', actions: 'read,create,update,delete', scope: 'ANY' },
+  { subject: 'prayer_prayer', actions: 'read,create,update,delete', scope: 'ANY' },
+  { subject: 'prayer_prayer_review', actions: 'update', scope: 'ANY' },
+  { subject: 'prayer_prayer_publication', actions: 'update', scope: 'ANY' },
+  { subject: 'prayer_prayer_audio', actions: 'read,create,update', scope: 'ANY' },
+  { subject: 'prayer_voice_generation', actions: 'create', scope: 'ANY' },
+  { subject: 'prayer_voice_profile', actions: 'read,update', scope: 'ANY' },
+  { subject: 'prayer_voice_submission', actions: 'read', scope: 'ANY' },
+  { subject: 'prayer_consent', actions: 'read', scope: 'ANY' },
+  { subject: 'prayer_service_time', actions: 'read,create,update', scope: 'ANY' },
+  { subject: 'prayer_event', actions: 'read,create,update,delete', scope: 'ANY' },
+  { subject: 'prayer_announcement', actions: 'read,create,update,delete', scope: 'ANY' },
+  { subject: 'prayer_announcement_publication', actions: 'update', scope: 'ANY' },
+  { subject: 'prayer_request', actions: 'read', scope: 'ANY' },
+  { subject: 'prayer_private_request', actions: 'read', scope: 'ANY' },
+  { subject: 'prayer_donation', actions: 'read', scope: 'ANY' },
+  { subject: 'prayer_analytics', actions: 'read', scope: 'ANY' },
+  { subject: 'prayer_attendance', actions: 'read', scope: 'ANY' },
+  { subject: 'prayer_media', actions: 'create,read', scope: 'ANY' },
+]
+
+/**
+ * What a country, diocese or deanery admin adds on top of the church bundle:
+ * the churches themselves, their lifecycle and the staff who work in that
+ * area. Platform settings and role definitions stay above.
+ */
+const AREA_ADMIN_GRANTS: PrayerGrant[] = [
+  ...CHURCH_ADMIN_GRANTS,
+  { subject: 'prayer_church', actions: 'create,delete', scope: 'ANY' },
+  { subject: 'prayer_church_lifecycle', actions: 'update', scope: 'ANY' },
+  { subject: 'prayer_administrator', actions: 'read,create,update', scope: 'ANY' },
+  { subject: 'prayer_role', actions: 'read', scope: 'ANY' },
+  { subject: 'prayer_permission', actions: 'read', scope: 'ANY' },
+  { subject: 'prayer_role_assignment', actions: 'read,create,delete', scope: 'ANY' },
+  // Read the tree so the staff form can pick a node inside the area. Writes stay global.
+  { subject: 'prayer_hierarchy', actions: 'read', scope: 'ANY' },
+]
+
 export const PRAYER_ROLES: PrayerRole[] = [
   {
     name: 'prayer_global_admin',
-    grants: [
-      { subject: 'prayer_church', actions: 'read,create,update,delete', scope: 'ANY' },
-      { subject: 'prayer_church_lifecycle', actions: 'update', scope: 'ANY' },
-      { subject: 'prayer_pastor', actions: 'read,create,update,delete', scope: 'ANY' },
-      { subject: 'prayer_prayer', actions: 'read,create,update', scope: 'ANY' },
-      { subject: 'prayer_general_prayer', actions: 'read,create,update', scope: 'ANY' },
-      { subject: 'prayer_prayer_review', actions: 'update', scope: 'ANY' },
-      { subject: 'prayer_prayer_publication', actions: 'update', scope: 'ANY' },
-      { subject: 'prayer_voice_generation', actions: 'create', scope: 'ANY' },
-      { subject: 'prayer_voice_profile', actions: 'read,update', scope: 'ANY' },
-      { subject: 'prayer_voice_submission', actions: 'read,create,update', scope: 'OWN' },
-      { subject: 'prayer_service_time', actions: 'read,create,update', scope: 'ANY' },
-      { subject: 'prayer_event', actions: 'read,create,update', scope: 'ANY' },
-      { subject: 'prayer_announcement', actions: 'read,create,update,delete', scope: 'ANY' },
-      { subject: 'prayer_announcement_publication', actions: 'update', scope: 'ANY' },
-      { subject: 'prayer_donation', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_analytics', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_attendance', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_platform_statistics', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_hierarchy', actions: 'read,create,update', scope: 'ANY' },
-      { subject: 'prayer_country', actions: 'read,create,update,delete', scope: 'ANY' },
-      { subject: 'prayer_language', actions: 'read,create,update,delete', scope: 'ANY' },
-      { subject: 'prayer_administrator', actions: 'read,create,update', scope: 'ANY' },
-      { subject: 'prayer_role', actions: 'read,update', scope: 'ANY' },
-      { subject: 'prayer_permission', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_role_assignment', actions: 'read,create,delete', scope: 'ANY' },
-      { subject: 'prayer_notification_rule', actions: 'read,update', scope: 'ANY' },
-      { subject: 'prayer_media', actions: 'create,read', scope: 'ANY' },
-      { subject: 'prayer_request', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_customer', actions: 'read', scope: 'ANY' },
-    ],
+    // The whole catalogue, same reach as `administrator`.
+    grants: PRAYER_CATALOGUE,
   },
-  {
-    name: 'prayer_country_admin',
-    grants: [
-      { subject: 'prayer_analytics', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_attendance', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_donation', actions: 'read', scope: 'ANY' },
-    ],
-  },
-  {
-    name: 'prayer_diocese_admin',
-    grants: [
-      { subject: 'prayer_analytics', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_attendance', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_donation', actions: 'read', scope: 'ANY' },
-    ],
-  },
-  {
-    name: 'prayer_deanery_admin',
-    grants: [
-      { subject: 'prayer_analytics', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_attendance', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_donation', actions: 'read', scope: 'ANY' },
-    ],
-  },
-  {
-    name: 'prayer_church_admin',
-    grants: [
-      { subject: 'prayer_church', actions: 'read,update', scope: 'ANY' },
-      { subject: 'prayer_pastor', actions: 'read,update', scope: 'ANY' },
-      { subject: 'prayer_prayer', actions: 'read,create,update', scope: 'ANY' },
-      { subject: 'prayer_prayer_publication', actions: 'update', scope: 'ANY' },
-      { subject: 'prayer_voice_generation', actions: 'create', scope: 'ANY' },
-      { subject: 'prayer_service_time', actions: 'read,create,update', scope: 'ANY' },
-      { subject: 'prayer_event', actions: 'read,create,update', scope: 'ANY' },
-      { subject: 'prayer_announcement', actions: 'read,create,update,delete', scope: 'ANY' },
-      { subject: 'prayer_announcement_publication', actions: 'update', scope: 'ANY' },
-      { subject: 'prayer_donation', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_analytics', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_attendance', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_media', actions: 'create,read', scope: 'ANY' },
-    ],
-  },
+  { name: 'prayer_country_admin', grants: AREA_ADMIN_GRANTS },
+  { name: 'prayer_diocese_admin', grants: AREA_ADMIN_GRANTS },
+  { name: 'prayer_deanery_admin', grants: AREA_ADMIN_GRANTS },
+  { name: 'prayer_church_admin', grants: CHURCH_ADMIN_GRANTS },
   {
     name: 'prayer_pastor',
-    // Church read is the entry point: Dashboard, My Churches and the church
-    // detail route all need it. The tenancy assignment at the church node keeps
-    // the reach to that one church (P365-ACCESS-01). Prayer read lets the
-    // pastor open that church's prayer list without any write grant.
+    // Own work only. The church assignment still decides WHICH church, and
+    // `prayer_pastor:read` is the list the prayer form needs to save.
     grants: [
-      { subject: 'prayer_church', actions: 'read', scope: 'ANY' },
-      { subject: 'prayer_prayer', actions: 'read', scope: 'ANY' },
+      { subject: 'prayer_prayer', actions: 'read,create,update,delete', scope: 'OWN' },
       { subject: 'prayer_voice_submission', actions: 'read,create,update', scope: 'OWN' },
+      { subject: 'prayer_voice_generation', actions: 'create', scope: 'ANY' },
+      { subject: 'prayer_pastor', actions: 'read', scope: 'ANY' },
     ],
   },
   {
     name: 'prayer_request_reader',
-    // Church read is the entry point: the church route guard, My Churches and
-    // the overview all need it to reach the Requests page.
     grants: [
       { subject: 'prayer_church', actions: 'read', scope: 'ANY' },
       { subject: 'prayer_request', actions: 'read', scope: 'ANY' },
@@ -201,8 +177,6 @@ export const PRAYER_ROLES: PrayerRole[] = [
   },
   {
     name: 'prayer_private_request_reader',
-    // Includes church read (entry point) and base request read so one church
-    // assignment is enough (F7RQ R3).
     grants: [
       { subject: 'prayer_church', actions: 'read', scope: 'ANY' },
       { subject: 'prayer_request', actions: 'read', scope: 'ANY' },

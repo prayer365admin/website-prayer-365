@@ -52,7 +52,7 @@ describe('Pastor API models', () => {
     expect(catalogue.some(({ subject }) => subject === 'prayer_church_pastor')).toBe(false)
     expect(churchAdmin?.grants).toContainEqual({
       subject: 'prayer_pastor',
-      actions: 'read,update',
+      actions: 'read,create,update,delete',
       scope: 'ANY',
     })
   })

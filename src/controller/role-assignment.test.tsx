@@ -111,6 +111,7 @@ describe('createRoleAssignment', () => {
       createRoleAssignment({
         payload: { userId: 'u2', roleKey: 'prayer_global_admin', orgNodeId: 'n1' },
         actorId: 'actor',
+        nodeIds: new Set(['n1']),
         requestId: 'r',
       }),
     ).rejects.toMatchObject({ code: 422, error_code: 'USER_IS_CUSTOMER' })
@@ -132,9 +133,10 @@ describe('createRoleAssignment', () => {
       createRoleAssignment({
         payload: { userId: 'u2', roleKey: 'prayer_pastor', orgNodeId: 'n1' },
         actorId: 'actor',
+        nodeIds: new Set(['n1']),
         requestId: 'r',
       }),
-    ).rejects.toMatchObject({ code: 422, error_code: 'PASTOR_SCOPE_REQUIRES_CHURCH' })
+    ).rejects.toMatchObject({ code: 422, error_code: 'ROLE_SCOPE_MISMATCH' })
     expect(CREATE_ROLE_ASSIGNMENT).not.toHaveBeenCalled()
   })
 
@@ -149,6 +151,7 @@ describe('createRoleAssignment', () => {
       createRoleAssignment({
         payload: { userId: 'u2', roleKey: 'prayer_global_admin', orgNodeId: 'n1' },
         actorId: 'actor',
+        nodeIds: new Set(['n1']),
         requestId: 'r',
       }),
     ).rejects.toMatchObject({ code: 403, error_code: 'ESCALATION_DENIED' })
@@ -169,6 +172,7 @@ describe('createRoleAssignment', () => {
     const out = await createRoleAssignment({
       payload: { userId: 'u2', roleKey: 'prayer_global_admin', orgNodeId: 'n1' },
       actorId: 'actor',
+      nodeIds: new Set(['n1']),
       requestId: 'r',
     })
     expect(CREATE_ROLE_ASSIGNMENT).toHaveBeenCalled()
@@ -183,6 +187,7 @@ describe('createRoleAssignment', () => {
       createRoleAssignment({
         payload: { userId: 'u2', roleKey: 'prayer_global_admin', orgNodeId: 'n1' },
         actorId: 'actor',
+        nodeIds: new Set(['n1']),
         requestId: 'r',
       }),
     ).rejects.toMatchObject({ code: 422, error_code: 'ROLE_MISMATCH' })
@@ -199,6 +204,7 @@ describe('createRoleAssignment', () => {
       createRoleAssignment({
         payload: { userId: 'u2', roleKey: 'prayer_global_admin', orgNodeId: 'n1' },
         actorId: 'actor',
+        nodeIds: new Set(['n1']),
         requestId: 'r',
       }),
     ).rejects.toMatchObject({ code: 409, error_code: 'DUPLICATE_ASSIGNMENT' })
@@ -226,7 +232,12 @@ describe('revokeRoleAssignment', () => {
       revoked_at: new Date('2026-02-01'),
     } as never)
 
-    const out = await revokeRoleAssignment({ assignmentId: 'a1', actorId: 'actor', requestId: 'r' })
+    const out = await revokeRoleAssignment({
+      assignmentId: 'a1',
+      actorId: 'actor',
+      nodeIds: new Set(['n1']),
+      requestId: 'r',
+    })
 
     expect(REVOKE_ROLE_ASSIGNMENT).toHaveBeenCalledWith(
       { assignmentId: 'a1', revokedAt: expect.any(Date) },
@@ -238,7 +249,12 @@ describe('revokeRoleAssignment', () => {
   it('returns 404 when the assignment is missing or already revoked', async () => {
     vi.mocked(GET_ASSIGNMENT_BY_ID).mockResolvedValue(null as never)
     await expect(
-      revokeRoleAssignment({ assignmentId: 'nope', actorId: 'actor', requestId: 'r' }),
+      revokeRoleAssignment({
+        assignmentId: 'nope',
+        actorId: 'actor',
+        nodeIds: new Set(['n1']),
+        requestId: 'r',
+      }),
     ).rejects.toMatchObject({ code: 404, error_code: 'ASSIGNMENT_NOT_FOUND' })
   })
 })

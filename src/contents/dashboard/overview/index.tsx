@@ -2,17 +2,13 @@
 
 import LayoutIcon, { type LayoutIconName } from '@/components/common/layout-icon'
 import RegionSummaryPanel from '@/contents/dashboard/region-summary'
+import { useAccessPermission } from '@/hooks/data/access-permission'
 import { useMyScopes } from '@/hooks/data/me'
 import { useCentralChurches } from '@/hooks/data/central'
 import { useChurchOverview, useChurches } from '@/hooks/data/church'
 import { useCentralPrayers } from '@/hooks/data/prayer'
-import {
-  useCentralVoiceProfiles,
-  useMyVoiceChurches,
-  useMyVoiceSubmissions,
-} from '@/hooks/data/voice'
+import { useCentralVoiceProfiles, useMyVoiceSubmissions } from '@/hooks/data/voice'
 import { Select } from 'antd'
-import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { useState } from 'react'
 
@@ -105,12 +101,10 @@ function NavigateChip({
 
 function PastorOverview() {
   const voice = useMyVoiceSubmissions()
-  const churches = useMyVoiceChurches()
 
   const submissions = voice.data ?? []
   const countInState = (state: string) =>
     submissions.filter((submission) => submission.reviewState === state).length
-  const churchLinks = churches.data.slice(0, 2)
 
   return (
     <div className="flex flex-1 flex-col gap-4 pb-6">
@@ -174,15 +168,7 @@ function PastorOverview() {
         </header>
         <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
           <NavigateChip href="/dashboard/my-voice" icon="microphone" label="My Voice" />
-          <NavigateChip href="/dashboard/churches" icon="church" label="My Churches" />
-          {churchLinks.map((church) => (
-            <NavigateChip
-              key={church.id}
-              href={`/dashboard/churches/${church.id}`}
-              icon="pastor"
-              label={church.name}
-            />
-          ))}
+          <NavigateChip href="/dashboard/my-prayers" icon="handsPraying" label="My Prayers" />
         </div>
       </section>
     </div>
@@ -374,8 +360,6 @@ function CentralOverview() {
   )
 }
 
-const REGION_ROLES = ['prayer_deanery_admin', 'prayer_diocese_admin', 'prayer_country_admin']
-
 /** Deanery, diocese and country accounts land on the numbers for their area. */
 function RegionOverview() {
   const { scopes, loading } = useMyScopes()
@@ -404,10 +388,17 @@ function RegionOverview() {
 }
 
 export default function ContentsOverview({ variant }: Props) {
-  const { data: session } = useSession()
+  const { scopes } = useMyScopes()
+  const permission = useAccessPermission()
+  const central = scopes.some((scope) => scope.kind === 'global')
+  // Own voice without any church read is the pastor shape.
+  const pastor =
+    permission.readOwn('prayer_voice_submission').granted &&
+    !permission.readAny('prayer_church').granted
+  const area = scopes.find((scope) => ['country', 'diocese', 'deanery'].includes(scope.kind))
+
   if (variant === 'central') return <CentralOverview />
-  const roleName = session?.user.role?.name
-  if (roleName === 'prayer_pastor') return <PastorOverview />
-  if (roleName && REGION_ROLES.includes(roleName)) return <RegionOverview />
+  if (pastor) return <PastorOverview />
+  if (area && !central) return <RegionOverview />
   return <StaffOverview />
 }

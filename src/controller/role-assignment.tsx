@@ -17,6 +17,7 @@ import { auditPayload } from '@/utils/audit'
 import { dbTransaction } from '@/utils/db-transaction'
 import { isCustomerRole } from '@/utils/customer-role'
 import { GeneralError } from '@/utils/general-error'
+import { assertNodeInArea } from '@/utils/area-scope'
 
 /*
  * Role-assignment business logic (SPEC §8.3 / Task 16).
@@ -49,15 +50,26 @@ export const listRoleAssignments = async (query: {
   order_direction: 'asc' | 'desc'
   userId?: string
   orgNodeId?: string
+  orgNodeIds?: string[]
 }) => GET_ROLE_ASSIGNMENTS(query)
+
+const REQUIRED_NODE: Record<string, 'COUNTRY' | 'DIOCESE' | 'DEANERY' | 'CHURCH'> = {
+  prayer_country_admin: 'COUNTRY',
+  prayer_diocese_admin: 'DIOCESE',
+  prayer_deanery_admin: 'DEANERY',
+  prayer_church_admin: 'CHURCH',
+  prayer_pastor: 'CHURCH',
+}
 
 export const createRoleAssignment = async ({
   payload,
   actorId,
+  nodeIds,
   requestId,
 }: {
   payload: RoleAssignmentCreate
   actorId: string
+  nodeIds: Set<string>
   requestId: string
 }) => {
   const role = await GET_ROLE_BY_KEY({ roleKey: payload.roleKey })
@@ -92,15 +104,18 @@ export const createRoleAssignment = async ({
     })
   }
 
-  // A pastor reads me own church, so the grant must target a CHURCH node.
-  // Country/diocese/deanery grants (P365-SCOPE-02) overreach and are rejected.
-  if (role.name === 'prayer_pastor' && node.kind !== 'CHURCH') {
+  assertNodeInArea({ nodeId: payload.orgNodeId, nodeIds })
+
+  // A scoped built-in role must match its own level: a diocese admin on the
+  // whole country, or a church admin on a deanery, would overreach.
+  const requiredKind = REQUIRED_NODE[role.name]
+  if (requiredKind && node.kind !== requiredKind) {
     throw new GeneralError({
       code: 422,
       error: 'VALIDATION_ERROR',
-      error_code: 'PASTOR_SCOPE_REQUIRES_CHURCH',
-      details: 'A pastor assignment must target a church node, not a country, diocese or deanery.',
-      fields: { orgNodeId: 'Choose the church node.' },
+      error_code: 'ROLE_SCOPE_MISMATCH',
+      details: `A ${role.name} assignment must target a ${requiredKind.toLowerCase()} node.`,
+      fields: { orgNodeId: `Choose a ${requiredKind.toLowerCase()} node.` },
     })
   }
 
@@ -172,14 +187,17 @@ export const createRoleAssignment = async ({
 export const revokeRoleAssignment = async ({
   assignmentId,
   actorId,
+  nodeIds,
   requestId,
 }: {
   assignmentId: string
   actorId: string
+  nodeIds: Set<string>
   requestId: string
 }) => {
   const assignment = await GET_ASSIGNMENT_BY_ID({ assignmentId })
   if (!assignment || assignment.revoked_at) throw notFound('ASSIGNMENT_NOT_FOUND')
+  assertNodeInArea({ nodeId: assignment.org_node_id, nodeIds })
 
   const revoked = await dbTransaction(async (tx) => {
     const updated = await REVOKE_ROLE_ASSIGNMENT({ assignmentId, revokedAt: new Date() }, tx)

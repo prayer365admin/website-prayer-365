@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/utils/required-auth', () => ({ default: vi.fn() }))
-vi.mock('@/utils/required-scope', () => ({ requiredScope: vi.fn() }))
+vi.mock('@/utils/area-scope', () => ({ resolveArea: vi.fn() }))
 vi.mock('@/controller/announcement', () => ({ getAnnouncementInScope: vi.fn() }))
 
 import { GeneralError } from '@/utils/general-error'
 import { getAnnouncementInScope } from '@/controller/announcement'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { GET } from './route'
 
 const churchIds = new Set(['c1'])
@@ -21,7 +21,7 @@ const call = (id: string) =>
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(requiredAuth).mockResolvedValue({ session: { user: { user_id: 'admin' } } } as never)
-  vi.mocked(requiredScope).mockResolvedValue({ churchIds } as never)
+  vi.mocked(resolveArea).mockResolvedValue({ churchIds } as never)
 })
 
 describe('GET /admin/central/announcements/:announcementId', () => {
@@ -32,9 +32,8 @@ describe('GET /admin/central/announcements/:announcementId', () => {
 
     expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({ result: { id: 'a1', churchId: 'c1' } })
-    expect(requiredScope).toHaveBeenCalledWith({
+    expect(resolveArea).toHaveBeenCalledWith({
       userId: 'admin',
-      central: true,
       subject: 'prayer_announcement',
       action: 'read',
     })

@@ -12,7 +12,15 @@ import { getPrayer, patchPrayer } from '@/controller/prayer'
 import { GeneralError } from '@/utils/general-error'
 import { GET, PATCH } from './route'
 
-const auth = () => ({ session: { user: { user_id: 'u1' } } })
+const auth = () => ({
+  session: { user: { user_id: 'u1' } },
+  permission: {
+    readAny: () => ({ granted: true }),
+    createAny: () => ({ granted: true }),
+    updateAny: () => ({ granted: true }),
+    deleteAny: () => ({ granted: true }),
+  },
+})
 const params = { params: Promise.resolve({ churchId: 'c1', prayerId: 'p1' }) }
 const scope = {
   userId: 'u1',

@@ -64,7 +64,6 @@ export const hasPrivateGrant = async ({
       churchId,
       subject: 'prayer_private_request',
       action: 'read',
-      churchLocalGrant: true,
     })
     return true
   } catch (e) {

@@ -1,12 +1,13 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
+import { GeneralError } from '@/utils/general-error'
 import { ok, httpError } from '@/utils/response'
 import { validate } from '@/utils/validate'
 import { registerPath } from '@/utils/openapi'
 import { VoiceProfileDetailSchema, VoiceRejectInputSchema } from '@/models/voice'
-import { rejectProfile } from '@/controller/voice'
+import { rejectProfile, getCentralProfile } from '@/controller/voice'
 
 /*
  * POST /api/v1/admin/central/voice-profiles/:voiceId/reject (Task 38).
@@ -35,13 +36,21 @@ registerPath({
 export async function POST(req: NextRequest, { params }: { params: Promise<{ voiceId: string }> }) {
   try {
     const { session } = await requiredAuth(req)
-    await requiredScope({
+    const { churchIds } = await resolveArea({
       userId: session.user.user_id,
-      central: true,
       subject: 'prayer_voice_profile',
       action: 'update',
     })
     const { voiceId } = await params
+    const profile = await getCentralProfile({ profileId: voiceId })
+    if (!profile || !churchIds.has(profile.churchId)) {
+      throw new GeneralError({
+        code: 404,
+        error: 'NOT_FOUND',
+        error_code: 'RESOURCE_NOT_FOUND',
+        details: 'Voice profile not found.',
+      })
+    }
     const input = validate(VoiceRejectInputSchema, await req.json())
     const result = await rejectProfile({
       userId: session.user.user_id,

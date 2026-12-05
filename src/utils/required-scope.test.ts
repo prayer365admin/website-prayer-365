@@ -8,11 +8,31 @@ const church = { org_node_id: 'node-church-a' }
 void church
 const root = { id: 'node-global' }
 
-const GLOBAL = { id: 'node-global', parent_id: null, kind: 'GLOBAL' }
-const COUNTRY = { id: 'node-country', parent_id: 'node-global', kind: 'COUNTRY' }
-const DIOCESE = { id: 'node-diocese', parent_id: 'node-country', kind: 'DIOCESE' }
-const CHURCH_A = { id: 'node-church-a', parent_id: 'node-diocese', kind: 'CHURCH' }
-const CHURCH_B = { id: 'node-church-b', parent_id: 'node-diocese', kind: 'CHURCH' }
+const GLOBAL = { id: 'node-global', parent_id: null, kind: 'GLOBAL', name: 'Global' } as const
+const COUNTRY = {
+  id: 'node-country',
+  parent_id: 'node-global',
+  kind: 'COUNTRY',
+  name: 'Country',
+} as const
+const DIOCESE = {
+  id: 'node-diocese',
+  parent_id: 'node-country',
+  kind: 'DIOCESE',
+  name: 'Diocese',
+} as const
+const CHURCH_A = {
+  id: 'node-church-a',
+  parent_id: 'node-diocese',
+  kind: 'CHURCH',
+  name: 'Church A',
+} as const
+const CHURCH_B = {
+  id: 'node-church-b',
+  parent_id: 'node-diocese',
+  kind: 'CHURCH',
+  name: 'Church B',
+} as const
 
 const role = (
   name: string,
@@ -293,6 +313,67 @@ describe('requiredScope', () => {
     ).rejects.toMatchObject({ code: 403, error_code: 'NOT_ALLOWED' })
   })
 
+  it('refuses an own-only grant on a church-wide route by default', async () => {
+    mockScopeData = scopeData({
+      assignments: [
+        grant('prayer_pastor', CHURCH_A.id, [
+          { subject: 'prayer_prayer', actions: 'read', scope: 'OWN' },
+        ]),
+      ],
+    })
+    await expect(
+      call({ churchId: 'church-a', subject: 'prayer_prayer', action: 'read' }),
+    ).rejects.toMatchObject({ code: 403, error_code: 'NOT_ALLOWED' })
+  })
+
+  it('allows an own-only grant when the route asks for own access', async () => {
+    mockScopeData = scopeData({
+      assignments: [
+        grant('prayer_pastor', CHURCH_A.id, [
+          { subject: 'prayer_prayer', actions: 'read', scope: 'OWN' },
+        ]),
+      ],
+    })
+    const result = await call({
+      churchId: 'church-a',
+      subject: 'prayer_prayer',
+      action: 'read',
+      allowOwn: true,
+    })
+    expect(result.churchIds).toEqual(new Set(['church-a']))
+  })
+
+  it('still allows an any grant without the own flag', async () => {
+    mockScopeData = scopeData({
+      assignments: [
+        grant('prayer_church_admin', CHURCH_A.id, [
+          { subject: 'prayer_prayer', actions: 'read', scope: 'ANY' },
+        ]),
+      ],
+    })
+    await expect(
+      call({ churchId: 'church-a', subject: 'prayer_prayer', action: 'read' }),
+    ).resolves.toMatchObject({ churchIds: new Set(['church-a']) })
+  })
+
+  it('keeps the church target check even when own is allowed', async () => {
+    mockScopeData = scopeData({
+      assignments: [
+        grant('prayer_pastor', CHURCH_A.id, [
+          { subject: 'prayer_prayer', actions: 'read', scope: 'OWN' },
+        ]),
+      ],
+    })
+    await expect(
+      call({
+        churchId: 'church-b',
+        subject: 'prayer_prayer',
+        action: 'read',
+        allowOwn: true,
+      }),
+    ).rejects.toMatchObject({ code: 403 })
+  })
+
   it('does not give the seeded pastor role permission to administer pastor profiles', async () => {
     mockScopeData = scopeData({
       assignments: [seededGrant('prayer_pastor', CHURCH_A.id)],
@@ -327,11 +408,16 @@ describe('F11ORG acceptance (OR-08)', () => {
     ).resolves.toMatchObject({ churchIds: new Set(['church-a', 'church-b']) })
     await expect(
       call({ churchId: 'church-a', subject: 'prayer_request', action: 'read' }),
-    ).rejects.toMatchObject({ code: 403 })
+    ).resolves.toMatchObject({ churchIds: new Set(['church-a']) })
   })
 
   it('reports by the current hierarchy after a church moves dioceses (D8)', async () => {
-    const DIOCESE_2 = { id: 'node-diocese-2', parent_id: COUNTRY.id, kind: 'DIOCESE' }
+    const DIOCESE_2 = {
+      id: 'node-diocese-2',
+      parent_id: COUNTRY.id,
+      kind: 'DIOCESE' as const,
+      name: 'Diocese 2',
+    }
     const movedB = { ...CHURCH_B, parent_id: DIOCESE_2.id }
     const moved = (assignments: ResolvedUserScope['assignments']) =>
       scopeData({

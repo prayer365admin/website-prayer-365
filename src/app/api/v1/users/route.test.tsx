@@ -14,10 +14,30 @@ vi.mock('@/controller/user', () => ({
   createUser: vi.fn(),
 }))
 
+vi.mock('@/utils/area-scope', () => ({
+  resolveArea: vi.fn(),
+  manageableRoleIds: vi.fn(),
+  assertChurchInArea: vi.fn(),
+  assertNodeInArea: vi.fn(),
+  notAllowed: vi.fn(),
+}))
+
+vi.mock('@/providers/role', () => ({ GET_ROLE_BY_ID: vi.fn() }))
+
 import { createUser } from '@/controller/user'
 import { GET_USERS } from '@/providers/user'
+import { GET_ROLE_BY_ID } from '@/providers/role'
+import { manageableRoleIds, resolveArea } from '@/utils/area-scope'
 import requiredAuth from '@/utils/required-auth'
 import { GET, POST } from './route'
+
+vi.mocked(resolveArea).mockResolvedValue({
+  churchIds: new Set(['c1']),
+  nodeIds: new Set(['n1']),
+  scope: { kind: 'global', orgNodeId: 'n1', name: 'Global' },
+})
+vi.mocked(manageableRoleIds).mockResolvedValue(new Set(['r1']))
+vi.mocked(GET_ROLE_BY_ID).mockResolvedValue({ id: 'r1', name: 'administrator' } as never)
 
 const makeAuth = (granted: boolean) => ({
   session: { user: { user_id: 'u1' } },
@@ -91,6 +111,8 @@ describe('GET /api/v1/users', () => {
       role: undefined,
       status: undefined,
       pastorLinked: false,
+      manageableRoleIds: ['r1'],
+      orgNodeIds: ['n1'],
     })
   })
 

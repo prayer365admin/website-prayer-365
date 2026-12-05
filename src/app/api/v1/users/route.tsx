@@ -6,6 +6,8 @@ import { GeneralError } from '@/utils/general-error'
 import { validate } from '@/utils/validate'
 import { parseListQuery } from '@/utils/pagination'
 import requiredAuth from '@/utils/required-auth'
+import { manageableRoleIds, resolveArea } from '@/utils/area-scope'
+import { GET_ROLE_BY_ID } from '@/providers/role'
 import { z } from 'zod'
 import { NextRequest } from 'next/server'
 
@@ -20,7 +22,7 @@ export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams
 
   try {
-    const { permission } = await requiredAuth(req)
+    const { session, permission } = await requiredAuth(req)
 
     if (!permission.readAny('prayer_administrator').granted) {
       return httpError(
@@ -39,6 +41,12 @@ export async function GET(req: NextRequest) {
     const role = searchParams.get('role') ?? undefined
     const status = searchParams.get('status') ?? undefined
     const pastorLinked = searchParams.get('pastor_linked') === 'true'
+    const { nodeIds } = await resolveArea({
+      userId: session.user.user_id,
+      subject: 'prayer_administrator',
+      action: 'read',
+    })
+    const roleIds = await manageableRoleIds({ userId: session.user.user_id })
     const result = await GET_USERS({
       limit,
       page,
@@ -48,6 +56,8 @@ export async function GET(req: NextRequest) {
       role,
       status,
       pastorLinked,
+      manageableRoleIds: Array.from(roleIds),
+      orgNodeIds: Array.from(nodeIds),
     })
 
     const safeResult = (result.result as Array<Record<string, unknown>>).map((r) => protect(r))
@@ -83,6 +93,19 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}))
 
     const data = validate(createUserSchema, body)
+
+    if (data.role_id) {
+      const role = await GET_ROLE_BY_ID({ role_id: data.role_id })
+      const roleIds = await manageableRoleIds({ userId: session.user.user_id })
+      if (!role || !roleIds.has(role.id)) {
+        throw new GeneralError({
+          code: 403,
+          error: 'UNAUTHORIZED',
+          error_code: 'ESCALATION_DENIED',
+          details: 'This role is above your own level.',
+        })
+      }
+    }
 
     const result = await createUser({
       email: data.email,

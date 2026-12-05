@@ -5,7 +5,7 @@ import { RoleAssignmentCreateSchema } from '@/models/role-assignment'
 import { registerPath } from '@/utils/openapi'
 import { parseListQuery } from '@/utils/pagination'
 import requiredAuth from '@/utils/required-auth'
-import { requiredScope } from '@/utils/required-scope'
+import { resolveArea } from '@/utils/area-scope'
 import { httpError, list, ok, requestId as genRequestId } from '@/utils/response'
 import { validate } from '@/utils/validate'
 
@@ -47,9 +47,8 @@ registerPath({
 export async function GET(req: NextRequest) {
   try {
     const { session } = await requiredAuth(req)
-    await requiredScope({
+    const { nodeIds } = await resolveArea({
       userId: session.user.user_id,
-      central: true,
       subject: 'prayer_role_assignment',
       action: 'read',
     })
@@ -61,6 +60,7 @@ export async function GET(req: NextRequest) {
       order_direction: q.order_direction,
       userId: params.get('userId') || undefined,
       orgNodeId: params.get('orgNodeId') || undefined,
+      orgNodeIds: Array.from(nodeIds),
     })
     return list(data.result, data.total, q.page, q.limit, 'Successfully fetched role assignments')
   } catch (e) {
@@ -72,15 +72,19 @@ export async function POST(req: NextRequest) {
   try {
     const { session } = await requiredAuth(req)
     const actorId = session.user.user_id
-    await requiredScope({
+    const { nodeIds } = await resolveArea({
       userId: actorId,
-      central: true,
       subject: 'prayer_role_assignment',
       action: 'create',
     })
     const body = await req.json().catch(() => ({}))
     const payload = validate(RoleAssignmentCreateSchema, body)
-    const result = await createRoleAssignment({ payload, actorId, requestId: genRequestId() })
+    const result = await createRoleAssignment({
+      payload,
+      actorId,
+      nodeIds,
+      requestId: genRequestId(),
+    })
     return ok(result, 'Role assignment created', 201)
   } catch (e) {
     return httpError(e)

@@ -57,17 +57,20 @@ export const GET_ROLE_ASSIGNMENTS = async ({
   order_direction,
   userId,
   orgNodeId,
+  orgNodeIds,
 }: {
   page: number
   limit: number
   order_direction: 'asc' | 'desc'
   userId?: string
   orgNodeId?: string
+  orgNodeIds?: string[]
 }) => {
   const where: Prisma.RoleAssignmentWhereInput = {
     revoked_at: null,
     ...(userId ? { user_id: userId } : {}),
     ...(orgNodeId ? { org_node_id: orgNodeId } : {}),
+    ...(orgNodeIds ? { org_node_id: { in: orgNodeIds } } : {}),
   }
   const [total, rows] = await db.$transaction([
     db.roleAssignment.count({ where }),
