@@ -22,6 +22,7 @@ const base = {
   replacesProfileId: null,
   requiresVerification: false,
   lastErrorCode: null,
+  lastErrorDetail: null,
   samples: [],
   createdAt: at(1),
   timeline: [

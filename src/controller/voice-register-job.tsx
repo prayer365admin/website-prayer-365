@@ -35,6 +35,9 @@ const backoff = (attempts: number) => new Date(Date.now() + 30_000 * 2 ** attemp
 
 const ENV_TAG = process.env.APP_ENV ?? process.env.NODE_ENV ?? 'local'
 
+/** The provider body can be long JSON; keep enough to diagnose, cap the column. */
+const clipDetail = (detail: string) => (detail.length > 500 ? `${detail.slice(0, 500)}…` : detail)
+
 /**
  * Deterministic provider name: the reconcile key for an uncertain create. The
  * profile version changes on re-clone (Phase 6), giving that clone its own name.
@@ -100,11 +103,12 @@ export const processVoiceRegisterJob = async (
   if (['DISABLED', 'READY', 'VERIFICATION_REQUIRED', 'FAILED'].includes(profile.registration_state))
     return succeed(job, 'skipped')
 
-  const fail = async (errorCode: string): Promise<JobOutcome> => {
+  const fail = async (errorCode: string, errorDetail?: string): Promise<JobOutcome> => {
     await FINALIZE_REGISTRATION_FAILED({
       profileId: profile.id,
       churchId: profile.church_id,
       errorCode,
+      errorDetail,
       requestId,
     })
     await MARK_JOB_STATE({ jobId: job.id, state: 'FAILED', errorCode })
@@ -190,27 +194,41 @@ export const processVoiceRegisterJob = async (
     return await settleReadiness(job, after, created.providerVoiceId, fail, requestId)
   } catch (err) {
     // ElevenLabs' own message is the only clue to why it refused (plan, audio…):
-    // keep it in the worker log. It never contains the API key.
+    // keep it in the worker log AND on the profile for the admin UI. It never
+    // contains the API key.
+    const errorMessage = err instanceof Error ? err.message : String(err)
+    const errorDetail = clipDetail(
+      err instanceof VoiceProviderError
+        ? `${err.errorCode}${err.providerStatus ? ` (provider ${err.providerStatus})` : ''}: ${errorMessage}`
+        : errorMessage,
+    )
     logger.warn('voice_register_error', {
       voice_profile_id: profile.id,
       error_code: err instanceof VoiceProviderError ? err.errorCode : 'INTERNAL_JOB_ERROR',
       provider_status: err instanceof VoiceProviderError ? err.providerStatus : undefined,
-      error_message: err instanceof Error ? err.message : String(err),
+      error_message: errorMessage,
     })
-    if (err instanceof VoiceProviderError && err.kind === 'permanent') return fail(err.errorCode)
+    if (err instanceof VoiceProviderError && err.kind === 'permanent')
+      return fail(err.errorCode, errorDetail)
     if (err instanceof VoiceProviderError && err.kind === 'ambiguous') {
       await SET_REGISTRATION_STATE({
         profileId: profile.id,
         state: 'REGISTRATION_UNKNOWN',
         errorCode: err.errorCode,
+        errorDetail,
       })
       return requeue(job, err.errorCode)
     }
     // Retryable provider error or infra hiccup (S3, db): bounded retries.
     const errorCode = err instanceof VoiceProviderError ? err.errorCode : 'INTERNAL_JOB_ERROR'
-    if (job.attempts >= MAX_ATTEMPTS) return fail(errorCode)
+    if (job.attempts >= MAX_ATTEMPTS) return fail(errorCode, errorDetail)
     if (profile.registration_state !== 'REGISTRATION_UNKNOWN')
-      await SET_REGISTRATION_STATE({ profileId: profile.id, state: 'QUEUED', errorCode })
+      await SET_REGISTRATION_STATE({
+        profileId: profile.id,
+        state: 'QUEUED',
+        errorCode,
+        errorDetail,
+      })
     return requeue(job, errorCode)
   }
 }

@@ -560,6 +560,8 @@ model VoiceProfile {
   requires_verification   Boolean?
   registration_attempt_id String?
   last_error_code         String?
+  /// Provider's own refusal text (status + body) for support; never the API key.
+  last_error_detail       String?
 
   samples     VoiceProfileSample[]
   audio       PrayerAudio[]

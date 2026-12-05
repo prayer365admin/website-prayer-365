@@ -206,6 +206,7 @@ describe('never a duplicate create', () => {
       profileId: 'vp1',
       state: 'REGISTRATION_UNKNOWN',
       errorCode: 'VOICE_CREATE_TIMEOUT',
+      errorDetail: expect.any(String),
     })
     jobMarked('PENDING', 'VOICE_CREATE_TIMEOUT')
   })
@@ -284,6 +285,7 @@ describe('retry decisions', () => {
       profileId: 'vp1',
       state: 'QUEUED',
       errorCode: 'VOICE_RATE_LIMITED',
+      errorDetail: expect.any(String),
     })
   })
 

@@ -80,6 +80,18 @@ export const createRoleAssignment = async ({
   const node = await GET_ORG_NODE_BY_ID({ orgNodeId: payload.orgNodeId })
   if (!node) throw notFound('ORG_NODE_NOT_FOUND')
 
+  // A pastor reads me own church, so the grant must target a CHURCH node.
+  // Country/diocese/deanery grants (P365-SCOPE-02) overreach and are rejected.
+  if (role.name === 'prayer_pastor' && node.kind !== 'CHURCH') {
+    throw new GeneralError({
+      code: 422,
+      error: 'VALIDATION_ERROR',
+      error_code: 'PASTOR_SCOPE_REQUIRES_CHURCH',
+      details: 'A pastor assignment must target a church node, not a country, diocese or deanery.',
+      fields: { orgNodeId: 'Choose the church node.' },
+    })
+  }
+
   const existing = await GET_ACTIVE_ASSIGNMENT({
     userId: payload.userId,
     roleId: role.id,

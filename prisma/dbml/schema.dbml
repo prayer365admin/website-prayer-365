@@ -370,6 +370,7 @@ Table voice_profiles {
   requires_verification Boolean
   registration_attempt_id String
   last_error_code String
+  last_error_detail String [note: 'Provider\'s own refusal text (status + body) for support; never the API key.']
   samples voice_profile_samples [not null]
   audio prayer_audio [not null]
   activeVoice church_pastors [not null]

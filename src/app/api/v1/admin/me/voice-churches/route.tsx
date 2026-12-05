@@ -11,8 +11,9 @@ import { listOwnChurches } from '@/controller/voice'
 /*
  * GET /api/v1/admin/me/voice-churches (F4VO S27).
  * Churches where the caller's linked pastor is assigned (church_pastors) — the
- * church context for My Voice. A pastor has no prayer_church:read, so the
- * general church list is empty for them; this is the own-submission scope.
+ * church context for My Voice. It also works for a pastor who now holds
+ * prayer_church:read: the general list is tenancy-filtered, this is the
+ * own-submission scope.
  */
 
 registerPath({

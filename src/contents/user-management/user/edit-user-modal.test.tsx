@@ -150,7 +150,44 @@ describe('EditUserModal', () => {
       )
     })
 
+    expect(axiosMock.post).not.toHaveBeenCalled()
     expect(onSaved).toHaveBeenCalled()
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('lists active assignments and revokes only the chosen one after confirmation', async () => {
+    axiosMock.get.mockImplementation((url: unknown) => {
+      const urlStr = String(url)
+      if (urlStr.includes('/api/v1/users/r1')) {
+        return Promise.resolve({ data: { result: testUser } })
+      }
+      if (urlStr.includes('/api/v1/roles')) {
+        return Promise.resolve({ data: resolveGet(testRoles, 1) })
+      }
+      if (urlStr.includes('/role-assignments')) {
+        return Promise.resolve({ data: resolveGet(testAssignments, 1) })
+      }
+      if (urlStr.includes('/hierarchy')) {
+        return Promise.resolve({ data: { result: testHierarchy } })
+      }
+      return Promise.resolve({ data: resolveGet([], 0) })
+    })
+    axiosMock.delete.mockResolvedValueOnce({ data: {} })
+
+    renderWithProviders(
+      <EditUserModal open={true} userId="r1" onClose={vi.fn()} onSaved={vi.fn()} />,
+    )
+
+    const assignmentName = await screen.findByText('United Kingdom')
+    expect(assignmentName).toBeTruthy()
+    expect(screen.getByText(/Country · Parish Lead/)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /^Revoke$/ }))
+    expect(axiosMock.delete).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: /confirm revoke/i }))
+
+    await waitFor(() => {
+      expect(axiosMock.delete).toHaveBeenCalledWith('/api/v1/admin/central/role-assignments/ra-1')
+    })
   })
 })
