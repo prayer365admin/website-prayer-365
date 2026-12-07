@@ -230,12 +230,31 @@ export const ENQUEUE_GENERAL_PRAYER_AUDIO_JOB = async ({
 }: {
   generalPrayerId: string
   version: number
-}) =>
-  db.outboxJob.createMany({
+}) => {
+  const dedupeKey = `general_prayer.audio:${generalPrayerId}:${version}`
+  /*
+   * A FAILED job keeps its version-keyed dedupe row, so a retry click would be
+   * silently absorbed by skipDuplicates: the API answers "queued" and nothing
+   * ever runs. Reset that terminal row instead (a PENDING/RUNNING one still
+   * dedupes). Permanent failures such as TTS_NOT_CONFIGURED are exactly this case.
+   */
+  const retried = await db.outboxJob.updateMany({
+    where: { dedupe_key: dedupeKey, state: 'FAILED' },
+    data: {
+      state: 'PENDING',
+      attempts: 0,
+      available_at: new Date(),
+      lease_until: null,
+      last_error_code: null,
+    },
+  })
+  if (retried.count > 0) return retried
+
+  return db.outboxJob.createMany({
     data: [
       {
         kind: 'general_prayer.audio',
-        dedupe_key: `general_prayer.audio:${generalPrayerId}:${version}`,
+        dedupe_key: dedupeKey,
         resource_id: generalPrayerId,
         payload: { version },
         available_at: new Date(),
@@ -243,6 +262,7 @@ export const ENQUEUE_GENERAL_PRAYER_AUDIO_JOB = async ({
     ],
     skipDuplicates: true,
   })
+}
 
 /**
  * One send per calendar date, however often the sweep ticks: the unique dedupe

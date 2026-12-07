@@ -136,6 +136,11 @@ export class WorkerStack extends Stack {
       NODE_OPTIONS: '--enable-source-maps',
       // ElevenLabs work is refused unless this is exactly 'true'.
       ELEVENLABS_ENABLED: 'true',
+      // Platform narration voice for the daily General Prayer (GP-OPS-01/D-GP-3).
+      // One shared voice for all 10 prayers; it must exist on the ElevenLabs
+      // account behind ELEVENLABS_API_KEY or audio jobs fail TTS_VOICE_NOT_FOUND.
+      // Without this key every general_prayer.audio job fails TTS_NOT_CONFIGURED.
+      ELEVENLABS_GENERAL_PRAYER_VOICE_ID: 'JBFqnCBsd6RMkjVDRZzb',
       // Provider is deployment configuration: the mail-credentials secret is
       // ignored for this key on purpose (see src/controller/mail.tsx).
       MAIL_PROVIDER: config.email.provider,
