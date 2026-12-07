@@ -46,6 +46,16 @@ describe('MainHeader church label', () => {
     expect(m.useChurches).toHaveBeenLastCalledWith(expect.objectContaining({ enableFetch: false }))
   })
 
+  it('opens the change password dialog from the user menu', async () => {
+    m.useCurrentChurch.mockReturnValue({ data: undefined, loading: false })
+
+    renderWithProviders(<MainHeader />)
+    fireEvent.click(screen.getByLabelText('Open user menu'))
+    fireEvent.click(await screen.findByText('Change password'))
+
+    expect(await screen.findByRole('dialog', { name: 'Change password' })).toBeTruthy()
+  })
+
   it('loads the picker list on first open', () => {
     m.useCurrentChurch.mockReturnValue({ data: { id: 'c1', name: 'Grace' }, loading: false })
 

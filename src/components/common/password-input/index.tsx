@@ -1,5 +1,12 @@
 import { Form, Input } from 'antd'
 
+/** The one strength rule every password form in the dashboard applies. */
+export const PASSWORD_STRENGTH_REGEX =
+  /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
+
+export const passwordStrengthMessage = (label: string) =>
+  `${label} must be at least 8 characters and include an uppercase letter, a lowercase letter, a number and a symbol (@$!%*?&).`
+
 export default function PasswordInput({
   required,
   label,
@@ -27,13 +34,8 @@ export default function PasswordInput({
                 return Promise.resolve()
               }
 
-              const regex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
-              if (!regex.test(value)) {
-                return Promise.reject(
-                  new Error(
-                    `${label} must be at least 8 characters and include an uppercase letter, a lowercase letter, a number and a symbol (@$!%*?&).`,
-                  ),
-                )
+              if (!PASSWORD_STRENGTH_REGEX.test(value)) {
+                return Promise.reject(new Error(passwordStrengthMessage(label)))
               }
 
               return Promise.resolve()
@@ -42,7 +44,7 @@ export default function PasswordInput({
         ]}
         hasFeedback
       >
-        <Input.Password placeholder={label} disabled={disabled} />
+        <Input.Password placeholder={label} disabled={disabled} autoComplete="new-password" />
       </Form.Item>
       <Form.Item
         label={`Confirm ${label}`}
@@ -61,7 +63,7 @@ export default function PasswordInput({
           }),
         ]}
       >
-        <Input.Password placeholder="Password" disabled={disabled} />
+        <Input.Password placeholder="Password" disabled={disabled} autoComplete="new-password" />
       </Form.Item>
     </>
   )

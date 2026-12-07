@@ -33,6 +33,13 @@ globalThis.matchMedia =
       dispatchEvent: () => false,
     }) as MediaQueryList)
 
+// jsdom has no layout, so scrolling APIs used by the UI would throw. Node-environment suites
+// (`@vitest-environment node`) load this file too and have no DOM at all.
+if (typeof Element !== 'undefined') {
+  Element.prototype.scrollIntoView =
+    Element.prototype.scrollIntoView || function scrollIntoView() {}
+}
+
 class ResizeObserverMock {
   observe() {}
   unobserve() {}

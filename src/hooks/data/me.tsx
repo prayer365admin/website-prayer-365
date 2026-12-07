@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
+import { MobileChangePassword } from '@/models/mobile'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import axios from 'axios'
 
 /*
@@ -37,4 +38,17 @@ export const useMyScopes = () => {
     staff,
     loading: isLoading,
   }
+}
+
+/*
+ * `POST /admin/me/password` — the signed-in staff member changes their own password. The current
+ * password is verified server side; no error notification here, the modal maps the code to an
+ * inline message next to the field it belongs to.
+ */
+export const useChangeMyPassword = () => {
+  const { mutateAsync: onChange, isPending } = useMutation({
+    mutationFn: async (payload: MobileChangePassword) =>
+      axios.post('/api/v1/admin/me/password', payload),
+  })
+  return { onChange, loading: isPending }
 }

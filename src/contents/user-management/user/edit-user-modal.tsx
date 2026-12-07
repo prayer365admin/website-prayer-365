@@ -1,6 +1,10 @@
 'use client'
 
 import { useHierarchy, useRoleAssignments } from '@/hooks/data/central'
+import {
+  PASSWORD_STRENGTH_REGEX,
+  passwordStrengthMessage,
+} from '@/components/common/password-input'
 import { useMediaUpload } from '@/hooks/data/media-upload'
 import { useRoles } from '@/hooks/data/role'
 import { useUser } from '@/hooks/data/user'
@@ -16,7 +20,7 @@ import {
   UploadOutlined,
 } from '@ant-design/icons'
 import { Avatar, Button, Drawer, Input, Select, Skeleton, Typography, Upload } from 'antd'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import s from './edit-user-modal.module.scss'
 import { flattenHierarchy } from './hierarchy'
 import { PermittedModules } from './permitted-modules'
@@ -86,6 +90,16 @@ function EditUserForm({
   const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [granting, setGranting] = useState(false)
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [passwordError, setPasswordError] = useState<string | null>(null)
+
+  // The reset section sits at the bottom of a scrolling body: bring a rejected password into view.
+  useEffect(() => {
+    if (passwordError) {
+      document.getElementById('edit-user-password-error')?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [passwordError])
 
   const countries = useMemo(() => flatNodes.filter((n) => n.kind === 'COUNTRY'), [flatNodes])
   const dioceses = useMemo(() => {
@@ -180,6 +194,17 @@ function EditUserForm({
   }
 
   const handleSave = async () => {
+    // Both fields empty means "keep the current password": nothing is sent for it.
+    const resetsPassword = Boolean(newPassword || confirmPassword)
+    if (resetsPassword && !PASSWORD_STRENGTH_REGEX.test(newPassword)) {
+      setPasswordError(passwordStrengthMessage('Password'))
+      return
+    }
+    if (resetsPassword && newPassword !== confirmPassword) {
+      setPasswordError('The two passwords do not match.')
+      return
+    }
+    setPasswordError(null)
     setSaving(true)
     try {
       const payload: UserPayloadUpdateModel = {
@@ -187,6 +212,7 @@ function EditUserForm({
         email,
         role_id: roleId,
       }
+      if (resetsPassword) payload.password = newPassword
       if (photoChanged) {
         payload.profile_asset_id = photoRemoved ? null : photoAssetId
       }
@@ -436,6 +462,55 @@ function EditUserForm({
         </div>
 
         <PermittedModules permissions={currentPermissions} />
+
+        <div className="flex flex-col gap-1.5 rounded-xl border border-neutral-100 bg-neutral-50 p-3">
+          <span className="text-sm font-semibold text-neutral-700">Reset password</span>
+          <p className="m-0 text-xs text-neutral-600">
+            Leave both fields empty to keep the current password. The new password replaces it right
+            away and signs this person out of the mobile app.
+          </p>
+          <label
+            htmlFor="edit-user-new-password"
+            className="mt-1 text-sm font-semibold text-neutral-700"
+          >
+            New password
+          </label>
+          <Input.Password
+            id="edit-user-new-password"
+            name="new_password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            autoComplete="new-password"
+            aria-invalid={passwordError ? true : undefined}
+            aria-describedby={passwordError ? 'edit-user-password-error' : undefined}
+            className="!h-10 !rounded-lg !border-neutral-200 !text-sm text-primary-900"
+          />
+          <label
+            htmlFor="edit-user-confirm-password"
+            className="text-sm font-semibold text-neutral-700"
+          >
+            Confirm new password
+          </label>
+          <Input.Password
+            id="edit-user-confirm-password"
+            name="confirm_password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            autoComplete="new-password"
+            aria-invalid={passwordError ? true : undefined}
+            aria-describedby={passwordError ? 'edit-user-password-error' : undefined}
+            className="!h-10 !rounded-lg !border-neutral-200 !text-sm text-primary-900"
+          />
+          {/* Kept mounted so the live region announces the message when it appears. */}
+          <p
+            id="edit-user-password-error"
+            role="alert"
+            aria-live="assertive"
+            className="m-0 text-xs text-danger-700"
+          >
+            {passwordError ?? ''}
+          </p>
+        </div>
       </div>
 
       <div className="flex justify-between items-center px-6 py-3 border-t border-neutral-100 bg-white flex-shrink-0">
