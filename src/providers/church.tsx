@@ -134,16 +134,24 @@ const mapProfile = (
 ): ChurchProfileOutput => {
   const lat = row.latitude as number | null
   const lng = row.longitude as number | null
+  // Project the stored address onto the keys ChurchAddressSchema accepts. The
+  // EELK import wrote legacy keys (e.g. `county`) that the strict schema
+  // rejects, and the profile form sends the loaded address straight back, so
+  // an unfiltered read turns every save into a 422.
   // Central-created churches carry no address country code; fall back to the
   // COUNTRY node of the church placement so the profile still passes validation.
   const addressRecord =
     row.address && typeof row.address === 'object' && !Array.isArray(row.address)
       ? (row.address as Record<string, unknown>)
       : {}
-  const storedCountryCode =
-    typeof addressRecord.countryCode === 'string' ? addressRecord.countryCode : null
-  const address =
-    countryCode && !storedCountryCode ? { ...addressRecord, countryCode } : row.address
+  const address: Record<string, string> = {}
+  for (const key of ['line1', 'line2', 'city', 'postalCode'] as const) {
+    const value = addressRecord[key]
+    if (typeof value === 'string' && value !== '') address[key] = value
+  }
+  const effectiveCountryCode =
+    typeof addressRecord.countryCode === 'string' ? addressRecord.countryCode : countryCode
+  if (effectiveCountryCode) address.countryCode = effectiveCountryCode
   return {
     id: row.id,
     name: row.name,

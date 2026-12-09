@@ -40,6 +40,7 @@ export default function ContentsChurchProfile() {
 
   return (
     <FormChurchProfileTabs
+      key={churchId}
       initialValues={data}
       serviceTimes={serviceTimes ?? []}
       churchId={churchId}

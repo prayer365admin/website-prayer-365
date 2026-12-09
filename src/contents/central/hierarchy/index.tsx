@@ -7,7 +7,7 @@ import useScreenSize from '@/hooks/ui/screen-size'
 import { HIERARCHY_CHILD, HIERARCHY_PARENT, HierarchyNode, NodeCreate } from '@/models/hierarchy'
 import type { OrgNodeKind } from '@prisma/client'
 import { Alert, Button, Drawer, Form, Input, Modal, Select, Spin } from 'antd'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { KIND_LABEL } from './kind'
 import MobileHierarchy from './mobile-tree'
 import NodeCard from './node-card'
@@ -50,6 +50,14 @@ export default function ContentsCentralHierarchy() {
 
   const tree = useMemo(() => data ?? [], [data])
   const flat = useMemo(() => flatten(tree), [tree])
+
+  // antd keeps the values of a form instance across mounts, so opening a second
+  // node would show — and then save — the previously edited node's name. Load
+  // the clicked node explicitly every time the edit target changes.
+  useEffect(() => {
+    if (!editNode) return
+    editForm.setFieldsValue({ name: editNode.name, parentId: editNode.parentId })
+  }, [editNode, editForm])
 
   // A church's name lives on its church record; the hierarchy only places it.
   const isChurch = editNode?.kind === 'CHURCH'

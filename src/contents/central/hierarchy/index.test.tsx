@@ -119,6 +119,21 @@ describe('ContentsCentralHierarchy', () => {
     expect(screen.queryByText('Confirm move')).toBeNull()
   })
 
+  it('opens the edit form with the clicked node, not the previous one', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ContentsCentralHierarchy />)
+
+    await user.click(screen.getByLabelText('Edit Dio One'))
+    let dialog = await screen.findByRole('dialog')
+    expect((within(dialog).getByRole('textbox') as HTMLInputElement).value).toBe('Dio One')
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    await user.click(screen.getByLabelText('Edit Dio Two'))
+    dialog = await screen.findByRole('dialog')
+    expect((within(dialog).getByRole('textbox') as HTMLInputElement).value).toBe('Dio Two')
+  })
+
   it('offers only valid parents and confirms before moving a node', async () => {
     const user = userEvent.setup()
     renderWithProviders(<ContentsCentralHierarchy />)

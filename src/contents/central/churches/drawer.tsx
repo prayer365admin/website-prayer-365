@@ -44,6 +44,7 @@ export default function ContentsCentralChurchDrawer({
     >
       <ConfigProvider theme={siteFormTheme}>
         <ChurchSetupForm
+          key={churchId ?? 'new'}
           churchId={churchId}
           onClose={onClose}
           isDrawer

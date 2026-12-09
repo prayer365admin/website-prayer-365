@@ -9,6 +9,7 @@ import {
   GET_REQUEST_OVERVIEW,
 } from './church'
 import { Prisma } from '@prisma/client'
+import { ChurchAddressSchema } from '@/models/church'
 import { CUSTOMER_ACCOUNT_FILTER } from '@/utils/customer-role'
 
 const { db, tx } = vi.hoisted(() => {
@@ -213,6 +214,33 @@ describe('Church Provider', () => {
 
       const res = await GET_CHURCH_PROFILE({ churchId: 'c1', churchIds: new Set(['c1']) })
       expect(res?.address).toEqual({ line1: 'Lai 1', city: 'Tallinn', countryCode: 'ID' })
+    })
+
+    it('drops stored address keys the write schema rejects (legacy county)', async () => {
+      db.church.findFirst.mockResolvedValue({
+        id: 'c1',
+        name: 'New Church',
+        org_node_id: 'n-church',
+        status: 'APPROVED',
+        timezone: 'Europe/Tallinn',
+        description: null,
+        denomination: null,
+        address: { line1: 'Mäe 2', city: 'Aegviidu', postalCode: '74501', county: 'Harjumaa' },
+        latitude: null,
+        longitude: null,
+        contacts: null,
+        website: null,
+        social_links: null,
+        cover_asset_id: null,
+        version: 1,
+        churchLanguages: [],
+      })
+      db.orgNode.findMany.mockResolvedValue([])
+
+      const res = await GET_CHURCH_PROFILE({ churchId: 'c1', churchIds: new Set(['c1']) })
+      expect(res?.address).toEqual({ line1: 'Mäe 2', city: 'Aegviidu', postalCode: '74501' })
+      // The read payload is what the profile form sends back on save.
+      expect(() => ChurchAddressSchema.parse(res?.address)).not.toThrow()
     })
   })
 
