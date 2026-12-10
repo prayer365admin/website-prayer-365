@@ -81,6 +81,7 @@ describe('PrayerDetail', () => {
         ?.includes('dynamic-prayer.jpg'),
     ).toBe(true)
     expect(screen.getByText('Audio player without transcript')).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Sign in to save prayers' })).toBeNull()
     expect(screen.getByText(/Audio prayer · 3 min/)).toBeTruthy()
     expect(
       screen.getByRole('link', { name: /View: Hope Church \(Tallinn\)/ }).getAttribute('href'),
@@ -97,6 +98,18 @@ describe('PrayerDetail', () => {
     expect(screen.getByRole('heading', { name: 'Donations / Stewardship' })).toBeTruthy()
     expect(screen.getByRole('link', { name: /Donate/ }).getAttribute('href')).toBe(
       '/donate?church=hope-church',
+    )
+  })
+
+  it('offers sign-in to a guest reader', () => {
+    renderWithProviders(
+      <SiteI18nProvider initialLocale="en">
+        <PrayerDetail detail={detail} userId={null} />
+      </SiteI18nProvider>,
+    )
+
+    expect(screen.getByRole('link', { name: 'Sign in to save prayers' }).getAttribute('href')).toBe(
+      '/login',
     )
   })
 

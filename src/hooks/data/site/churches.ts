@@ -155,11 +155,8 @@ export const useSiteChurchAnnouncements = (slug: string) => {
 }
 
 export const useSiteChurchPrayers = (slug: string) => {
-  const { data: session } = useSession()
-  const userId = session?.user?.user_id
-
   const query = useQuery({
-    queryKey: ['site', 'churches', slug, 'prayers', userId],
+    queryKey: ['site', 'churches', slug, 'prayers'],
     queryFn: async () => {
       const res = await axios.get(`/api/v1/site/churches/${slug}/prayers?page=1&limit=10`)
       const raw = res.data?.result
@@ -169,7 +166,7 @@ export const useSiteChurchPrayers = (slug: string) => {
         total: (res.data?.total ?? prayers.length) as number,
       }
     },
-    enabled: !!userId && !!slug,
+    enabled: !!slug,
   })
 
   return {

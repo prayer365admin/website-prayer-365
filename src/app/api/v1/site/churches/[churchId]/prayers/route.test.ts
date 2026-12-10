@@ -3,11 +3,9 @@ import { NextRequest } from 'next/server'
 import { GeneralError } from '@/utils/general-error'
 
 const m = vi.hoisted(() => ({
-  requiredWebAuth: vi.fn(),
   listPublishedPrayers: vi.fn(),
 }))
 
-vi.mock('@/utils/required-webauth', () => ({ default: m.requiredWebAuth }))
 vi.mock('@/controller/mobile', () => ({ listPublishedPrayers: m.listPublishedPrayers }))
 
 import { GET } from './route'
@@ -15,24 +13,16 @@ import { GET } from './route'
 describe('GET /api/v1/site/churches/[churchId]/prayers', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    m.requiredWebAuth.mockResolvedValue({ session: { user: { user_id: 'u1' } }, user: {} })
   })
 
-  it('returns 401 when website authentication fails', async () => {
-    m.requiredWebAuth.mockRejectedValue(
-      new GeneralError({
-        code: 401,
-        error: 'Not Authenticated!',
-        error_code: 'UNAUTHORIZED',
-        details: 'Please login and try again!',
-      }),
-    )
+  it('serves prayers without a session', async () => {
+    m.listPublishedPrayers.mockResolvedValue({ result: [], total: 0 })
 
     const res = await GET(new NextRequest('http://localhost/api/v1/site/churches/c1/prayers'), {
       params: Promise.resolve({ churchId: 'c1' }),
     })
 
-    expect(res.status).toBe(401)
+    expect(res.status).toBe(200)
   })
 
   it('returns 200 with prayers list and pagination envelope', async () => {

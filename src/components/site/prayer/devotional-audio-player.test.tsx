@@ -64,6 +64,23 @@ describe('DevotionalAudioPlayer (WB-34/35)', () => {
     })
   })
 
+  it('records no listen analytics for a guest', async () => {
+    const { container } = render(
+      <DevotionalAudioPlayer prayerId="p1" prayerSlug="morning-prayer" src={src} userId={null} />,
+    )
+    const audio = container.querySelector('audio')!
+    audio.play = vi.fn(async () => {})
+
+    fireEvent.click(screen.getByRole('button', { name: /^Play prayer audio$/ }))
+    await waitFor(() => expect(audio.play).toHaveBeenCalled())
+    Object.defineProperty(audio, 'paused', { configurable: true, value: false })
+    Object.defineProperty(audio, 'currentTime', { configurable: true, value: 61, writable: true })
+    fireEvent.timeUpdate(audio)
+
+    expect(post).not.toHaveBeenCalled()
+    expect(window.localStorage.length).toBe(0)
+  })
+
   it('reports one prayer_listen_minute per full minute played, at real speed, ignoring seeks', async () => {
     const { container } = render(
       <DevotionalAudioPlayer prayerId="p1" prayerSlug="morning-prayer" src={src} userId="u1" />,

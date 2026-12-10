@@ -226,6 +226,49 @@ describe('GET_SITE_PRAYER_ARCHIVE', () => {
   })
 })
 
+describe('GET_SITE_PRAYER_ARCHIVE as a guest', () => {
+  it('lists every approved non-demo church for a guest', async () => {
+    const archive = await GET_SITE_PRAYER_ARCHIVE({ userId: null, query })
+
+    expect(db.userChurch.findMany).not.toHaveBeenCalled()
+    expect(db.prayer.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          church: { status: 'APPROVED', slug: { notIn: expect.any(Array) } },
+        }),
+      }),
+    )
+    expect(archive.featured?.id).toBe('p1')
+    expect(archive.selectedChurchId).toBe(null)
+  })
+
+  it('narrows a guest to one approved church by churchId', async () => {
+    db.church.findFirst.mockResolvedValue({ id: 'c3', name: 'Open Parish', slug: 'open-parish' })
+
+    const archive = await GET_SITE_PRAYER_ARCHIVE({
+      userId: null,
+      query: { ...query, churchId: 'c3' },
+    })
+
+    expect(archive.selectedChurchId).toBe('c3')
+    expect(db.prayer.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ church_id: { in: ['c3'] } }) }),
+    )
+  })
+
+  it('returns nothing for a guest churchId that is not an approved church', async () => {
+    db.church.findFirst.mockResolvedValue(null)
+
+    const archive = await GET_SITE_PRAYER_ARCHIVE({
+      userId: null,
+      query: { ...query, churchId: 'c3' },
+    })
+
+    expect(archive.result).toEqual([])
+    expect(db.prayer.findMany).not.toHaveBeenCalled()
+  })
+})
+
 describe('GET_LATEST_PLAYABLE_SITE_PRAYER', () => {
   it('returns the newest published prayer that has approved audio', async () => {
     await expect(GET_LATEST_PLAYABLE_SITE_PRAYER()).resolves.toEqual({

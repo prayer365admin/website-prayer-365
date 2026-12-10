@@ -3,6 +3,7 @@
 import BoxContainer from '@/components/container/boxed'
 import { DonationBanner } from '@/components/site/donation-banner'
 import { FeaturedPrayer, Pastor, excerpt } from '@/components/site/prayer/featured-prayer'
+import { SignInToSavePrayers } from '@/components/site/prayer/sign-in-to-save'
 import { PASTORAL_CARE, pastoralCareAction } from '@/components/site/support-hotline'
 import { PastoralCareBanner } from '@/components/site/pastoral-care-banner'
 import MaskIcon from '@/components/site/mask-icon'
@@ -112,7 +113,7 @@ export default function PrayerArchive({
   initialQuery: SitePrayerArchiveQuery
   fixedChurchId?: string
   fixedChurchName?: string
-  userId: string
+  userId: string | null
 }) {
   const { locale, t } = useSiteI18n()
   const care = pastoralCareAction()
@@ -221,6 +222,12 @@ export default function PrayerArchive({
             )}
           </label>
         </div>
+
+        {!userId && (
+          <div className="relative z-20 mt-4">
+            <SignInToSavePrayers />
+          </div>
+        )}
       </header>
 
       <ConfigProvider theme={siteFilterTheme}>
@@ -263,7 +270,7 @@ export default function PrayerArchive({
         </div>
       </ConfigProvider>
 
-      {!data.selectedChurchId ? (
+      {!data.selectedChurchId && userId ? (
         <section className="rounded-2xl bg-[#F5F7FF] p-8 text-center">
           <h2 className="text-xl font-semibold text-primary-900">
             {t('prayerArchiveNoChurchTitle')}

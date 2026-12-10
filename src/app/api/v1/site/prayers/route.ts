@@ -7,12 +7,15 @@ import { NextRequest } from 'next/server'
 
 export async function GET(req: NextRequest) {
   try {
-    const { session } = await requiredWebAuth()
+    const web = await requiredWebAuth().catch(() => null)
     const query = validate(
       SitePrayerArchiveQuerySchema,
       Object.fromEntries(req.nextUrl.searchParams),
     )
-    const archive = await getSitePrayerArchive({ userId: session.user.user_id, query })
+    const archive = await getSitePrayerArchive({
+      userId: web?.session.user.user_id ?? null,
+      query,
+    })
     return noStore(ok(archive, 'Prayer archive retrieved.'))
   } catch (error) {
     return httpError(error)

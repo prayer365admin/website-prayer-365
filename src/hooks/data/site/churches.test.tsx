@@ -200,4 +200,17 @@ describe('useSiteChurchPrayers', () => {
     expect(result.current.total).toBe(1)
     expect(axiosMock.get).toHaveBeenCalledWith('/api/v1/site/churches/c1/prayers?page=1&limit=10')
   })
+
+  it('fetches prayers for a guest', async () => {
+    sessionMock.mockReturnValue({ data: null, status: 'unauthenticated' })
+    axiosMock.get.mockResolvedValueOnce({ data: resolveGet([], 0) })
+
+    const { result } = renderHook(() => useSiteChurchPrayers('c1'), {
+      wrapper: Providers,
+    })
+
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    expect(axiosMock.get).toHaveBeenCalledWith('/api/v1/site/churches/c1/prayers?page=1&limit=10')
+  })
 })

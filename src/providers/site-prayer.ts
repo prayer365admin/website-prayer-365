@@ -173,20 +173,23 @@ export const GET_SITE_PRAYER_ARCHIVE = async ({
   fixedChurchId,
   fixedChurchSlug,
 }: {
-  userId: string
+  userId: string | null
   query: SitePrayerArchiveQuery
   fixedChurchId?: string
   fixedChurchSlug?: string
 }): Promise<SitePrayerArchive> => {
-  const relationships = await db.userChurch.findMany({
-    where: {
-      user_id: userId,
-      OR: [{ is_main: true }, { is_followed: true }],
-      church: { status: APPROVED },
-    },
-    select: { church_id: true, is_main: true, church: { select: { name: true, slug: true } } },
-    orderBy: { church: { name: 'asc' } },
-  })
+  // A guest has no fellowship, so the relationship read is skipped entirely.
+  const relationships = userId
+    ? await db.userChurch.findMany({
+        where: {
+          user_id: userId,
+          OR: [{ is_main: true }, { is_followed: true }],
+          church: { status: APPROVED },
+        },
+        select: { church_id: true, is_main: true, church: { select: { name: true, slug: true } } },
+        orderBy: { church: { name: 'asc' } },
+      })
+    : []
 
   const relationshipChurches = Array.from(
     new Map(
@@ -195,11 +198,12 @@ export const GET_SITE_PRAYER_ARCHIVE = async ({
   ).map(([value, info]) => ({ value, label: info.name, slug: info.slug }))
 
   let scopedChurches = relationshipChurches
-  if (fixedChurchSlug || fixedChurchId) {
+  const lookupId = fixedChurchId || (!userId ? query.churchId : '')
+  if (fixedChurchSlug || lookupId) {
     const fixed = await db.church.findFirst({
       where: fixedChurchSlug
         ? { slug: fixedChurchSlug, status: APPROVED }
-        : { id: fixedChurchId, status: APPROVED },
+        : { id: lookupId, status: APPROVED },
       select: { id: true, slug: true, name: true },
     })
     scopedChurches = fixed ? [{ value: fixed.id, label: fixed.name, slug: fixed.slug }] : []
@@ -222,7 +226,10 @@ export const GET_SITE_PRAYER_ARCHIVE = async ({
   const selectedChurchName =
     scopedChurches.find((church) => church.value === selectedChurchId)?.label ?? null
 
-  if (churchIds.length === 0) {
+  // A guest with no church scope reads every published prayer of every approved, non-demo church.
+  const publicScope = !userId && !fixedChurchId && !fixedChurchSlug && !query.churchId
+
+  if (churchIds.length === 0 && !publicScope) {
     return {
       result: [],
       featured: null,
@@ -238,7 +245,9 @@ export const GET_SITE_PRAYER_ARCHIVE = async ({
   }
 
   const prayers = (await db.prayer.findMany({
-    where: { church_id: { in: churchIds }, ...publishedWhere },
+    where: publicScope
+      ? { ...publishedWhere, church: { status: APPROVED, slug: { notIn: DEMO_CHURCH_SLUGS } } }
+      : { church_id: { in: churchIds }, ...publishedWhere },
     orderBy: [{ published_at: 'desc' }, { id: 'asc' }],
     select: publishedSelect,
   })) as PublishedRow[]
@@ -281,8 +290,8 @@ export const GET_SITE_PRAYER_ARCHIVE = async ({
     totalPages,
     churches: scopedChurches,
     languages,
-    selectedChurchId,
-    selectedChurchName,
+    selectedChurchId: publicScope ? null : selectedChurchId,
+    selectedChurchName: publicScope ? null : selectedChurchName,
   }
 }
 

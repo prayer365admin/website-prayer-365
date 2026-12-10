@@ -10,9 +10,9 @@ import requiredWebAuth from '@/utils/required-webauth'
  * requiredWebAuth() and redirects every guest to /welcome, and both the daily
  * email and the push notification land on devices with no session at all.
  *
- * No SessionAccessGuard: a signed-in visitor must not be bounced either. The
- * session only decorates the header — the member-only `/prayers` archive stays
- * inside `(site)` and keeps its own guard.
+ * No SessionAccessGuard: a signed-in visitor is not bounced either. Guests read
+ * the archive and the readers; the session only decorates the header and turns
+ * on member-only tracking.
  */
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const locale = await getSiteLocale()

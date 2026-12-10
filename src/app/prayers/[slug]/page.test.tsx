@@ -60,6 +60,20 @@ describe('PrayerDetailPage', () => {
     expect(mocks.redirect).not.toHaveBeenCalled()
   })
 
+  it('renders for a guest', async () => {
+    mocks.requiredWebAuth.mockRejectedValue(new Error('Not Authenticated!'))
+    mocks.getSitePrayerDetail.mockResolvedValue(detail)
+
+    render(
+      await PrayerDetailPage({
+        params: Promise.resolve({ slug: 'peace-in-uncertain-times' }),
+      }),
+    )
+
+    expect(screen.getByText('Prayer detail peace-in-uncertain-times')).toBeTruthy()
+    expect(mocks.redirect).not.toHaveBeenCalled()
+  })
+
   it('redirects a legacy prayer ID to its canonical slug URL', async () => {
     mocks.getSitePrayerDetail.mockResolvedValue(detail)
 

@@ -4,6 +4,7 @@ import BoxContainer from '@/components/container/boxed'
 import RichTextContent from '@/components/common/rich-text-content'
 import { DonationBanner } from '@/components/site/donation-banner'
 import { FeaturedPrayer } from '@/components/site/prayer/featured-prayer'
+import { SignInToSavePrayers } from '@/components/site/prayer/sign-in-to-save'
 import { prayerDurationMinutes } from '@/contents/site/prayers/data'
 import { useSiteI18n } from '@/i18n/site-i18n'
 import { SitePrayerDetail } from '@/models/site-prayer'
@@ -40,7 +41,7 @@ export default function PrayerDetail({
   userId,
 }: {
   detail: SitePrayerDetail
-  userId: string
+  userId: string | null
 }) {
   const { t } = useSiteI18n()
   const { prayer, church } = detail
@@ -59,6 +60,8 @@ export default function PrayerDetail({
         prayer={prayer}
         userId={userId}
       />
+
+      {!userId && <SignInToSavePrayers />}
 
       <div className="grid gap-6 md:gap-8 lg:grid-cols-[minmax(0,757.33fr)_minmax(0,362.67fr)] lg:gap-9">
         <div className="flex min-w-0 flex-col gap-6">

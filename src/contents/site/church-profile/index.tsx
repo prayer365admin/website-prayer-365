@@ -307,8 +307,8 @@ export default function ContentsSiteChurchProfile({
   const isFollowed = Boolean(churchRelation?.isFollowed || isPrimaryParish)
 
   const { data: me, onPatch, patching: setMainPending } = useMe()
-  // Signed-out visitors still need the page: prayer archive and follow controls
-  // require an account, so they render a sign-in call to action instead.
+  // Signed-out visitors get the page and the prayer list; following a parish and
+  // setting the main church need an account.
   const signedIn = Boolean(me?.id)
 
   const handleToggleFollow = async () => {
@@ -496,6 +496,8 @@ export default function ContentsSiteChurchProfile({
               )}
             </SectionCard>
 
+            {/* Prayer Lists card */}
+            {(prayersLoading || prayerList.length > 0) && (
             {/* Prayers card — members only; guests get the sign-in CTA */}
             {!signedIn && (
               <SectionCard title={t('prayerLists')} subtitle={prayersSubtitle}>

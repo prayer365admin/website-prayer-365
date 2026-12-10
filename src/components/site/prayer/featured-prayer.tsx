@@ -54,7 +54,7 @@ export const FeaturedPrayer = ({
   prayer: SitePrayerArchiveItem
   eyebrow: string
   detail?: boolean
-  userId: string
+  userId: string | null
 }) => {
   const { t } = useSiteI18n()
   const Title = detail ? 'h1' : 'h2'

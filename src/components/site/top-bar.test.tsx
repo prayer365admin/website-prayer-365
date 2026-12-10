@@ -349,7 +349,7 @@ describe('SiteTopBar', () => {
     await waitFor(() => expect(menu.getAttribute('aria-expanded')).toBe('false'))
   })
 
-  it('hides the session-only menu entries from a guest and offers sign-in instead', () => {
+  it('shows the prayer archive and the sign-in links to a guest', () => {
     sessionMock.mockReturnValue({ data: null, status: 'unauthenticated' })
 
     renderWithProviders(
@@ -358,12 +358,11 @@ describe('SiteTopBar', () => {
       </SiteI18nProvider>,
     )
 
-    // Public entries stay; the prayer archive needs a session, so it is dropped
-    // instead of leading a guest into a sign-in bounce.
+    // Every public entry stays, the prayer archive included.
     expect(link('Discovery Churches')).toBeTruthy()
     expect(link(SITE_MESSAGES.en.headerDailyPrayer).getAttribute('href')).toBe('/prayers/general')
     expect(link(SITE_MESSAGES.en.headerGiving)).toBeTruthy()
-    expect(screen.queryByRole('link', { name: SITE_MESSAGES.en.headerPrayers })).toBeNull()
+    expect(link(SITE_MESSAGES.en.headerPrayers).getAttribute('href')).toBe('/prayers')
     // Guest actions: the two account-entry links, never the avatar or church pill.
     expect(screen.getByRole('navigation', { name: 'Account navigation' })).toBeTruthy()
     expect(link(SITE_MESSAGES.en.headerSignIn)).toBeTruthy()

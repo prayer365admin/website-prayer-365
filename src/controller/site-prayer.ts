@@ -17,7 +17,7 @@ export const getSitePrayerArchive = ({
   fixedChurchId,
   fixedChurchSlug,
 }: {
-  userId: string
+  userId: string | null
   query: SitePrayerArchiveQuery
   fixedChurchId?: string
   fixedChurchSlug?: string

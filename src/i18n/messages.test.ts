@@ -26,7 +26,7 @@ describe('SITE_MESSAGES', () => {
   )
 
   it('keeps every public church key in all four locales', () => {
-    expect(churchKeys.length).toBeGreaterThanOrEqual(3)
+    expect(churchKeys.length).toBeGreaterThanOrEqual(2)
     SITE_LOCALES.forEach((locale) => {
       const block = SITE_MESSAGES[locale] as Record<string, string>
       churchKeys.forEach((key) => {

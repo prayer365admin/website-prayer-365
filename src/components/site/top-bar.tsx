@@ -113,18 +113,16 @@ export default function SiteTopBar({
   ]
 
   /*
-   * Availability is data, not layout: an entry that needs a session is dropped
-   * for a guest instead of leading them into a sign-in bounce. `/donate` stays
-   * listed for everyone — the proxy branches it into public giving when there is
-   * no session, so the destination is always a giving screen.
+   * Every entry is public. `/donate` stays listed for everyone — the proxy
+   * branches it into public giving when there is no session, so the destination
+   * is always a giving screen.
    */
-  const navItems: Array<{ href: string; label: string; requiresSession?: boolean }> = [
+  const navItems: Array<{ href: string; label: string }> = [
     { href: '/churches', label: t('headerDiscoverChurches') },
-    { href: '/prayers', label: t('headerPrayers'), requiresSession: true },
+    { href: '/prayers', label: t('headerPrayers') },
     { href: DAILY_PRAYER_PATH, label: t('headerDailyPrayer') },
     { href: '/donate', label: t('headerGiving') },
   ]
-  const visibleNavItems = navItems.filter((item) => signedIn || !item.requiresSession)
 
   const churchLinks = churches.length
     ? churches.map((church) => {
@@ -304,7 +302,7 @@ export default function SiteTopBar({
 
         <div className={s.generalContent}>
           <nav aria-label={t('headerPrimaryNav')} className={s.generalNavigation}>
-            {visibleNavItems.map((item) => {
+            {navItems.map((item) => {
               const isActive = isActivePath(pathname, item.href)
 
               return (
@@ -370,7 +368,7 @@ export default function SiteTopBar({
         title={t('headerMenu')}
       >
         <nav aria-label={t('headerPrimaryNav')} className={s.drawerNavigation}>
-          {[{ href: '/', label: t('headerHome') }, ...visibleNavItems].map((item) => {
+          {[{ href: '/', label: t('headerHome') }, ...navItems].map((item) => {
             const isActive =
               item.href === '/' ? pathname === '/' : isActivePath(pathname, item.href)
 

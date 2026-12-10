@@ -46,7 +46,7 @@ describe('GET /api/v1/site/prayers', () => {
     expect(response.headers.get('cache-control')).toContain('no-store')
   })
 
-  it('returns 401 when website authentication fails', async () => {
+  it('serves a guest with no session', async () => {
     mocks.requiredWebAuth.mockRejectedValue(
       new GeneralError({
         code: 401,
@@ -55,9 +55,13 @@ describe('GET /api/v1/site/prayers', () => {
         details: 'Please login and try again!',
       }),
     )
+    mocks.getSitePrayerArchive.mockResolvedValue({ result: [], total: 0 })
 
     const response = await GET(new NextRequest('http://localhost/api/v1/site/prayers'))
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(200)
+    expect(mocks.getSitePrayerArchive).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: null }),
+    )
   })
 })

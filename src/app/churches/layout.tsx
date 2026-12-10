@@ -11,7 +11,7 @@ import requiredWebAuth from '@/utils/required-webauth'
  *
  * No SessionAccessGuard here either: a signed-in visitor must not be bounced
  * away from a page Google indexes. The session only decorates the header, and
- * /churches/[slug]/prayers guards itself.
+ * /churches/[slug]/prayers is public as well.
  */
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const locale = await getSiteLocale()

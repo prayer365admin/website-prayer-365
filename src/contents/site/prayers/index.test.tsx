@@ -208,6 +208,31 @@ describe('PrayerArchive', () => {
     expect(screen.getByText('Showing 7–7 of 7 sacred prayers')).toBeTruthy()
   })
 
+  it('offers sign-in and lists prayers to a guest', () => {
+    renderWithProviders(
+      <SiteI18nProvider initialLocale="en">
+        <PrayerArchive
+          archive={archive([prayer('grid-1', false)], {
+            selectedChurchId: null,
+            selectedChurchName: null,
+          })}
+          initialQuery={initialQuery}
+          userId={null}
+        />
+      </SiteI18nProvider>,
+    )
+
+    expect(screen.getByRole('link', { name: 'Sign in to save prayers' }).getAttribute('href')).toBe(
+      '/login',
+    )
+    expect(
+      screen
+        .getAllByRole('link', { name: 'View Prayer & Details' })
+        .some((link) => link.getAttribute('href') === '/prayers/grid-1-slug'),
+    ).toBe(true)
+    expect(screen.queryByRole('heading', { name: 'Build your fellowship first' })).toBeNull()
+  })
+
   it('renders the honest no-fellowship state', () => {
     renderArchive(
       archive([], {
