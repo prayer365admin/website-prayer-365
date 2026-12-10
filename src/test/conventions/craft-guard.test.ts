@@ -37,7 +37,7 @@ const COLOUR_MODULES = ['src/components/icon/']
  * screens. Lower a number when a file gets cleaned; never raise one — raise the reviewer's
  * attention instead.
  */
-const CEILINGS = { hex: 1514, palette: 70, radius: 19 }
+const CEILINGS = { hex: 1414, palette: 70, radius: 19 }
 
 const HEX = /#[0-9A-Fa-f]{6}/g
 const RGBA = /rgba?\(/g

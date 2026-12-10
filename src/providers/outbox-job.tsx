@@ -67,6 +67,15 @@ export const GET_JOB = ({ jobId }: { jobId: string }) =>
 
 export type OutboxTerminalState = 'SUCCEEDED' | 'FAILED' | 'PENDING'
 
+/** Attempts a job may consume before it is parked as FAILED. */
+export const MAX_JOB_ATTEMPTS = 3
+
+/**
+ * Backoff for the next attempt. `attempts` is already incremented by the claim,
+ * so the first failure waits 30 s, the second 60 s.
+ */
+export const requeueBackoffMs = (attempts: number) => 30_000 * 2 ** Math.max(attempts - 1, 0)
+
 /**
  * Terminal/requeue transition. Success clears a stale error code from earlier
  * attempts. `payload` is only written by a resumable fan-out (general prayer
@@ -98,3 +107,37 @@ export const MARK_JOB_STATE = ({
       ...(state === 'SUCCEEDED' && !errorCode ? { last_error_code: null } : {}),
     },
   })
+
+/**
+ * Recovery for a job whose processor threw: the consumer calls this so the retry
+ * is 30 s away instead of waiting for the 900 s SQS visibility timeout (a paid
+ * donation sat blank for 15 min on 2026-12-10 for exactly this reason).
+ *
+ * Returns the transition it made. `skipped` means the row was not ours to touch —
+ * already terminal, or another attempt re-claimed it — and the caller must NOT
+ * loop on it. A throw here means the database is unreachable, so the caller keeps
+ * the SQS message for redelivery.
+ */
+export const REQUEUE_OR_FAIL_JOB = async ({
+  jobId,
+  errorCode,
+}: {
+  jobId: string
+  errorCode: string
+}): Promise<'requeued' | 'failed' | 'skipped'> => {
+  const job = await GET_JOB({ jobId })
+  if (!job || job.state !== 'RUNNING') return 'skipped'
+
+  if (job.attempts >= MAX_JOB_ATTEMPTS) {
+    await MARK_JOB_STATE({ jobId, state: 'FAILED', errorCode })
+    return 'failed'
+  }
+
+  await MARK_JOB_STATE({
+    jobId,
+    state: 'PENDING',
+    errorCode,
+    availableAt: new Date(Date.now() + requeueBackoffMs(job.attempts)),
+  })
+  return 'requeued'
+}

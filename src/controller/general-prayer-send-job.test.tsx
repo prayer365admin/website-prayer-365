@@ -154,7 +154,7 @@ describe('mailOrigin', () => {
 })
 
 describe('general_prayer.send worker', () => {
-  it('sends neither mail nor push to another or a missing language', async () => {
+  it('sends the Estonian row to a member whose language has no row, and to one with no language', async () => {
     calls.activeUsers.mockResolvedValue([
       { id: 'u1', name: 'U1', email: 'u1@example.com', locale: 'en' },
       { id: 'u3', name: 'U3', email: 'u3@example.com', locale: null },
@@ -165,12 +165,28 @@ describe('general_prayer.send worker', () => {
 
     await expect(processGeneralPrayerSendJob('job-1', 'r1')).resolves.toBe('succeeded')
     expect(calls.enqueueMail.mock.calls.map(([args]) => args.message.to)).toEqual([
+      'u1@example.com',
+      'u3@example.com',
       'u4@example.com',
     ])
-    expect(calls.devices).toHaveBeenCalledWith({ userIds: ['u4'] })
+    expect(calls.devices).toHaveBeenCalledWith({ userIds: ['u1', 'u3', 'u4'] })
   })
 
-  it('moves to the next chunk when nobody in this one matches', async () => {
+  it('falls back to whichever row exists when the position has no Estonian row', async () => {
+    calls.prayerRows.mockResolvedValue([
+      prayer({ id: 'gp-fi', language_code: 'fi', title: 'Suomen rukous' }),
+    ])
+    calls.activeUsers.mockResolvedValue([
+      { id: 'u1', name: 'U1', email: 'u1@example.com', locale: 'en' },
+    ])
+    calls.prefs.mockResolvedValue(new Map())
+    calls.devices.mockResolvedValue([])
+
+    await expect(processGeneralPrayerSendJob('job-1', 'r1')).resolves.toBe('succeeded')
+    expect(calls.enqueueMail.mock.calls[0][0].message.subject).toBe('Suomen rukous')
+  })
+
+  it('requeues with the next cursor after mailing the whole chunk', async () => {
     calls.activeUsers.mockResolvedValue(
       Array.from({ length: 500 }, (_, i) => ({
         id: `u${i}`,
@@ -183,8 +199,9 @@ describe('general_prayer.send worker', () => {
     expect(calls.markJob).toHaveBeenCalledWith(
       expect.objectContaining({ state: 'PENDING', payload: { date: DATE, cursor: 'u499' } }),
     )
-    expect(calls.enqueueMail).not.toHaveBeenCalled()
-    expect(calls.send).not.toHaveBeenCalled()
+    // No language drops a member any more: 499 of the 500 are mailed, because the
+    // chunk happens to contain `u2`, the member who switched the daily prayer off.
+    expect(calls.enqueueMail).toHaveBeenCalledTimes(499)
   })
 
   it('skips a job that is not RUNNING', async () => {

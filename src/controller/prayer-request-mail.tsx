@@ -39,7 +39,15 @@ export const notifyPrayerRequest = async ({
   // Pastoral and meeting requests are not prayer mail.
   if (input.kind !== 'prayer') return
 
-  const church = await GET_PUBLIC_CHURCH({ slug: churchId })
+  const church = await GET_PUBLIC_CHURCH({ slug: churchId }).catch((error: unknown) => {
+    // A failed lookup must never turn a saved request into an error: the visitor
+    // would submit again and create a second row.
+    logger.warn('prayer_request_church_lookup_failed', {
+      church: churchId,
+      error_message: error instanceof Error ? error.message : String(error),
+    })
+    return null
+  })
   const churchName = church?.name ?? churchId
   // Collapse whitespace: a header cannot carry CR/LF, so a name like
   // `"Ann\r\nBcc: x@y.z"` cannot inject a recipient into the subject line.

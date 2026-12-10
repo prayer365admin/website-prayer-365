@@ -170,6 +170,8 @@ export const SITE_MESSAGES = {
     prayerLists: 'Prayers',
     prayersByPastor: 'Prayers by {pastor}',
     guidedContemplation: 'GUIDED CONTEMPLATION',
+    churchSignInToPray: 'Sign in to pray',
+    churchSignInNote: 'Sign in to save this prayer and follow this parish.',
     fullCalendar: 'Full Calendar',
     gatheringFellowship: 'Gathering in Fellowship',
     upcomingGatherings: 'Upcoming Gatherings',
@@ -549,7 +551,7 @@ export const SITE_MESSAGES = {
     donateScripture:
       '“Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver.”',
     donateScriptureRef: '— 2 Corinthians 9:7 • Ecumenical Fellowship',
-    donatePillarFundTitle: '100%',
+    donatePillarFundTitle: 'Your Parish',
     donatePillarFundBody: 'Directly funds your designated ministries, soup kitchens, & care.',
     donatePillarPrivateTitle: 'Quiet & Private',
     donatePillarPrivateBody:
@@ -848,7 +850,6 @@ export const SITE_MESSAGES = {
       'Morning prayer is available today. Each congregation may add daytime and evening prayers on its own page.',
     welcomeScheduleMorning: 'Morning Prayer',
     welcomeScheduleMorningTime: '06:30 Daily',
-      'Morning matins, midday pause, and evening compline narrated by accredited pastors with soothing pipe organ, kantele, and cello accompaniment. Complete with synchronized prayer transcripts and offline listening support.',
     welcomeScheduleMatins: 'Morning Matins',
     welcomeScheduleMatinsTime: '06:30 Daily',
     welcomeScheduleAngelus: 'Midday Angelus',
@@ -1171,6 +1172,8 @@ export const SITE_MESSAGES = {
     prayerLists: 'Palved',
     prayersByPastor: 'Palvete autor: {pastor}',
     guidedContemplation: 'JUHATATUD MÕTISKLUS',
+    churchSignInToPray: 'Logi sisse, et palvetada',
+    churchSignInNote: 'Logi sisse, et see palve salvestada ja kogudust jälgida.',
     fullCalendar: 'Täielik kalender',
     gatheringFellowship: 'Osadus ja kogunemised',
     upcomingGatherings: 'Tulevased koosolekud',
@@ -1490,7 +1493,7 @@ export const SITE_MESSAGES = {
     donateScripture:
       '„Igaüks andku nii, nagu ta südames on otsustanud, mitte vastumeelselt ega sunnituna, sest Jumal armastab rõõmsat andjat.“',
     donateScriptureRef: '— 2. Korintlastele 9:7 • Ökumeeniline Ühendus',
-    donatePillarFundTitle: '100%',
+    donatePillarFundTitle: 'Sinu kogudus',
     donatePillarFundBody: 'Toetab otse sinu määratud teenistusi, supikööki ja hoolitsust.',
     donatePillarPrivateTitle: 'Vaikne ja privaatne',
     donatePillarPrivateBody:
@@ -1759,7 +1762,6 @@ export const SITE_MESSAGES = {
       'Hommikupalve on saadaval juba täna. Iga kogudus võib oma lehele lisada päeva- ja õhtupalveid.',
     welcomeScheduleMorning: 'Hommikupalve',
     welcomeScheduleMorningTime: '06:30 iga päev',
-      'Hommikupalve, keskpäevane paus ja õhtune kompletoorium, mida jutustavad akrediteeritud pastorid orelimuusika, kantele ja tšello saatel. Sisaldab sünkroonitud palvetekste ja võrguühenduseta kuulamist.',
     welcomeScheduleMatins: 'Hommikupalve',
     welcomeScheduleMatinsTime: '06:30 iga päev',
     welcomeScheduleAngelus: 'Keskpäevane Angelus',
@@ -2080,6 +2082,8 @@ export const SITE_MESSAGES = {
     prayerLists: 'Böner',
     prayersByPastor: 'Böner av {pastor}',
     guidedContemplation: 'VÄGLEDD KONTEMPLATION',
+    churchSignInToPray: 'Logga in för att be',
+    churchSignInNote: 'Logga in för att spara bönen och följa denna församling.',
     fullCalendar: 'Hela kalendern',
     gatheringFellowship: 'Gemenskap och samlingar',
     upcomingGatherings: 'Kommande sammankomster',
@@ -2403,7 +2407,7 @@ export const SITE_MESSAGES = {
     donateScripture:
       '”Var och en skall ge efter vad han har beslutat i sitt hjärta, inte motvilligt eller av tvång, ty Gud älskar en glad givare.”',
     donateScriptureRef: '— 2 Korintierbrevet 9:7 • Ekumeniska gemenskapen',
-    donatePillarFundTitle: '100%',
+    donatePillarFundTitle: 'Din församling',
     donatePillarFundBody: 'Finansierar direkt de verksamheter du väljer, soppköken och omsorgen.',
     donatePillarPrivateTitle: 'Tyst och privat',
     donatePillarPrivateBody:
@@ -2671,7 +2675,6 @@ export const SITE_MESSAGES = {
       'Morgonbönen finns redan i dag. Varje församling kan lägga till dagböner och kvällsböner på sin egen sida.',
     welcomeScheduleMorning: 'Morgonbön',
     welcomeScheduleMorningTime: '06:30 dagligen',
-      'Morgonens matutin, middagsrasten och kvällens completorium berättade av ackrediterade pastorer med orgel, kantele och cello. Med synkroniserade bönetexter och lyssning offline.',
     welcomeScheduleMatins: 'Morgonmatutin',
     welcomeScheduleMatinsTime: '06:30 dagligen',
     welcomeScheduleAngelus: 'Middagsangelus',
@@ -2993,6 +2996,8 @@ export const SITE_MESSAGES = {
     prayerLists: 'Rukoukset',
     prayersByPastor: 'Rukousten kirjoittaja: {pastor}',
     guidedContemplation: 'OHJATTU HILJENTYMINEN',
+    churchSignInToPray: 'Kirjaudu sisään rukoillaksesi',
+    churchSignInNote: 'Kirjaudu sisään tallentaaksesi rukouksen ja seurataksesi tätä seurakuntaa.',
     fullCalendar: 'Koko kalenteri',
     gatheringFellowship: 'Kokoontuminen yhteyteen',
     upcomingGatherings: 'Tulevat kokoontumiset',
@@ -3317,7 +3322,7 @@ export const SITE_MESSAGES = {
     donateScripture:
       '”Antakoon kukin sen mukaan, kuin hän sydämessään on päättänyt, ei murheellisesti eikä pakosta, sillä iloista antajaa Jumala rakastaa.”',
     donateScriptureRef: '— 2. Korinttilaiskirje 9:7 • Ekumeeninen yhteisö',
-    donatePillarFundTitle: '100%',
+    donatePillarFundTitle: 'Sinun seurakuntasi',
     donatePillarFundBody: 'Rahoittaa suoraan valitsemasi työnmuodot, keittolat ja huolenpidon.',
     donatePillarPrivateTitle: 'Hiljainen ja yksityinen',
     donatePillarPrivateBody:
@@ -3586,7 +3591,6 @@ export const SITE_MESSAGES = {
       'Aamurukous on saatavilla jo tänään. Jokainen seurakunta voi lisätä päivä- ja iltarukouksia omalle sivulleen.',
     welcomeScheduleMorning: 'Aamurukous',
     welcomeScheduleMorningTime: '06:30 päivittäin',
-      'Aamun matutin, keskipäivän tauko ja illan komplet akkreditoitujen pappien kertomana urkujen, kanteleen ja sellon säestyksellä. Mukana synkronoidut rukoustekstit ja offline-kuuntelu.',
     welcomeScheduleMatins: 'Aamumatutin',
     welcomeScheduleMatinsTime: '06:30 päivittäin',
     welcomeScheduleAngelus: 'Keskipäivän Angelus',

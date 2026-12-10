@@ -47,7 +47,7 @@ export default function WelcomeFooter() {
             <nav aria-label={t('welcomeFooterParishNavAria')} className="flex flex-col gap-2">
               {FOOTER_DATA.parishLinks.map((link) => (
                 <Link
-                  className="text-[14px] font-semibold text-[#5C6370] transition-colors hover:text-[#2F7AD2]"
+                  className="text-[14px] font-semibold text-neutral-600 transition-colors hover:text-primary-500"
                   href={link.href}
                   key={link.key}
                 >
@@ -63,23 +63,23 @@ export default function WelcomeFooter() {
               {t('welcomeFooterPastoralCare')}
             </h3>
             <div className="flex flex-col gap-1 rounded-xl bg-[#F6F6F6] px-3 pb-3.5 pt-3">
-              <span className="text-[12px] text-[#5C6370]">{t('welcomeFooterCareLabel')}</span>
+              <span className="text-[12px] text-neutral-600">{t('welcomeFooterCareLabel')}</span>
               {care.number ? (
                 <a
-                  className="text-[20px] font-semibold text-[#2F7AD2] hover:underline"
+                  className="text-[20px] font-semibold text-primary-500 hover:underline"
                   href={care.href}
                 >
                   {care.number}
                 </a>
               ) : (
                 <Link
-                  className="text-[16px] font-semibold text-[#2F7AD2] hover:underline"
+                  className="text-[16px] font-semibold text-primary-500 hover:underline"
                   href={care.href}
                 >
                   {t('contactPastoralCare')}
                 </Link>
               )}
-              <span className="text-[12px] text-[#5C6370]">{t('welcomeFooterCareNote')}</span>
+              <span className="text-[12px] text-neutral-600">{t('welcomeFooterCareNote')}</span>
             </div>
           </div>
         </div>
@@ -96,7 +96,7 @@ export default function WelcomeFooter() {
           >
             {FOOTER_DATA.legalLinks.map((link) => (
               <Link
-                className="text-[12px] font-semibold text-[#393E46] transition-colors hover:text-[#2F7AD2]"
+                className="text-[12px] font-semibold text-neutral-700 transition-colors hover:text-primary-500"
                 href={link.href}
                 key={link.key}
               >

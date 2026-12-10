@@ -496,9 +496,7 @@ export default function ContentsSiteChurchProfile({
               )}
             </SectionCard>
 
-            {/* Prayer Lists card */}
-            {(prayersLoading || prayerList.length > 0) && (
-            {/* Prayers card — members only; guests get the sign-in CTA */}
+            {/* Prayer Lists card — members only; guests get the sign-in CTA */}
             {!signedIn && (
               <SectionCard title={t('prayerLists')} subtitle={prayersSubtitle}>
                 <div className="p-6">

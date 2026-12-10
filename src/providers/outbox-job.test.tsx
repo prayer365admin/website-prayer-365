@@ -14,7 +14,7 @@ const { db } = vi.hoisted(() => ({
 
 vi.mock('@/utils/db-connection', () => ({ db }))
 
-import { CLAIM_PENDING_JOBS, GET_JOB, MARK_JOB_STATE } from './outbox-job'
+import { CLAIM_PENDING_JOBS, GET_JOB, MARK_JOB_STATE, REQUEUE_OR_FAIL_JOB } from './outbox-job'
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -126,5 +126,36 @@ describe('MARK_JOB_STATE', () => {
       where: { id: 'j4' },
       data: { state: 'PENDING', lease_until: null },
     })
+  })
+})
+
+describe('REQUEUE_OR_FAIL_JOB', () => {
+  it('puts a failed RUNNING job back with a 30 s backoff', async () => {
+    db.outboxJob.findUnique.mockResolvedValue({ id: 'j5', state: 'RUNNING', attempts: 1 })
+
+    await expect(REQUEUE_OR_FAIL_JOB({ jobId: 'j5', errorCode: 'P2024' })).resolves.toBe('requeued')
+    const data = db.outboxJob.update.mock.calls[0][0].data
+    expect(data.state).toBe('PENDING')
+    expect(data.last_error_code).toBe('P2024')
+    const wait = data.available_at.getTime() - Date.now()
+    expect(wait).toBeGreaterThan(25_000)
+    expect(wait).toBeLessThan(35_000)
+  })
+
+  it('parks the job as FAILED once the attempts are spent', async () => {
+    db.outboxJob.findUnique.mockResolvedValue({ id: 'j6', state: 'RUNNING', attempts: 3 })
+
+    await expect(REQUEUE_OR_FAIL_JOB({ jobId: 'j6', errorCode: 'P2024' })).resolves.toBe('failed')
+    expect(db.outboxJob.update).toHaveBeenCalledWith({
+      where: { id: 'j6' },
+      data: { state: 'FAILED', lease_until: null, last_error_code: 'P2024' },
+    })
+  })
+
+  it('does not touch a job another attempt already moved', async () => {
+    db.outboxJob.findUnique.mockResolvedValue({ id: 'j7', state: 'SUCCEEDED', attempts: 1 })
+
+    await expect(REQUEUE_OR_FAIL_JOB({ jobId: 'j7', errorCode: 'P2024' })).resolves.toBe('skipped')
+    expect(db.outboxJob.update).not.toHaveBeenCalled()
   })
 })

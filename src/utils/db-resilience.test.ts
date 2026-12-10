@@ -42,6 +42,9 @@ describe('isStaleConnectionError', () => {
     'Connection terminated due to connection timeout',
     'Connection terminated unexpectedly',
     'read ECONNRESET',
+    'sorry, too many clients already',
+    'remaining connection slots are reserved for non-replication superuser connections',
+    'too many connections for role "postgres"',
   ])('treats %s as a dead connection', (message) => {
     expect(isStaleConnectionError(new Error(message))).toBe(true)
   })

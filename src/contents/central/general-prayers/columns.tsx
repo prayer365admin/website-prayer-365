@@ -124,7 +124,8 @@ export const GeneralPrayerColumns = ({
       return (
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold leading-none w-fit self-start shrink-0 ${
-            audioStatusClass[record.audioStatus] ?? 'bg-[#f0f2f5] border-[#dde0e4] text-[#5c6370]'
+            audioStatusClass[record.audioStatus] ??
+            'bg-[#f0f2f5] border-neutral-200 text-neutral-600'
           }`}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
@@ -165,7 +166,7 @@ export const GeneralPrayerColumns = ({
       <Tooltip title="Edit prayer">
         <Button
           aria-label={`Edit ${record.title}`}
-          className="!size-8 !rounded-lg !border-[#DDE0E4] !bg-white !p-0 !text-[#8F96A3] hover:!text-[#0E203E] hover:!border-[#B0B6BF] flex items-center justify-center"
+          className="!size-8 !rounded-lg !border-neutral-200 !bg-white !p-0 !text-[#8F96A3] hover:!text-primary-900 hover:!border-[#B0B6BF] flex items-center justify-center"
           icon={<EditFilled style={{ fontSize: 13 }} />}
           onClick={() => onOpen(record.id)}
         />

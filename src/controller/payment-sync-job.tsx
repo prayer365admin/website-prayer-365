@@ -14,6 +14,7 @@ import { RESOLVE_INVOICE_PAYMENT_ID } from '@/utils/stripe-payment-id'
 import { STRIPE, isStripeEnabled } from '@/providers/stripe'
 import { CANCEL_OTHER_CHURCH_SUBSCRIPTIONS } from '@/providers/donation'
 import { notifyDonationThanks } from '@/controller/donation-thanks'
+import { withDbRetry } from '@/utils/db-resilience'
 
 const MAX_ATTEMPTS = 3
 const REFUND_MAX_ATTEMPTS = 10
@@ -53,7 +54,13 @@ export const processPaymentSyncJob = async (
   jobId: string,
   _requestId: string,
 ): Promise<JobOutcome> => {
-  const job = await GET_JOB({ jobId })
+  /*
+   * A dead connection here used to abort the job before its own try block, so the
+   * consumer logged only CONSUMER_ERROR and the paid gift never reached the ledger
+   * (prod, 2026-12-10). Both reads are read-only, so retrying them is safe —
+   * `DB_RETRY_ATTEMPTS` on the worker sets the budget.
+   */
+  const job = await withDbRetry(GET_JOB)({ jobId })
   if (!job || job.state !== 'RUNNING') return 'skipped'
   if (!job.payload) return requeueOrFail(job, 'MISSING_PAYLOAD')
 
@@ -65,7 +72,7 @@ export const processPaymentSyncJob = async (
     dataObject?: Record<string, unknown>
   }
 
-  const { receipt } = await GET_PAYMENT_SYNC_CONTEXT({
+  const { receipt } = await withDbRetry(GET_PAYMENT_SYNC_CONTEXT)({
     receiptId: job.resource_id ?? undefined,
   })
 
@@ -360,7 +367,15 @@ export const processPaymentSyncJob = async (
       // Stripe instead of falling back to the invoice id and splitting the row.
       let paymentId = RESOLVE_INVOICE_PAYMENT_ID(obj, { invoiceIdFallback: false })
       if (!paymentId && isStripeEnabled() && typeof obj.id === 'string') {
-        const invoice = await STRIPE.retrieveInvoice(obj.id).catch(() => null)
+        const invoice = await STRIPE.retrieveInvoice(obj.id).catch((err: unknown) => {
+          // Swallowing this turned a config error into "no payment id" (every
+          // subscription invoice failed as INVOICE_PAYMENT_ID_UNRESOLVED for weeks).
+          logger.warn('payment_sync_invoice_retrieve_failed', {
+            invoice_id: String(obj.id),
+            error_message: err instanceof Error ? err.message : String(err),
+          })
+          return null
+        })
         paymentId = RESOLVE_INVOICE_PAYMENT_ID(invoice, { invoiceIdFallback: false })
       }
       // Never key a ledger row on the invoice id: the redirect page uses the payment

@@ -29,12 +29,13 @@ import { logger } from '@/utils/logger'
  *
  * One job per calendar date. The audience is active CUSTOMERS only
  * (`prayer_user`, no live staff grant — D-GP-12) minus `daily_prayer = false`
- * (D-GP-9, missing preference = ON), and only those whose `locale` matches the
- * prayer's language.
+ * (D-GP-9, missing preference = ON). Nobody is filtered out by language: a
+ * member who left the daily prayer on always receives a prayer.
  *
  * Language: the content is one row per language per cycle position. Each
  * customer receives their `user.locale` row; an empty locale means English
- * (D-GP-11), and a missing translation falls back to the Estonian row.
+ * (D-GP-11), a missing translation falls back to the Estonian row, and when the
+ * position has no Estonian row either the first active row is used.
  *
  * Resumability (R5): each attempt handles at most SEND_CHUNK users and requeues
  * with a `cursor` in the payload while the audience has more. Every delivery is
@@ -161,19 +162,16 @@ export const processGeneralPrayerSendJob = async (
 
   const userIds = audience.map((user) => user.id)
   const prefMap = await GET_PREFERENCE_MAP_FOR_USERS({ userIds })
-  // Both channels: only users whose language matches the prayer's. No language set = nothing.
-  const prayerLanguage = prayer.language_code.trim().toLowerCase()
-  const eligible = audience.filter(
-    (user) =>
-      prefMap.get(user.id)?.get(PREFERENCE_KEY) !== false &&
-      user.locale?.trim().toLowerCase() === prayerLanguage,
-  )
+  // Preference only. The language is resolved per member below: their own row,
+  // then Estonian, an empty locale meaning English, and any active row as the
+  // last resort so a member who left the daily prayer on is never skipped.
+  const eligible = audience.filter((user) => prefMap.get(user.id)?.get(PREFERENCE_KEY) !== false)
 
   // One delivery group per language row, so mail and push each carry their own copy.
   const groups = new Map<string, { row: GeneralPrayerRow; users: typeof eligible }>()
   let withoutLanguageRow = 0
   for (const user of eligible) {
-    const row = pickGeneralPrayerRow(rows, recipientLanguage(user.locale))
+    const row = pickGeneralPrayerRow(rows, recipientLanguage(user.locale)) ?? rows[0] ?? null
     if (!row) {
       withoutLanguageRow += 1
       continue

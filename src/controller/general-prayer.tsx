@@ -443,13 +443,15 @@ export const getGeneralPrayerForDate = async ({
 }: {
   dateISO: string
   languageCode: string
-}): Promise<{ row: GeneralPrayerSiteOutput; sequence: number } | null> => {
+}): Promise<{ row: GeneralPrayerSiteOutput; sequence: number; count: number } | null> => {
   const count = await COUNT_ACTIVE_CYCLE_POSITIONS()
   if (count === 0) return null
   const sequence = sequenceFor(dateISO, count)
   const rows = await LIST_GENERAL_PRAYERS_AT_SEQUENCE({ sequence })
   const row = pickGeneralPrayerRow(rows, languageCode)
-  return row ? { row: toSiteOutput(row), sequence } : null
+  // `count` travels with the row: the mobile payload reports the cycle length and
+  // must not recompute it from the rows (one row per language, so rows ≠ days).
+  return row ? { row: toSiteOutput(row), sequence, count } : null
 }
 
 /** Mobile contract payload for a date (GP-MOB-01). */
@@ -519,15 +521,17 @@ export const listMobileGeneralPrayers = async ({
   limit: number
   dateISO: string
 }): Promise<MobileMyGeneralPrayers> => {
-  const [rows, today] = await Promise.all([
+  const [rows, today, cycleLength] = await Promise.all([
     LIST_ACTIVE_GENERAL_PRAYERS(),
-    getMobileGeneralPrayer({ dateISO }),
+    getMobileGeneralPrayer({ dateISO, languageCode: lang }),
+    COUNT_ACTIVE_CYCLE_POSITIONS(),
   ])
   const matching = rows.filter((row) => language(row.language_code).toLowerCase() === lang)
   return {
     language: lang,
     today: today && today.languageCode.toLowerCase() === lang ? today : null,
-    cycleLength: rows.length,
+    // Cycle length counts DAYS, not rows: every position carries one row per language.
+    cycleLength,
     total: matching.length,
     page,
     limit,

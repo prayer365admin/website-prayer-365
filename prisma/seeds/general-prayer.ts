@@ -5,11 +5,13 @@ import data from './data/general-prayers.json'
 /*
  * General Prayer content seed (GP-DB-03).
  *
- * Two delivered sources, one row per language per cycle position:
+ * Delivered sources, one row per language per cycle position:
  *   - `docs/general-prayer-list.pdf`: positions 1–10, Estonian only;
  *   - `docs/prayer-multilanguages.pdf`: positions 11–37, Estonian, English,
  *     Finnish and Swedish.
- * The extracted content lives in `data/general-prayers.json` (118 entries).
+ * Positions 1–10 were translated into English, Finnish and Swedish in the repo
+ * so every day exists in all four languages; the extracted content lives in
+ * `data/general-prayers.json` (148 entries, 37 positions).
  *
  * `sequence` is the cycle position and every language version of one prayer
  * shares it, so the upsert key is `(sequence, language_code)`: re-running the

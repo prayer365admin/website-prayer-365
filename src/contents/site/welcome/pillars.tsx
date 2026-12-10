@@ -37,17 +37,17 @@ export default function WelcomePillars() {
     >
       {/* Centered Section Header */}
       <div className="max-w-[720px] mx-auto text-center mb-12">
-        <div className="rounded-full bg-[#E6EDFB] px-3.5 py-1 w-fit mx-auto flex items-center gap-2 mb-3">
+        <div className="rounded-full bg-primary-150 px-3.5 py-1 w-fit mx-auto flex items-center gap-2 mb-3">
           <ChurchSvg />
-          <span className="text-[10px] tracking-[2px] uppercase font-semibold text-[#0B4497]">
+          <span className="text-[10px] tracking-[2px] uppercase font-semibold text-blue-800">
             {t('welcomePillarsEyebrow')}
           </span>
         </div>
 
-        <h2 className="text-[32px] md:text-[36px] font-bold leading-tight text-[#0E203E]">
+        <h2 className="text-[32px] md:text-[36px] font-bold leading-tight text-primary-900">
           {t('welcomePillarsTitle')}
         </h2>
-        <p className="text-[15px] sm:text-[16px] text-[#5C6370] mt-3 leading-relaxed">
+        <p className="text-[15px] sm:text-[16px] text-neutral-600 mt-3 leading-relaxed">
           {t('welcomePillarsBody')}
         </p>
       </div>
@@ -55,7 +55,7 @@ export default function WelcomePillars() {
       {/* Asymmetric Top Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
         {/* Left Card: Guided Morning Prayer */}
-        <div className="lg:col-span-8 rounded-2xl overflow-hidden bg-white shadow-sm border border-[#E6EDFB] flex flex-col justify-between">
+        <div className="lg:col-span-8 rounded-2xl overflow-hidden bg-white shadow-sm border border-primary-150 flex flex-col justify-between">
           <div className="relative h-64 sm:h-72 w-full overflow-hidden">
             <Image
               alt={t('welcomeChancelAlt')}
@@ -80,11 +80,11 @@ export default function WelcomePillars() {
           </div>
 
           <div className="p-6 pt-5 flex flex-col justify-between flex-1">
-            <p className="text-[14px] sm:text-[15px] text-[#5C6370] leading-relaxed mb-3">
+            <p className="text-[14px] sm:text-[15px] text-neutral-600 leading-relaxed mb-3">
               {t('welcomeAudioBody')}
             </p>
 
-            <p className="text-[13px] sm:text-[14px] font-medium text-[#0E203E] leading-relaxed mb-6">
+            <p className="text-[13px] sm:text-[14px] font-medium text-primary-900 leading-relaxed mb-6">
               {t('morningPrayerAvailability')}
             </p>
 
@@ -96,12 +96,12 @@ export default function WelcomePillars() {
                   key={item.titleKey}
                 >
                   <div className="flex flex-col">
-                    <span className="text-[13px] font-semibold text-[#0E203E]">
+                    <span className="text-[13px] font-semibold text-primary-900">
                       {t(item.titleKey)}
                     </span>
-                    <span className="text-[12px] text-[#5C6370] mt-0.5">{t(item.timeKey)}</span>
+                    <span className="text-[12px] text-neutral-600 mt-0.5">{t(item.timeKey)}</span>
                   </div>
-                  <span aria-hidden className="w-2 h-2 rounded-full bg-[#2F7AD2] shrink-0" />
+                  <span aria-hidden className="w-2 h-2 rounded-full bg-primary-500 shrink-0" />
                 </div>
               ))}
             </div>
@@ -110,7 +110,7 @@ export default function WelcomePillars() {
 
         {/* Right Card: Discover & Follow Your Church */}
         <div
-          className="lg:col-span-4 rounded-2xl overflow-hidden bg-white shadow-sm border border-[#E6EDFB] flex flex-col justify-between"
+          className="lg:col-span-4 rounded-2xl overflow-hidden bg-white shadow-sm border border-primary-150 flex flex-col justify-between"
           id="churches"
         >
           <div className="relative h-64 sm:h-72 w-full overflow-hidden">
@@ -137,12 +137,12 @@ export default function WelcomePillars() {
           </div>
 
           <div className="p-6 pt-5 flex flex-col justify-between flex-1">
-            <p className="text-[14px] text-[#5C6370] leading-relaxed mb-6">
+            <p className="text-[14px] text-neutral-600 leading-relaxed mb-6">
               {t('welcomeChurchCardBody')}
             </p>
 
             {/* Parish Badge Card */}
-            <div className="rounded-xl bg-[#F5F7FF] border border-[#E6EDFB] p-3 flex items-center gap-3">
+            <div className="rounded-xl bg-primary-100 border border-primary-150 p-3 flex items-center gap-3">
               <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0">
                 <Image
                   alt={t('welcomeStMichaelChurch')}
@@ -161,10 +161,10 @@ export default function WelcomePillars() {
                 <span className="text-[10px] tracking-wider uppercase font-semibold text-[#737C8C]">
                   {t('welcomeNearbyParishes')}
                 </span>
-                <span className="text-[14px] font-semibold text-[#0E203E] truncate">
+                <span className="text-[14px] font-semibold text-primary-900 truncate">
                   {t('welcomeStMichaelChurch')}
                 </span>
-                <span className="text-[12px] text-[#5C6370] truncate">
+                <span className="text-[12px] text-neutral-600 truncate">
                   {t('welcomeStMichaelAddress')}
                 </span>
               </div>
@@ -176,38 +176,38 @@ export default function WelcomePillars() {
       {/* Bottom 3-Card Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6" id="stewardship">
         {/* Card 1: Sacred Trust */}
-        <div className="rounded-2xl bg-white p-6 sm:p-7 shadow-sm border border-[#E6EDFB] flex flex-col justify-between">
+        <div className="rounded-2xl bg-white p-6 sm:p-7 shadow-sm border border-primary-150 flex flex-col justify-between">
           <div>
-            <div className="w-12 h-12 rounded-xl bg-[#E6EDFB] flex items-center justify-center text-[#2F7AD2] mb-4">
+            <div className="w-12 h-12 rounded-xl bg-primary-150 flex items-center justify-center text-primary-500 mb-4">
               <ShieldCheckIcon aria-hidden style={{ fontSize: 24 }} />
             </div>
 
-            <span className="text-[10px] tracking-[2px] uppercase font-semibold text-[#2F7AD2]">
+            <span className="text-[10px] tracking-[2px] uppercase font-semibold text-primary-500">
               {t('welcomeTrustEyebrow')}
             </span>
-            <h3 className="text-[22px] font-semibold text-[#0E203E] mt-1 mb-2">
+            <h3 className="text-[22px] font-semibold text-primary-900 mt-1 mb-2">
               {t('welcomeTrustTitle')}
             </h3>
-            <p className="text-[14px] text-[#5C6370] leading-relaxed mb-6">
+            <p className="text-[14px] text-neutral-600 leading-relaxed mb-6">
               {t('welcomeTrustBody')}
             </p>
           </div>
 
-          <div className="rounded-xl bg-[#F5F7FF] p-3 flex items-center gap-3 border border-[#E6EDFB]">
-            <div className="w-10 h-10 rounded-lg bg-[#E6EDFB] flex items-center justify-center text-[#2F7AD2] shrink-0">
+          <div className="rounded-xl bg-primary-100 p-3 flex items-center gap-3 border border-primary-150">
+            <div className="w-10 h-10 rounded-lg bg-primary-150 flex items-center justify-center text-primary-500 shrink-0">
               <LockIcon aria-hidden style={{ fontSize: 18 }} />
             </div>
             <div className="flex flex-col">
-              <span className="text-[13px] font-semibold text-[#0E203E]">
+              <span className="text-[13px] font-semibold text-primary-900">
                 {t('welcomeCanonPrivilege')}
               </span>
-              <span className="text-[11px] text-[#5C6370]">{t('welcomeCanonPrivilegeHint')}</span>
+              <span className="text-[11px] text-neutral-600">{t('welcomeCanonPrivilegeHint')}</span>
             </div>
           </div>
         </div>
 
         {/* Card 2: Generosity */}
-        <div className="rounded-2xl bg-white p-6 sm:p-7 shadow-sm border border-[#E6EDFB] flex flex-col justify-between">
+        <div className="rounded-2xl bg-white p-6 sm:p-7 shadow-sm border border-primary-150 flex flex-col justify-between">
           <div>
             <div className="w-12 h-12 rounded-xl bg-[#FEF3C7] flex items-center justify-center text-[#D97706] mb-4">
               <HandHeartIcon aria-hidden style={{ fontSize: 24 }} />
@@ -216,10 +216,10 @@ export default function WelcomePillars() {
             <span className="text-[10px] tracking-[2px] uppercase font-semibold text-[#D97706]">
               {t('welcomeGenerosityEyebrow')}
             </span>
-            <h3 className="text-[22px] font-semibold text-[#0E203E] mt-1 mb-2">
+            <h3 className="text-[22px] font-semibold text-primary-900 mt-1 mb-2">
               {t('welcomeGenerosityTitle')}
             </h3>
-            <p className="text-[14px] text-[#5C6370] leading-relaxed mb-6">
+            <p className="text-[14px] text-neutral-600 leading-relaxed mb-6">
               {t('welcomeGenerosityBody')}
             </p>
           </div>
@@ -229,16 +229,16 @@ export default function WelcomePillars() {
               <GivingIcon aria-hidden style={{ fontSize: 18 }} />
             </div>
             <div className="flex flex-col">
-              <span className="text-[13px] font-semibold text-[#0E203E]">
+              <span className="text-[13px] font-semibold text-primary-900">
                 {t('welcomeWinterCare')}
               </span>
-              <span className="text-[11px] text-[#5C6370]">{t('welcomeWinterCareHint')}</span>
+              <span className="text-[11px] text-neutral-600">{t('welcomeWinterCareHint')}</span>
             </div>
           </div>
         </div>
 
         {/* Card 3: Communion / Parish Events */}
-        <div className="rounded-2xl overflow-hidden bg-white shadow-sm border border-[#E6EDFB] flex flex-col justify-between">
+        <div className="rounded-2xl overflow-hidden bg-white shadow-sm border border-primary-150 flex flex-col justify-between">
           <div className="relative h-40 w-full overflow-hidden">
             <Image
               alt={t('welcomeRetreatAlt')}
@@ -256,10 +256,10 @@ export default function WelcomePillars() {
 
           <div className="p-6 pt-5 flex flex-col justify-between flex-1">
             <div>
-              <h3 className="text-[22px] font-semibold text-[#0E203E] mb-2">
+              <h3 className="text-[22px] font-semibold text-primary-900 mb-2">
                 {t('welcomeEventsTitle')}
               </h3>
-              <p className="text-[14px] text-[#5C6370] leading-relaxed mb-6">
+              <p className="text-[14px] text-neutral-600 leading-relaxed mb-6">
                 {t('welcomeEventsBody')}
               </p>
             </div>
@@ -270,10 +270,10 @@ export default function WelcomePillars() {
                   <CalendarClockIcon aria-hidden style={{ fontSize: 18 }} />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[13px] font-semibold text-[#0E203E]">
+                  <span className="text-[13px] font-semibold text-primary-900">
                     {t('welcomeNextVigil')}
                   </span>
-                  <span className="text-[11px] text-[#5C6370]">{t('welcomeNextVigilHint')}</span>
+                  <span className="text-[11px] text-neutral-600">{t('welcomeNextVigilHint')}</span>
                 </div>
               </div>
               <AngleRightIcon aria-hidden className="text-[#0AC28E]" style={{ fontSize: 14 }} />

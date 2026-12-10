@@ -9,17 +9,19 @@ import { COUNT_ACTIVE_CYCLE_POSITIONS } from '../providers/general-prayer'
  *
  * `bunx tsx prisma/seed.ts` seeds the WHOLE demo dataset — churches, demo users,
  * media — and must never run against the client database. This script touches
- * only two things:
+ * one thing only:
  *
- *   1. `general_prayers`: one row per language per cycle position, upserted by
- *      `(sequence, language_code)`, so re-running refreshes copy and never
- *      duplicates a day or a translation.
- *   2. the `general_prayer` notification rule: the send job fails with
- *      `MISSING_RULE` when the row is absent, and stops silently when `enabled`
- *      is false. The client asked for push AND email on this trigger.
+ *   `general_prayers`: one row per language per cycle position, upserted by
+ *   `(sequence, language_code)`, so re-running refreshes copy and never
+ *   duplicates a day or a translation.
+ *
+ * The `general_prayer` notification rule is REPORTED, never written. The send
+ * job fails with `MISSING_RULE` when the row is absent and stops silently when
+ * `enabled` is false, so switching the daily send on is an operator decision in
+ * the dashboard — a content seed must never start mailing customers by itself.
  *
  *   bun src/script/seed-general-prayer.ts            # read-only: report + plan
- *   bun src/script/seed-general-prayer.ts --apply    # upsert rows + rule
+ *   bun src/script/seed-general-prayer.ts --apply    # upsert content rows only
  */
 
 const APPLY = process.argv.includes('--apply')
@@ -55,8 +57,8 @@ const report = async () => {
     `rule        : ${
       rule
         ? `present (enabled=${rule.enabled} push=${rule.push_enabled} email=${rule.email_enabled})`
-        : 'MISSING -> the send job fails with MISSING_RULE'
-    }`,
+        : 'MISSING -> the 07:00 send fails with MISSING_RULE until an operator creates it'
+    } (not written by this script)`,
   )
   if (legacy) {
     console.log(
@@ -78,24 +80,13 @@ const run = async () => {
 
   await seedGeneralPrayers()
 
-  const rule = {
-    type: 'general_prayer',
-    enabled: true,
-    push_enabled: true,
-    email_enabled: true,
-  }
-  await db.notificationRule.upsert({
-    where: { type: rule.type },
-    create: rule,
-    // Copy the channel switches only; an operator may have disabled the type on
-    // purpose, and a re-seed must not turn announcements back on.
-    update: { push_enabled: rule.push_enabled, email_enabled: rule.email_enabled },
-  })
-
+  // Content only. The notification switch is an operator decision: a seed that
+  // creates it switched on starts the next 07:00 send by itself, and no content
+  // run may do that. `report()` prints the state both before and after.
   console.log('')
   await report()
   console.log(
-    `\napplied     : ${before.rows} -> ${await db.generalPrayer.count()} row(s); rule 'general_prayer' ensured`,
+    `\napplied     : ${before.rows} -> ${await db.generalPrayer.count()} row(s); content only, the daily prayer switch was not written`,
   )
   console.log(
     'next        : narration needs ELEVENLABS_GENERAL_PRAYER_VOICE_ID + one `general_prayer.audio` job per row;',
