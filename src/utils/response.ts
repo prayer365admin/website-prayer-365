@@ -25,7 +25,8 @@ export const list = (
   page: number,
   limit: number,
   message: string,
-) => ok(result, message, 200, { total, page, limit })
+  extra?: Record<string, unknown>,
+) => ok(result, message, 200, { total, page, limit, ...extra })
 
 /** Mark a response carrying private data as uncacheable (SPEC §2.2). */
 export const noStore = (res: NextResponse) => {

@@ -19,10 +19,10 @@ const calls = vi.hoisted(() => ({
 vi.mock('@/providers/general-prayer', () => ({
   LIST_GENERAL_PRAYERS: calls.list,
   GET_GENERAL_PRAYER_BY_ID: calls.byId,
-  GET_GENERAL_PRAYER_BY_SEQUENCE: calls.bySequence,
-  GET_GENERAL_PRAYER_BY_SLUG: calls.bySlug,
+  LIST_GENERAL_PRAYERS_AT_SEQUENCE: calls.bySequence,
+  LIST_GENERAL_PRAYERS_BY_SLUG: calls.bySlug,
   LIST_ACTIVE_GENERAL_PRAYERS: calls.active,
-  COUNT_ACTIVE_GENERAL_PRAYERS: calls.activeCount,
+  COUNT_ACTIVE_CYCLE_POSITIONS: calls.activeCount,
   CREATE_GENERAL_PRAYER: calls.create,
   UPDATE_GENERAL_PRAYER: calls.update,
   SET_GENERAL_PRAYER_AUDIO: calls.setAudio,
@@ -261,15 +261,15 @@ describe('general prayer controller — audio', () => {
 
 describe('general prayer controller — public reads', () => {
   it('returns null for an unknown slug instead of throwing', async () => {
-    calls.bySlug.mockResolvedValue(null)
-    await expect(getGeneralPrayerBySlug({ slug: 'nope' })).resolves.toBeNull()
+    calls.bySlug.mockResolvedValue([])
+    await expect(getGeneralPrayerBySlug({ slug: 'nope', languageCode: 'et' })).resolves.toBeNull()
   })
 
   it('never exposes the audio URL unless the asset is READY', async () => {
     // A public URL needs storage configured; the test env has no bucket.
     const previousBase = process.env.S3_PUBLIC_BASE_URL
     process.env.S3_PUBLIC_BASE_URL = 'https://cdn.test'
-    calls.bySlug.mockResolvedValue(
+    calls.bySlug.mockResolvedValue([
       row({
         audio_status: 'READY',
         audio_asset_id: 'a1',
@@ -279,15 +279,15 @@ describe('general prayer controller — public reads', () => {
           status: 'READY',
         },
       }),
-    )
-    const ready = await getGeneralPrayerBySlug({ slug: 'paivapalve-1' })
+    ])
+    const ready = await getGeneralPrayerBySlug({ slug: 'paivapalve-1', languageCode: 'et' })
     expect(ready?.audioUrl).toMatch(/a\.mp3$/)
     expect(ready?.durationSeconds).toBe(100)
 
-    calls.bySlug.mockResolvedValue(
+    calls.bySlug.mockResolvedValue([
       row({ audio_status: 'FAILED', audio_asset_id: null, audio_asset: null }),
-    )
-    const failed = await getGeneralPrayerBySlug({ slug: 'paivapalve-1' })
+    ])
+    const failed = await getGeneralPrayerBySlug({ slug: 'paivapalve-1', languageCode: 'et' })
     expect(failed?.audioUrl).toBeNull()
     expect(failed?.durationSeconds).toBeNull()
     if (previousBase === undefined) delete process.env.S3_PUBLIC_BASE_URL
@@ -305,7 +305,7 @@ describe('general prayer controller — public reads', () => {
     ] as const
     const saved = storageVars.map((key) => [key, process.env[key]] as const)
     for (const key of storageVars) delete process.env[key]
-    calls.bySlug.mockResolvedValue(
+    calls.bySlug.mockResolvedValue([
       row({
         audio_status: 'READY',
         audio_asset_id: 'a1',
@@ -315,8 +315,8 @@ describe('general prayer controller — public reads', () => {
           status: 'READY',
         },
       }),
-    )
-    const detail = await getGeneralPrayerBySlug({ slug: 'paivapalve-1' })
+    ])
+    const detail = await getGeneralPrayerBySlug({ slug: 'paivapalve-1', languageCode: 'et' })
     expect(detail?.audioUrl).toBeNull()
     expect(detail?.durationSeconds).toBeNull()
     expect(detail?.body).toContain('Kes võib tulla')
@@ -327,19 +327,48 @@ describe('general prayer controller — public reads', () => {
   })
 
   it('trims the fixed-width language code in every DTO', async () => {
-    calls.bySlug.mockResolvedValue(row())
-    const detail = await getGeneralPrayerBySlug({ slug: 'paivapalve-1' })
+    calls.bySlug.mockResolvedValue([row()])
+    const detail = await getGeneralPrayerBySlug({ slug: 'paivapalve-1', languageCode: 'et' })
     expect(detail?.languageCode).toBe('et')
+  })
+
+  it('returns the reader language row, and the Estonian row when it is missing', async () => {
+    const et = row()
+    const fi = row({ id: 'gp-fi', language_code: 'fi   ', title: 'Pidä jalkasi' })
+    const sv = row({ id: 'gp-sv', language_code: 'sv   ', title: 'Håll din fot' })
+    calls.bySlug.mockResolvedValue([et, fi, sv])
+
+    await expect(
+      getGeneralPrayerBySlug({ slug: 'paivapalve-1', languageCode: 'fi' }),
+    ).resolves.toMatchObject({ title: 'Pidä jalkasi', languageCode: 'fi' })
+    await expect(
+      getGeneralPrayerBySlug({ slug: 'paivapalve-1', languageCode: 'en' }),
+    ).resolves.toMatchObject({ title: 'Hoia oma jalga', languageCode: 'et' })
   })
 
   it('marks the cycle position for today and returns an empty cycle safely', async () => {
     calls.active.mockResolvedValue([row(), row({ id: 'gp-2', slug: 'paivapalve-2', sequence: 2 })])
-    const cycle = await listGeneralPrayerCycle()
+    const cycle = await listGeneralPrayerCycle({ languageCode: 'et' })
     expect(cycle.cycle).toHaveLength(2)
     expect(cycle.todaySequence).toBeGreaterThanOrEqual(1)
     expect(cycle.todaySequence).toBeLessThanOrEqual(2)
 
     calls.active.mockResolvedValue([])
-    await expect(listGeneralPrayerCycle()).resolves.toEqual({ cycle: [], todaySequence: null })
+    await expect(listGeneralPrayerCycle({ languageCode: 'et' })).resolves.toEqual({
+      cycle: [],
+      todaySequence: null,
+    })
+  })
+
+  it('returns one cycle entry per position, in the reader language', async () => {
+    calls.active.mockResolvedValue([
+      row(),
+      row({ id: 'gp-1-en', sequence: 1, language_code: 'en   ', title: 'Keep your foot' }),
+      row({ id: 'gp-2', slug: 'paivapalve-2', sequence: 2, title: 'Et su silmad' }),
+      row({ id: 'gp-2-en', sequence: 2, language_code: 'en   ', title: 'That your eyes' }),
+    ])
+    const cycle = await listGeneralPrayerCycle({ languageCode: 'en' })
+    expect(cycle.cycle).toHaveLength(2)
+    expect(cycle.cycle.map((entry) => entry.title)).toEqual(['Keep your foot', 'That your eyes'])
   })
 })

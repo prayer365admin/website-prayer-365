@@ -2,8 +2,10 @@ import { SiteI18nProvider } from '@/i18n/site-i18n'
 import { GeneralPrayerSiteOutput } from '@/models/general-prayer'
 import { renderWithProviders } from '@/test/frontend/render'
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import GeneralPrayerDetail from './detail'
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 
 /*
  * Both copy fields are optional and both are easy to lose on the way from the row
@@ -26,10 +28,17 @@ const prayer = (overrides: Partial<GeneralPrayerSiteOutput> = {}): GeneralPrayer
   ...overrides,
 })
 
-const render = (data: GeneralPrayerSiteOutput) =>
+const render = (
+  data: GeneralPrayerSiteOutput,
+  requestedLanguage: 'en' | 'et' | 'fi' | 'sv' = 'en',
+) =>
   renderWithProviders(
     <SiteI18nProvider initialLocale="en">
-      <GeneralPrayerDetail prayer={data} sentOn="16.11.2026" />
+      <GeneralPrayerDetail
+        prayer={data}
+        sentOn="16.11.2026"
+        requestedLanguage={requestedLanguage}
+      />
     </SiteI18nProvider>,
   )
 
@@ -51,5 +60,15 @@ describe('general prayer reader', () => {
 
     expect(screen.getByRole('heading', { name: 'Nad võivad elada julgelt' })).toBeTruthy()
     expect(screen.queryByText('EELVIIMANE PÜHAPÄEV KIRIKUAASTAS')).toBeNull()
+  })
+
+  it('says so only when the Estonian fallback was used', () => {
+    render(prayer({ languageCode: 'et' }), 'en')
+    expect(screen.getByText('The prayer text is in Estonian.')).toBeTruthy()
+  })
+
+  it('shows no fallback note when the reader language is the content language', () => {
+    render(prayer({ languageCode: 'fi' }), 'fi')
+    expect(screen.queryByText('The prayer text is in Estonian.')).toBeNull()
   })
 })

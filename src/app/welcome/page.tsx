@@ -26,10 +26,8 @@ const dailyDateLabel = () => {
 
 export default async function Page() {
   await redirectAuthenticatedCustomer()
-  const [locale, { dailyPrayer, prayer, memberCount }] = await Promise.all([
-    getSiteLocale(),
-    getCachedWelcomePublicData(),
-  ])
+  const locale = await getSiteLocale()
+  const { dailyPrayer, prayer, memberCount } = await getCachedWelcomePublicData(locale)
 
   return (
     <SiteI18nProvider initialLocale={locale}>
@@ -39,6 +37,7 @@ export default async function Page() {
         dailyPrayer={dailyPrayer}
         memberCount={memberCount}
         prayer={prayer ?? FEATURED_WELCOME_PRAYER}
+        requestedLanguage={locale}
       />
     </SiteI18nProvider>
   )

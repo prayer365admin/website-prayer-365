@@ -130,9 +130,9 @@ describe('general prayer editor', () => {
 
     const select = await screen.findByLabelText('Content language')
     fireEvent.mouseDown(select)
-    expect(await screen.findByTitle('en — English')).toBeTruthy()
+    expect(await screen.findByTitle('EN - English')).toBeTruthy()
     // A disabled registry row is never offered: the API rejects it.
-    expect(screen.queryByTitle('sv — Swedish')).toBeNull()
+    expect(screen.queryByTitle('SV - Swedish')).toBeNull()
   })
 
   it('enables Generate audio once the text is present', async () => {

@@ -9,8 +9,8 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('@/providers/general-prayer', () => ({
-  COUNT_ACTIVE_GENERAL_PRAYERS: mocks.activeCount,
-  GET_GENERAL_PRAYER_BY_SEQUENCE: mocks.bySequence,
+  COUNT_ACTIVE_CYCLE_POSITIONS: mocks.activeCount,
+  LIST_GENERAL_PRAYERS_AT_SEQUENCE: mocks.bySequence,
   ENQUEUE_GENERAL_PRAYER_SEND_JOB: mocks.enqueue,
 }))
 vi.mock('@/utils/logger', () => ({ logger: mocks.logger }))
@@ -32,12 +32,15 @@ const AT_HOUR = new Date('2026-11-13T05:00:00.000Z')
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.activeCount.mockResolvedValue(10)
-  mocks.bySequence.mockResolvedValue({
-    id: 'gp-2',
-    sequence: 2,
-    slug: 'paivapalve-2',
-    is_active: true,
-  })
+  mocks.bySequence.mockResolvedValue([
+    {
+      id: 'gp-2',
+      sequence: 2,
+      slug: 'paivapalve-2',
+      language_code: 'et   ',
+      is_active: true,
+    },
+  ])
   mocks.enqueue.mockResolvedValue({ count: 1 })
 })
 
@@ -85,10 +88,23 @@ describe('scanDueGeneralPrayer', () => {
   })
 
   it('sends nothing when the resolved position has no row', async () => {
-    mocks.bySequence.mockResolvedValue(null)
+    mocks.bySequence.mockResolvedValue([])
     await expect(scanDueGeneralPrayer({ now: AT_HOUR })).resolves.toEqual({ enqueued: 0 })
     expect(mocks.enqueue).not.toHaveBeenCalled()
     expect(mocks.logger.warn).toHaveBeenCalled()
+  })
+
+  it('carries the Estonian row when the position has several languages', async () => {
+    mocks.bySequence.mockResolvedValue([
+      { id: 'gp-2-en', sequence: 2, slug: 'paivapalve-2', language_code: 'en   ' },
+      { id: 'gp-2-et', sequence: 2, slug: 'paivapalve-2', language_code: 'et   ' },
+    ])
+
+    await scanDueGeneralPrayer({ now: AT_HOUR })
+
+    expect(mocks.enqueue).toHaveBeenCalledWith(
+      expect.objectContaining({ generalPrayerId: 'gp-2-et' }),
+    )
   })
 
   it('catches up after a dispatcher gap later in the day', async () => {

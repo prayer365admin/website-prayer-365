@@ -32,6 +32,8 @@ registerPath({
       { name: 'limit', in: 'query' as const, schema: z.coerce.number().int().positive() },
       { name: 'search', in: 'query' as const, schema: z.string() },
       { name: 'isActive', in: 'query' as const, schema: z.enum(['true', 'false']) },
+      { name: 'languageCode', in: 'query' as const, schema: z.string() },
+      { name: 'orderDirection', in: 'query' as const, schema: z.enum(['asc', 'desc']) },
     ],
   },
   responses: [
@@ -72,10 +74,14 @@ export async function GET(req: NextRequest) {
       GeneralPrayerListQuerySchema,
       Object.fromEntries(req.nextUrl.searchParams),
     )
-    const { result, total } = await listGeneralPrayers({ query })
+    const { result, total, cycleLength, latest, today } = await listGeneralPrayers({ query })
     // Authenticated JSON: never stored by a shared cache (SPEC §2.2).
     return noStore(
-      list(result as unknown[], total, query.page, query.limit, 'General prayers retrieved.'),
+      list(result as unknown[], total, query.page, query.limit, 'General prayers retrieved.', {
+        cycleLength,
+        latest,
+        today,
+      }),
     )
   } catch (e) {
     return httpError(e)

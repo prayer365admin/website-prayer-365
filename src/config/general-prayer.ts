@@ -27,5 +27,11 @@ const positiveInt = (raw: string | undefined, fallback: number) => {
 /** Recipients handled per job attempt before the job requeues with a cursor (R5). */
 export const SEND_CHUNK = positiveInt(process.env.GENERAL_PRAYER_SEND_CHUNK, 500)
 
+/** Source language: every cycle position has this row; used when a translation is missing. */
+export const GENERAL_PRAYER_FALLBACK_LANGUAGE = 'et'
+
+/** Email/home language for a user whose `user.locale` is empty. */
+export const GENERAL_PRAYER_DEFAULT_USER_LANGUAGE = 'en'
+
 /** TTS attempts before an audio job is finalized FAILED (GP-JOB-A-04). */
 export const AUDIO_MAX_ATTEMPTS = positiveInt(process.env.GENERAL_PRAYER_AUDIO_MAX_ATTEMPTS, 3)

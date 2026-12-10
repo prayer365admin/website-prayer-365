@@ -470,7 +470,22 @@ describe('general prayers — platform 365-day daily prayer (MB-19)', () => {
         'verseReference',
       ].sort(),
     )
-    expect(getMobileGeneralPrayer).toHaveBeenCalledWith({ dateISO: expect.any(String) })
+    expect(getMobileGeneralPrayer).toHaveBeenCalledWith({
+      dateISO: expect.any(String),
+      // No `?lang=`: older app builds keep getting the Estonian row.
+      languageCode: 'et',
+    })
+  })
+
+  it('GET /mobile/general-prayers/today passes the requested language', async () => {
+    vi.mocked(requiredAuth).mockResolvedValue(authUser('u1')() as never)
+    vi.mocked(getMobileGeneralPrayer).mockResolvedValue(gpPayload as never)
+    const res = (await GET_GP_TODAY(new NextRequest('http://x/general-prayers/today?lang=fi')))!
+    expect(res.status).toBe(200)
+    expect(getMobileGeneralPrayer).toHaveBeenCalledWith({
+      dateISO: expect.any(String),
+      languageCode: 'fi',
+    })
   })
 
   it('GET /mobile/general-prayers/today answers 404 when there is no active content', async () => {
@@ -505,7 +520,10 @@ describe('general prayers — platform 365-day daily prayer (MB-19)', () => {
     expect(res.headers.get('Cache-Control')).toContain('no-store')
     expect(body.result.slug).toBe('paivapalve-2')
     expect(body.result.nextResetAt).toBe('2026-11-14T05:00:00.000Z')
-    expect(getMobileGeneralPrayerBySlug).toHaveBeenCalledWith({ slug: 'paivapalve-2' })
+    expect(getMobileGeneralPrayerBySlug).toHaveBeenCalledWith({
+      slug: 'paivapalve-2',
+      languageCode: 'et',
+    })
   })
 
   it('GET /mobile/general-prayers/:slug answers 404 for an unknown/inactive slug', async () => {

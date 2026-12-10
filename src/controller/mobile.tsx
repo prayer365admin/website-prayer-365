@@ -6,6 +6,7 @@ import { dbTransaction } from '@/utils/db-transaction'
 import { loginUser } from '@/controller/authentication'
 import { getMobileGeneralPrayer } from '@/controller/general-prayer'
 import { todayInTallinn } from '@/utils/general-prayer-cycle'
+import { recipientLanguage } from '@/utils/general-prayer-language'
 import { updateUser } from '@/controller/user'
 import { IS_LOGIN_BLOCKED } from '@/providers/auth-login-attempt'
 import {
@@ -141,7 +142,11 @@ export const getHome = async ({ userId }: { userId: string }): Promise<MobileHom
   }
 
   const { dateISO } = todayInTallinn()
-  const general = await getMobileGeneralPrayer({ dateISO }).catch(() => null)
+  const me = await getMeProfileOnce(userId)
+  const general = await getMobileGeneralPrayer({
+    dateISO,
+    languageCode: recipientLanguage(me?.locale),
+  }).catch(() => null)
   return { ...home, featuredPrayer: general ? { type: 'general', prayer: general } : null }
 }
 

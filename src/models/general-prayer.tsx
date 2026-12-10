@@ -20,6 +20,9 @@ export const GeneralPrayerListQuerySchema = z.object({
     .union([z.boolean(), z.enum(['true', 'false'])])
     .transform((value) => value === true || value === 'true')
     .optional(),
+  languageCode: z.string().trim().min(2).max(5).optional(),
+  /** Direction of the cycle-position sort; the language is the stable tiebreaker. */
+  orderDirection: z.enum(['asc', 'desc']).default('asc'),
 })
 
 export type GeneralPrayerListQuery = z.infer<typeof GeneralPrayerListQuerySchema>

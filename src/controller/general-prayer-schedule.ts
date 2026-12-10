@@ -1,10 +1,11 @@
-import { SEND_HOUR_LOCAL } from '@/config/general-prayer'
+import { GENERAL_PRAYER_FALLBACK_LANGUAGE, SEND_HOUR_LOCAL } from '@/config/general-prayer'
 import { todayInTallinn, sequenceFor, tallinnLocalToUtc } from '@/utils/general-prayer-cycle'
 import {
-  COUNT_ACTIVE_GENERAL_PRAYERS,
+  COUNT_ACTIVE_CYCLE_POSITIONS,
   ENQUEUE_GENERAL_PRAYER_SEND_JOB,
-  GET_GENERAL_PRAYER_BY_SEQUENCE,
+  LIST_GENERAL_PRAYERS_AT_SEQUENCE,
 } from '@/providers/general-prayer'
+import { pickGeneralPrayerRow } from '@/utils/general-prayer-language'
 import { logger } from '@/utils/logger'
 
 /*
@@ -26,11 +27,14 @@ export const scanDueGeneralPrayer = async ({ now = new Date() }: { now?: Date } 
   const { dateISO, hour } = todayInTallinn(now)
   if (hour < SEND_HOUR_LOCAL) return { enqueued: 0 }
 
-  const count = await COUNT_ACTIVE_GENERAL_PRAYERS()
+  const count = await COUNT_ACTIVE_CYCLE_POSITIONS()
   if (count === 0) return { enqueued: 0 }
 
   const sequence = sequenceFor(dateISO, count)
-  const row = await GET_GENERAL_PRAYER_BY_SEQUENCE({ sequence })
+  // The job carries the Estonian row: the send picks each customer's language
+  // from the rows at that position at delivery time.
+  const rows = await LIST_GENERAL_PRAYERS_AT_SEQUENCE({ sequence })
+  const row = pickGeneralPrayerRow(rows, GENERAL_PRAYER_FALLBACK_LANGUAGE) ?? rows[0]
   if (!row) {
     // The position exists in the cycle length but its row is gone: nothing to send.
     logger.warn('general_prayer_send_no_row', { date: dateISO, sequence })

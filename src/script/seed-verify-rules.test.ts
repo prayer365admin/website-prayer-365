@@ -126,7 +126,7 @@ describe('findGeneralPrayerProblems', () => {
   })
 
   it('reports a short cycle and a gap in the positions', () => {
-    expect(findGeneralPrayerProblems(generalRows(3))).toContain('general prayers: 3/10 rows')
+    expect(findGeneralPrayerProblems(generalRows(3))).toContain('general prayers: 3/10 positions')
     expect(findGeneralPrayerProblems([generalRow(1), generalRow(3)])).toContain(
       'general prayer sequence 2: missing',
     )
@@ -135,7 +135,7 @@ describe('findGeneralPrayerProblems', () => {
   it('reports content that would be published broken or silent', () => {
     const problems = findGeneralPrayerProblems([
       generalRow(1, { bodyLength: 0 }),
-      generalRow(2, { languageCode: 'en' }),
+      generalRow(2, { languageCode: 'de' }),
       generalRow(3, { isActive: false }),
       generalRow(4, { audioStatus: 'APPROVED' }),
       generalRow(5, { slug: 'wrong-slug' }),
@@ -144,11 +144,32 @@ describe('findGeneralPrayerProblems', () => {
     expect(problems).toEqual(
       expect.arrayContaining([
         'general prayer 1: empty body',
-        'general prayer 2: language en',
+        'general prayer 2: language de',
         'general prayer 3: inactive',
         'general prayer 4: audio status APPROVED',
         'general prayer 5: unexpected slug wrong-slug',
       ]),
     )
+  })
+
+  it('requires an Estonian row at every position', () => {
+    const problems = findGeneralPrayerProblems([
+      generalRow(1),
+      generalRow(1, { languageCode: 'en  ' }),
+      generalRow(2, { languageCode: 'en  ' }),
+    ])
+
+    expect(problems).toContain('general prayer sequence 2: no Estonian row')
+    expect(problems).not.toContain('general prayer sequence 1: no Estonian row')
+  })
+
+  it('reports a translation duplicated at one position', () => {
+    const problems = findGeneralPrayerProblems([
+      generalRow(1),
+      generalRow(1, { languageCode: 'en  ' }),
+      generalRow(1, { languageCode: 'en  ' }),
+    ])
+
+    expect(problems).toContain('general prayer sequence 1 (en): duplicated')
   })
 })

@@ -66,14 +66,19 @@ export const LIST_GENERAL_PRAYERS = async ({
   limit,
   search,
   isActive,
+  languageCode,
+  orderDirection = 'asc',
 }: {
   page: number
   limit: number
   search?: string
   isActive?: boolean
+  languageCode?: string
+  orderDirection?: 'asc' | 'desc'
 }): Promise<{ result: GeneralPrayerRow[]; total: number }> => {
   const where: Prisma.GeneralPrayerWhereInput = {
     ...(isActive === undefined ? {} : { is_active: isActive }),
+    ...(languageCode === undefined ? {} : { language_code: languageCode }),
     ...(search
       ? {
           OR: [
@@ -89,7 +94,7 @@ export const LIST_GENERAL_PRAYERS = async ({
       where,
       take: limit,
       skip: (page - 1) * limit,
-      orderBy: [{ sequence: 'asc' }],
+      orderBy: [{ sequence: orderDirection }, { language_code: 'asc' }],
       select: ROW_SELECT,
     }),
   ])
@@ -108,35 +113,38 @@ export const GET_GENERAL_PRAYER_BY_ID = async ({
   return row ? toRow(row) : null
 }
 
-/** Cycle resolution: the active row at a position, or nothing. */
-export const GET_GENERAL_PRAYER_BY_SEQUENCE = async ({
+/**
+ * Cycle resolution: the active rows of every language at a position, so the
+ * caller can pick the reader's language and fall back to Estonian.
+ */
+export const LIST_GENERAL_PRAYERS_AT_SEQUENCE = async ({
   sequence,
-  activeOnly = true,
 }: {
   sequence: number
-  activeOnly?: boolean
-}): Promise<GeneralPrayerRow | null> => {
-  const row = await db.generalPrayer.findFirst({
-    where: { sequence, ...(activeOnly ? { is_active: true } : {}) },
+}): Promise<GeneralPrayerRow[]> => {
+  const rows = await db.generalPrayer.findMany({
+    where: { sequence, is_active: true },
+    orderBy: [{ language_code: 'asc' }],
     select: ROW_SELECT,
   })
-  return row ? toRow(row) : null
+  return rows.map(toRow)
 }
 
 /**
  * Public read: an inactive prayer is not addressable (404), never a hidden 200.
  * Cached like the rest of the public site content — every visitor sees the same
- * row, and an admin write invalidates `SITE_PUBLIC_TAG`.
+ * rows, and an admin write invalidates `SITE_PUBLIC_TAG`.
  */
-export const GET_GENERAL_PRAYER_BY_SLUG = unstable_cache(
-  withDbRetry(async ({ slug }: { slug: string }): Promise<GeneralPrayerRow | null> => {
-    const row = await db.generalPrayer.findFirst({
+export const LIST_GENERAL_PRAYERS_BY_SLUG = unstable_cache(
+  withDbRetry(async ({ slug }: { slug: string }): Promise<GeneralPrayerRow[]> => {
+    const rows = await db.generalPrayer.findMany({
       where: { slug, is_active: true },
+      orderBy: [{ language_code: 'asc' }],
       select: ROW_SELECT,
     })
-    return row ? toRow(row) : null
+    return rows.map(toRow)
   }),
-  ['site-general-prayer-by-slug'],
+  ['site-general-prayers-by-slug'],
   { revalidate: SITE_PUBLIC_REVALIDATE_SECONDS, tags: [SITE_PUBLIC_TAG] },
 )
 
@@ -144,7 +152,7 @@ export const LIST_ACTIVE_GENERAL_PRAYERS = unstable_cache(
   withDbRetry(async (): Promise<GeneralPrayerRow[]> => {
     const rows = await db.generalPrayer.findMany({
       where: { is_active: true },
-      orderBy: [{ sequence: 'asc' }],
+      orderBy: [{ sequence: 'asc' }, { language_code: 'asc' }],
       select: ROW_SELECT,
     })
     return rows.map(toRow)
@@ -153,9 +161,39 @@ export const LIST_ACTIVE_GENERAL_PRAYERS = unstable_cache(
   { revalidate: SITE_PUBLIC_REVALIDATE_SECONDS, tags: [SITE_PUBLIC_TAG] },
 )
 
-/** Cycle length: the number of positions the date mapping may land on. */
-export const COUNT_ACTIVE_GENERAL_PRAYERS = () =>
-  db.generalPrayer.count({ where: { is_active: true } })
+/**
+ * Cycle length: the number of distinct active positions the date mapping may
+ * land on. One position carries several language rows, so counting rows would
+ * make the cycle longer than the content.
+ */
+export const COUNT_ACTIVE_CYCLE_POSITIONS = async () =>
+  (
+    await db.generalPrayer.findMany({
+      where: { is_active: true },
+      distinct: ['sequence'],
+      select: { sequence: true },
+    })
+  ).length
+
+/**
+ * The highest cycle position that holds any row (active or not) and the
+ * languages already written for it. The create form offers "next position" and
+ * "same as latest" from this, so an admin appending a prayer or its translation
+ * does not have to count rows.
+ */
+export const GET_LATEST_GENERAL_PRAYER_POSITION = async (): Promise<{
+  sequence: number
+  languages: string[]
+} | null> => {
+  const { _max } = await db.generalPrayer.aggregate({ _max: { sequence: true } })
+  if (_max.sequence === null) return null
+  const rows = await db.generalPrayer.findMany({
+    where: { sequence: _max.sequence },
+    orderBy: { language_code: 'asc' },
+    select: { language_code: true },
+  })
+  return { sequence: _max.sequence, languages: rows.map((row) => row.language_code.trim()) }
+}
 
 export const CREATE_GENERAL_PRAYER = async (
   data: Prisma.GeneralPrayerUncheckedCreateInput,

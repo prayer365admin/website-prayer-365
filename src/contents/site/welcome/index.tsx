@@ -3,6 +3,8 @@
 import SiteTopBar from '@/components/site/top-bar'
 import { GeneralPrayerSiteOutput } from '@/models/general-prayer'
 import { SiteLoginPrayer } from '@/models/site-prayer'
+import { useRefreshOnLocaleChange } from '@/i18n/use-refresh-on-locale-change'
+import type { SiteLocale } from '@/config/site-locale'
 // import WelcomeAppPromo from './app-promo'
 import WelcomeCommunity from './community'
 import WelcomeComingSoon from './coming-soon'
@@ -26,6 +28,7 @@ export default function ContentsSiteWelcome({
   prayer = null,
   dailyPrayer = null,
   dailyDate = null,
+  requestedLanguage,
 }: {
   memberCount?: number | null
   prayer?: SiteLoginPrayer | null
@@ -33,7 +36,11 @@ export default function ContentsSiteWelcome({
   dailyPrayer?: GeneralPrayerSiteOutput | null
   /** `13.11.2026` — the day the daily prayer belongs to. */
   dailyDate?: string | null
+  /** The website language this render used; a switch refreshes the server content. */
+  requestedLanguage: SiteLocale
 }) {
+  useRefreshOnLocaleChange(requestedLanguage)
+
   return (
     <div className="min-h-screen bg-[#F5F7FF] text-[#191C1E] font-font_heading flex flex-col justify-between selection:bg-[#2F7AD2] selection:text-white">
       <SiteTopBar />

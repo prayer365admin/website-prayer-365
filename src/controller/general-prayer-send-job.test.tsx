@@ -15,6 +15,7 @@ const calls = vi.hoisted(() => ({
   claim: vi.fn(async () => [] as { id: string }[]),
   rule: vi.fn(),
   prayer: vi.fn(),
+  prayerRows: vi.fn(),
   activeUsers: vi.fn(),
   prefs: vi.fn(),
   devices: vi.fn(),
@@ -34,7 +35,10 @@ vi.mock('@/providers/outbox-job', () => ({
   CLAIM_PENDING_JOBS: calls.claim,
 }))
 vi.mock('@/providers/notification', () => ({ GET_NOTIFICATION_RULE_BY_TYPE: calls.rule }))
-vi.mock('@/providers/general-prayer', () => ({ GET_GENERAL_PRAYER_BY_ID: calls.prayer }))
+vi.mock('@/providers/general-prayer', () => ({
+  GET_GENERAL_PRAYER_BY_ID: calls.prayer,
+  LIST_GENERAL_PRAYERS_AT_SEQUENCE: calls.prayerRows,
+}))
 vi.mock('@/providers/user', () => ({ LIST_ACTIVE_CUSTOMERS: calls.activeUsers }))
 vi.mock('@/providers/mobile', () => ({
   GET_PREFERENCE_MAP_FOR_USERS: calls.prefs,
@@ -106,9 +110,10 @@ beforeEach(() => {
     email_enabled: true,
   })
   calls.prayer.mockResolvedValue(prayer())
+  calls.prayerRows.mockResolvedValue([prayer()])
   calls.activeUsers.mockResolvedValue([
-    { id: 'u1', name: 'U1', email: 'u1@example.com' },
-    { id: 'u2', name: 'U2', email: 'u2@example.com' },
+    { id: 'u1', name: 'U1', email: 'u1@example.com', locale: null },
+    { id: 'u2', name: 'U2', email: 'u2@example.com', locale: null },
   ])
   calls.prefs.mockResolvedValue(new Map([['u2', new Map([['daily_prayer', false]])]]))
   calls.devices.mockResolvedValue([{ id: 'd1', user_id: 'u1', token_ciphertext: 'cipher' }])
@@ -194,8 +199,8 @@ describe('general_prayer.send worker', () => {
     expect(calls.send).not.toHaveBeenCalled()
   })
 
-  it('skips an inactive prayer with a visible reason instead of sending', async () => {
-    calls.prayer.mockResolvedValue(prayer({ is_active: false }))
+  it('skips a retired prayer with a visible reason instead of sending', async () => {
+    calls.prayerRows.mockResolvedValue([])
     await expect(processGeneralPrayerSendJob('job-1', 'r1')).resolves.toBe('succeeded')
     expect(calls.markJob).toHaveBeenCalledWith(
       expect.objectContaining({ state: 'SUCCEEDED', errorCode: 'PRAYER_INACTIVE' }),
@@ -351,6 +356,7 @@ describe('general_prayer.send worker', () => {
       id: `u${String(index).padStart(4, '0')}`,
       name: `U${index}`,
       email: `u${index}@example.com`,
+      locale: null,
     }))
     calls.activeUsers.mockResolvedValue(audience)
     calls.devices.mockResolvedValue([])
@@ -376,6 +382,71 @@ describe('general_prayer.send worker', () => {
     expect(calls.markJob).toHaveBeenCalledWith(
       expect.objectContaining({ errorCode: 'MISSING_CONTENT' }),
     )
+  })
+
+  it('mails each customer their own language row', async () => {
+    calls.prayerRows.mockResolvedValue([
+      prayer(),
+      prayer({ id: 'gp-2-fi', language_code: 'fi   ', title: 'Niin kuin sade ja lumi' }),
+    ])
+    calls.activeUsers.mockResolvedValue([
+      { id: 'u1', name: 'U1', email: 'u1@example.com', locale: 'fi' },
+      { id: 'u2', name: 'U2', email: 'u2@example.com', locale: null },
+      { id: 'u3', name: 'U3', email: 'u3@example.com', locale: 'sv' },
+    ])
+    calls.prefs.mockResolvedValue(new Map())
+
+    await processGeneralPrayerSendJob('job-1', 'r1')
+
+    const subjects = Object.fromEntries(
+      calls.enqueueMail.mock.calls.map(([args]) => [
+        args.message.to,
+        (args.message.payload as { title: string }).title,
+      ]),
+    )
+    // fi gets its translation; the empty locale asks for English, which does not
+    // exist here, so both it and sv fall back to Estonian.
+    expect(subjects).toEqual({
+      'u1@example.com': 'Niin kuin sade ja lumi',
+      'u2@example.com': 'Et su silmad oleksid lahti',
+      'u3@example.com': 'Et su silmad oleksid lahti',
+    })
+  })
+
+  it('gives an empty locale the English row when it exists', async () => {
+    calls.prayerRows.mockResolvedValue([
+      prayer(),
+      prayer({ id: 'gp-2-en', language_code: 'en   ', title: 'As the rain and snow' }),
+    ])
+    calls.activeUsers.mockResolvedValue([
+      { id: 'u2', name: 'U2', email: 'u2@example.com', locale: null },
+    ])
+    calls.prefs.mockResolvedValue(new Map())
+
+    await processGeneralPrayerSendJob('job-1', 'r1')
+
+    expect(calls.enqueueMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.objectContaining({ subject: 'As the rain and snow' }),
+      }),
+    )
+  })
+
+  it('pushes once per language row with that row copy', async () => {
+    calls.prayerRows.mockResolvedValue([
+      prayer(),
+      prayer({ id: 'gp-2-fi', language_code: 'fi   ', title: 'Niin kuin sade ja lumi' }),
+    ])
+    calls.activeUsers.mockResolvedValue([
+      { id: 'u1', name: 'U1', email: 'u1@example.com', locale: 'fi' },
+      { id: 'u2', name: 'U2', email: 'u2@example.com', locale: 'et' },
+    ])
+    calls.prefs.mockResolvedValue(new Map())
+
+    await processGeneralPrayerSendJob('job-1', 'r1')
+
+    const titles = calls.send.mock.calls.map(([targets]) => targets[0]?.title)
+    expect(titles).toEqual(['Niin kuin sade ja lumi', 'Et su silmad oleksid lahti'])
   })
 
   it('owns only its own channel legs: no church recipient/content reads', async () => {

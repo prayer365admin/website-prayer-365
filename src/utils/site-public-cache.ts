@@ -41,10 +41,10 @@ export const getCachedLoginExtras = unstable_cache(
  * daily prayer is published yet.
  */
 export const getCachedWelcomePublicData = unstable_cache(
-  async () => {
+  async (languageCode: string) => {
     const { dateISO } = todayInTallinn()
     const [dailyPrayer, prayer, memberCount] = await Promise.all([
-      getGeneralPrayerForDate({ dateISO })
+      getGeneralPrayerForDate({ dateISO, languageCode })
         .then((today) => today?.row ?? null)
         .catch(() => null),
       getLatestPlayableSitePrayer().catch(() => null),

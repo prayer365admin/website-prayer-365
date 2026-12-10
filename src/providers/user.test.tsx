@@ -308,7 +308,7 @@ describe('daily-prayer audience (D-GP-12)', () => {
       },
       orderBy: { id: 'asc' },
       take: 500,
-      select: { id: true, name: true, email: true },
+      select: { id: true, name: true, email: true, locale: true },
     })
   })
 })

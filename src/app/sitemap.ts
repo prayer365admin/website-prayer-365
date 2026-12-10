@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/config/site-brand'
 import { listPublicChurches } from '@/controller/mobile'
 import { listGeneralPrayerCycle } from '@/controller/general-prayer'
+import { GENERAL_PRAYER_FALLBACK_LANGUAGE } from '@/config/general-prayer'
 import { MobileChurchListQuerySchema } from '@/models/mobile'
 
 // Regenerated hourly; the church listing itself is cached for 60s underneath.
@@ -46,7 +47,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.7,
       },
     ]
-    const { cycle } = await listGeneralPrayerCycle()
+    const { cycle } = await listGeneralPrayerCycle({
+      languageCode: GENERAL_PRAYER_FALLBACK_LANGUAGE,
+    })
     for (const prayer of cycle) {
       generalPrayers.push({
         url: `${SITE_URL}/prayers/general/${prayer.slug}`,

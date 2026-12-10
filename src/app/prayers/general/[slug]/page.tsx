@@ -1,6 +1,7 @@
 import ContentsSiteGeneralPrayerDetail from '@/contents/site/general-prayer/detail'
 import { getGeneralPrayerBySlug } from '@/controller/general-prayer'
 import { todayInTallinn } from '@/utils/general-prayer-cycle'
+import { getSiteLocale } from '@/utils/site-locale'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
@@ -14,7 +15,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const prayer = await getGeneralPrayerBySlug({ slug }).catch(() => null)
+  const locale = await getSiteLocale()
+  const prayer = await getGeneralPrayerBySlug({ slug, languageCode: locale }).catch(() => null)
 
   return prayer
     ? {
@@ -31,7 +33,8 @@ export default async function GeneralPrayerDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const prayer = await getGeneralPrayerBySlug({ slug })
+  const locale = await getSiteLocale()
+  const prayer = await getGeneralPrayerBySlug({ slug, languageCode: locale })
   if (!prayer) notFound()
 
   // The label is the cycle day's send date (dd.MM.yyyy), never a weekday name.
@@ -39,5 +42,7 @@ export default async function GeneralPrayerDetailPage({
   const [year, month, day] = dateISO.split('-')
   const sentOn = `${day}.${month}.${year}`
 
-  return <ContentsSiteGeneralPrayerDetail prayer={prayer} sentOn={sentOn} />
+  return (
+    <ContentsSiteGeneralPrayerDetail prayer={prayer} sentOn={sentOn} requestedLanguage={locale} />
+  )
 }

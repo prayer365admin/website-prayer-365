@@ -8,17 +8,19 @@ import { nextSendAt, sequenceFor, todayInTallinn } from '@/utils/general-prayer-
 import { S3_PUBLIC_URL } from '@/providers/s3'
 import { GET_AVAILABLE_LANGUAGE_CODES } from '@/providers/church'
 import {
-  COUNT_ACTIVE_GENERAL_PRAYERS,
+  COUNT_ACTIVE_CYCLE_POSITIONS,
   CREATE_GENERAL_PRAYER,
+  GET_LATEST_GENERAL_PRAYER_POSITION,
   ENQUEUE_GENERAL_PRAYER_AUDIO_JOB,
   GET_GENERAL_PRAYER_BY_ID,
-  GET_GENERAL_PRAYER_BY_SEQUENCE,
-  GET_GENERAL_PRAYER_BY_SLUG,
   LIST_ACTIVE_GENERAL_PRAYERS,
   LIST_GENERAL_PRAYERS,
+  LIST_GENERAL_PRAYERS_AT_SEQUENCE,
+  LIST_GENERAL_PRAYERS_BY_SLUG,
   UPDATE_GENERAL_PRAYER,
   type GeneralPrayerRow,
 } from '@/providers/general-prayer'
+import { pickGeneralPrayerRow } from '@/utils/general-prayer-language'
 import type {
   GeneralPrayerCreate,
   GeneralPrayerListQuery,
@@ -38,7 +40,9 @@ import type {
  *
  * Rules that matter:
  *   - `sequence` is the cycle position and is fixed after create: the public
- *     slug and the daily send both derive from it.
+ *     slug and the daily send both derive from it. Every language version of one
+ *     prayer shares `sequence` and `slug`; readers pick their language and fall
+ *     back to Estonian (D-GP-11).
  *   - `body` is sanitised on WRITE (never trust the editor) and again on READ
  *     (rows can predate a sanitiser change).
  *   - a stale editor save is a 409, never a silent overwrite.
@@ -67,8 +71,11 @@ const sequenceTaken = () =>
     code: 409,
     error: 'CONFLICT',
     error_code: 'SEQUENCE_TAKEN',
-    details: 'Another general prayer already holds that cycle position.',
-    fields: { sequence: 'Already used.' },
+    details: 'A prayer in this language already holds that cycle position.',
+    fields: {
+      sequence: 'Already used for this language.',
+      languageCode: 'Already used at this position.',
+    },
   })
 
 const audioInProgress = () =>
@@ -177,14 +184,29 @@ export const listGeneralPrayers = async ({
   query,
 }: {
   query: GeneralPrayerListQuery
-}): Promise<{ result: GeneralPrayerOutput[]; total: number }> => {
-  const { result, total } = await LIST_GENERAL_PRAYERS({
-    page: query.page,
-    limit: query.limit,
-    search: query.search,
-    isActive: query.isActive,
-  })
-  return { result: result.map(toOutput), total }
+}): Promise<{
+  result: GeneralPrayerOutput[]
+  total: number
+  cycleLength: number
+  latest: { sequence: number; languages: string[] } | null
+  /** Today's cycle position, computed here: the anchor is server configuration the browser cannot read. */
+  today: { sequence: number; dateISO: string } | null
+}> => {
+  const [{ result, total }, cycleLength, latest] = await Promise.all([
+    LIST_GENERAL_PRAYERS({
+      page: query.page,
+      limit: query.limit,
+      search: query.search,
+      isActive: query.isActive,
+      languageCode: query.languageCode,
+      orderDirection: query.orderDirection,
+    }),
+    COUNT_ACTIVE_CYCLE_POSITIONS(),
+    GET_LATEST_GENERAL_PRAYER_POSITION(),
+  ])
+  const { dateISO } = todayInTallinn()
+  const today = cycleLength > 0 ? { sequence: sequenceFor(dateISO, cycleLength), dateISO } : null
+  return { result: result.map(toOutput), total, cycleLength, latest, today }
 }
 
 export const getGeneralPrayer = async ({
@@ -289,26 +311,35 @@ export const updateGeneralPrayer = async ({
   // this prayer already has the right voice.
   const bodyChanged = copy.body !== undefined && copy.body !== current.body
 
-  const row = await UPDATE_GENERAL_PRAYER({
-    generalPrayerId,
-    expectedVersion: input.version,
-    data: {
-      ...(copy.title !== undefined ? { title: copy.title } : {}),
-      ...(copy.introduction !== undefined ? { introduction: copy.introduction } : {}),
-      ...(copy.verse !== undefined ? { verse: copy.verse } : {}),
-      ...(copy.verseReference !== undefined ? { verse_reference: copy.verseReference } : {}),
-      ...(copy.liturgicalNote !== undefined ? { liturgical_note: copy.liturgicalNote } : {}),
-      ...(copy.references !== undefined ? { references: copy.references } : {}),
-      ...(copy.body !== undefined
-        ? {
-            body: copy.body,
-            ...(bodyChanged ? { audio_status: 'QUEUED' as const, last_error_code: null } : {}),
-          }
-        : {}),
-      ...(input.languageCode !== undefined ? { language_code: input.languageCode.trim() } : {}),
-      ...(input.isActive !== undefined ? { is_active: input.isActive } : {}),
-    },
-  })
+  let row: GeneralPrayerRow | null
+  try {
+    row = await UPDATE_GENERAL_PRAYER({
+      generalPrayerId,
+      expectedVersion: input.version,
+      data: {
+        ...(copy.title !== undefined ? { title: copy.title } : {}),
+        ...(copy.introduction !== undefined ? { introduction: copy.introduction } : {}),
+        ...(copy.verse !== undefined ? { verse: copy.verse } : {}),
+        ...(copy.verseReference !== undefined ? { verse_reference: copy.verseReference } : {}),
+        ...(copy.liturgicalNote !== undefined ? { liturgical_note: copy.liturgicalNote } : {}),
+        ...(copy.references !== undefined ? { references: copy.references } : {}),
+        ...(copy.body !== undefined
+          ? {
+              body: copy.body,
+              ...(bodyChanged ? { audio_status: 'QUEUED' as const, last_error_code: null } : {}),
+            }
+          : {}),
+        ...(input.languageCode !== undefined ? { language_code: input.languageCode.trim() } : {}),
+        ...(input.isActive !== undefined ? { is_active: input.isActive } : {}),
+      },
+    })
+  } catch (error) {
+    // A language change can collide with an existing translation at the position.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      throw sequenceTaken()
+    }
+    throw error
+  }
   if (!row) throw stale()
 
   if (bodyChanged) {
@@ -350,50 +381,79 @@ export const enqueueGeneralPrayerAudio = async ({
   return toOutput(updated ?? row)
 }
 
-/** Public detail by slug; an inactive prayer is not addressable. */
+/**
+ * Public detail by slug; an inactive prayer is not addressable. The slug is
+ * shared by every language version, so the reader's language picks the row and
+ * Estonian is the fallback.
+ */
 export const getGeneralPrayerBySlug = async ({
   slug,
+  languageCode,
 }: {
   slug: string
+  languageCode: string
 }): Promise<GeneralPrayerSiteOutput | null> => {
-  const row = await GET_GENERAL_PRAYER_BY_SLUG({ slug })
+  const rows = await LIST_GENERAL_PRAYERS_BY_SLUG({ slug })
+  const row = pickGeneralPrayerRow(rows, languageCode)
   return row ? toSiteOutput(row) : null
 }
 
-/** Cycle index: every active prayer in cycle order. */
-export const listGeneralPrayerCycle = async (): Promise<{
+/** Cycle index in cycle order, one entry per position, in the reader's language. */
+export const listGeneralPrayerCycle = async ({
+  languageCode,
+}: {
+  languageCode: string
+}): Promise<{
   cycle: GeneralPrayerSiteOutput[]
   todaySequence: number | null
 }> => {
   const rows = await LIST_ACTIVE_GENERAL_PRAYERS()
   if (rows.length === 0) return { cycle: [], todaySequence: null }
-  const { dateISO } = todayInTallinn()
-  return {
-    cycle: rows.map(toSiteOutput),
-    todaySequence: sequenceFor(dateISO, rows.length),
+
+  // Rows arrive sequence-sorted, so the Map keeps cycle order without a sort.
+  const bySequence = new Map<number, GeneralPrayerRow[]>()
+  for (const row of rows) {
+    const bucket = bySequence.get(row.sequence)
+    if (bucket) bucket.push(row)
+    else bySequence.set(row.sequence, [row])
   }
+
+  const cycle: GeneralPrayerSiteOutput[] = []
+  for (const bucket of Array.from(bySequence.values())) {
+    const picked = pickGeneralPrayerRow(bucket, languageCode)
+    if (picked) cycle.push(toSiteOutput(picked))
+  }
+  if (cycle.length === 0) return { cycle: [], todaySequence: null }
+
+  const { dateISO } = todayInTallinn()
+  return { cycle, todaySequence: sequenceFor(dateISO, cycle.length) }
 }
 
 /** The prayer the daily send delivers on `dateISO`, or null when the cycle is empty. */
 export const getGeneralPrayerForDate = async ({
   dateISO,
+  languageCode,
 }: {
   dateISO: string
+  languageCode: string
 }): Promise<{ row: GeneralPrayerSiteOutput; sequence: number } | null> => {
-  const count = await COUNT_ACTIVE_GENERAL_PRAYERS()
+  const count = await COUNT_ACTIVE_CYCLE_POSITIONS()
   if (count === 0) return null
   const sequence = sequenceFor(dateISO, count)
-  const row = await GET_GENERAL_PRAYER_BY_SEQUENCE({ sequence })
+  const rows = await LIST_GENERAL_PRAYERS_AT_SEQUENCE({ sequence })
+  const row = pickGeneralPrayerRow(rows, languageCode)
   return row ? { row: toSiteOutput(row), sequence } : null
 }
 
 /** Mobile contract payload for a date (GP-MOB-01). */
 export const getMobileGeneralPrayer = async ({
   dateISO,
+  languageCode,
 }: {
   dateISO: string
+  languageCode: string
 }): Promise<MobileGeneralPrayer | null> => {
-  const today = await getGeneralPrayerForDate({ dateISO })
+  const today = await getGeneralPrayerForDate({ dateISO, languageCode })
   if (!today) return null
   return {
     date: dateISO,
@@ -406,13 +466,16 @@ export const getMobileGeneralPrayer = async ({
 /** Mobile deep link from an older push/email (GP-MOB-02). */
 export const getMobileGeneralPrayerBySlug = async ({
   slug,
+  languageCode,
 }: {
   slug: string
+  languageCode: string
 }): Promise<MobileGeneralPrayer | null> => {
-  const row = await GET_GENERAL_PRAYER_BY_SLUG({ slug })
+  const rows = await LIST_GENERAL_PRAYERS_BY_SLUG({ slug })
+  const row = pickGeneralPrayerRow(rows, languageCode)
   if (!row) return null
   const { dateISO } = todayInTallinn()
-  const count = await COUNT_ACTIVE_GENERAL_PRAYERS()
+  const count = await COUNT_ACTIVE_CYCLE_POSITIONS()
   const sequence = count > 0 ? sequenceFor(dateISO, count) : row.sequence
   const site = toSiteOutput(row)
   return {

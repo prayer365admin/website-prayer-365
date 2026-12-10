@@ -12,10 +12,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
  */
 const m = vi.hoisted(() => ({
   GET_HOME: vi.fn(),
+  GET_ME_PROFILE: vi.fn(),
   getMobileGeneralPrayer: vi.fn(),
 }))
 
-vi.mock('@/providers/mobile', () => ({ GET_HOME: m.GET_HOME }))
+vi.mock('@/providers/mobile', () => ({
+  GET_HOME: m.GET_HOME,
+  GET_ME_PROFILE: m.GET_ME_PROFILE,
+}))
 // controller/mobile imports the login controller, which pulls next-auth (needs next/server).
 vi.mock('@/controller/authentication', () => ({ loginUser: vi.fn() }))
 vi.mock('@/controller/general-prayer', () => ({
@@ -47,6 +51,7 @@ describe('getHome featuredPrayer priority', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     m.getMobileGeneralPrayer.mockResolvedValue(null)
+    m.GET_ME_PROFILE.mockResolvedValue({ id: 'u1', locale: 'fi' })
   })
 
   it("leads with the selected church's own prayer, even when a followed church published later", async () => {

@@ -12,7 +12,12 @@ import {
   UPSERT_NOTIFICATION_DELIVERY,
 } from '@/providers/mobile'
 import { SEND_PUSH_BATCH } from '@/providers/push'
-import { GET_GENERAL_PRAYER_BY_ID } from '@/providers/general-prayer'
+import {
+  GET_GENERAL_PRAYER_BY_ID,
+  LIST_GENERAL_PRAYERS_AT_SEQUENCE,
+  type GeneralPrayerRow,
+} from '@/providers/general-prayer'
+import { pickGeneralPrayerRow, recipientLanguage } from '@/utils/general-prayer-language'
 import { SEND_CHUNK } from '@/config/general-prayer'
 import { todayInTallinn } from '@/utils/general-prayer-cycle'
 import { richTextFirstSentence, richTextToPlainText } from '@/utils/rich-text-plain'
@@ -25,6 +30,10 @@ import { logger } from '@/utils/logger'
  * One job per calendar date. The audience is active CUSTOMERS only
  * (`prayer_user`, no live staff grant — D-GP-12) minus `daily_prayer = false`
  * (D-GP-9, missing preference = ON).
+ *
+ * Language: the content is one row per language per cycle position. Each
+ * customer receives their `user.locale` row; an empty locale means English
+ * (D-GP-11), and a missing translation falls back to the Estonian row.
  *
  * Resumability (R5): each attempt handles at most SEND_CHUNK users and requeues
  * with a `cursor` in the payload while the audience has more. Every delivery is
@@ -123,16 +132,20 @@ export const processGeneralPrayerSendJob = async (
   const cursor = payload?.cursor
 
   const generalPrayerId = job.resource_id
-  const prayer = generalPrayerId ? await GET_GENERAL_PRAYER_BY_ID({ generalPrayerId }) : null
-  if (!prayer) {
+  const anchor = generalPrayerId ? await GET_GENERAL_PRAYER_BY_ID({ generalPrayerId }) : null
+  if (!anchor) {
     await MARK_JOB_STATE({ jobId: job.id, state: 'FAILED', errorCode: 'MISSING_CONTENT' })
     return 'failed'
   }
-  if (!prayer.is_active) {
+
+  // Every active language row at the job's cycle position: the per-customer
+  // language is resolved here, not at enqueue time.
+  const rows = await LIST_GENERAL_PRAYERS_AT_SEQUENCE({ sequence: anchor.sequence })
+  if (rows.length === 0) {
     // Content was retired between the sweep and the send: nothing goes out.
     logger.info('general_prayer_send_skipped_inactive', {
       job_id: job.id,
-      general_prayer_id: prayer.id,
+      general_prayer_id: anchor.id,
       date: dateISO,
     })
     await MARK_JOB_STATE({ jobId: job.id, state: 'SUCCEEDED', errorCode: 'PRAYER_INACTIVE' })
@@ -149,6 +162,28 @@ export const processGeneralPrayerSendJob = async (
   const prefMap = await GET_PREFERENCE_MAP_FOR_USERS({ userIds })
   const eligible = audience.filter((user) => prefMap.get(user.id)?.get(PREFERENCE_KEY) !== false)
 
+  // One delivery group per language row, so mail and push each carry their own copy.
+  const groups = new Map<string, { row: GeneralPrayerRow; users: typeof eligible }>()
+  let withoutLanguageRow = 0
+  for (const user of eligible) {
+    const row = pickGeneralPrayerRow(rows, recipientLanguage(user.locale))
+    if (!row) {
+      withoutLanguageRow += 1
+      continue
+    }
+    const group = groups.get(row.id)
+    if (group) group.users.push(user)
+    else groups.set(row.id, { row, users: [user] })
+  }
+  if (withoutLanguageRow > 0) {
+    // Only possible when the Estonian row is inactive and this language has none.
+    logger.info('general_prayer_send_no_language_row', {
+      job_id: job.id,
+      date: dateISO,
+      count: withoutLanguageRow,
+    })
+  }
+
   const baseUrl = mailOrigin()
   if (emailEnabled && !baseUrl) {
     // No origin means a mail full of relative links; fail loudly, never send junk.
@@ -156,50 +191,54 @@ export const processGeneralPrayerSendJob = async (
     await MARK_JOB_STATE({ jobId: job.id, state: 'FAILED', errorCode: 'MISSING_BASE_URL' })
     return 'failed'
   }
-  const ctaLink = `${baseUrl}/prayers/general/${prayer.slug}`
 
   try {
     if (emailEnabled) {
       // One idempotent enqueue per user per date; the outbox unique key absorbs retries.
-      for (const user of eligible) {
-        await ENQUEUE_MAIL_SEND({
-          dedupeKeySuffix: `${TRIGGER}:${dateISO}:${user.id}`,
-          skipDuplicates: true,
-          message: {
-            from: process.env.MAIL_FROM || 'info@example.com',
-            to: user.email,
-            subject: prayer.title,
-            template_name: EMAIL_TEMPLATE,
-            payload: {
-              customerName: user.name || user.email,
-              date: formatPrayerDate(dateISO),
-              title: prayer.title,
-              verse: prayer.verse ?? '',
-              verseReference: prayer.verse_reference ?? '',
-              body: richTextToPlainText(prayer.body),
-              bodyParagraphs: generalPrayerMailParagraphs(prayer.body),
-              ctaLink,
-              // The mail footer's "manage notifications" link. Session-gated page,
-              // built from BASE_URL: no token, nothing user-supplied in the URL.
-              preferencesLink: `${baseUrl}/customer/notifications`,
+      for (const { row, users } of Array.from(groups.values())) {
+        const ctaLink = `${baseUrl}/prayers/general/${row.slug}`
+        for (const user of users) {
+          await ENQUEUE_MAIL_SEND({
+            dedupeKeySuffix: `${TRIGGER}:${dateISO}:${user.id}`,
+            skipDuplicates: true,
+            message: {
+              from: process.env.MAIL_FROM || 'info@example.com',
+              to: user.email,
+              subject: row.title,
+              template_name: EMAIL_TEMPLATE,
+              payload: {
+                customerName: user.name || user.email,
+                date: formatPrayerDate(dateISO),
+                title: row.title,
+                verse: row.verse ?? '',
+                verseReference: row.verse_reference ?? '',
+                body: richTextToPlainText(row.body),
+                bodyParagraphs: generalPrayerMailParagraphs(row.body),
+                ctaLink,
+                // The mail footer's "manage notifications" link. Session-gated page,
+                // built from BASE_URL: no token, nothing user-supplied in the URL.
+                preferencesLink: `${baseUrl}/customer/notifications`,
+              },
+              baseUrl,
             },
-            baseUrl,
-          },
-        })
+          })
+        }
       }
     }
 
     if (pushEnabled) {
-      const outcome = await sendPushLeg({
-        job,
-        ruleId: rule.id,
-        dedupeKey: job.dedupe_key,
-        userIds: eligible.map((user) => user.id),
-        title: prayer.title,
-        body: pushBody({ verse: prayer.verse, body: prayer.body }),
-        data: { type: TRIGGER, slug: prayer.slug, date: dateISO },
-      })
-      if (outcome !== 'succeeded') return outcome
+      for (const { row, users } of Array.from(groups.values())) {
+        const outcome = await sendPushLeg({
+          job,
+          ruleId: rule.id,
+          dedupeKey: job.dedupe_key,
+          userIds: users.map((user) => user.id),
+          title: row.title,
+          body: pushBody({ verse: row.verse, body: row.body }),
+          data: { type: TRIGGER, slug: row.slug, date: dateISO },
+        })
+        if (outcome !== 'succeeded') return outcome
+      }
     }
 
     // More audience behind the cursor: hand the rest to the next attempt.

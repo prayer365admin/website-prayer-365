@@ -711,8 +711,10 @@ Table privacy_jobs {
 
 Table general_prayers {
   id String [pk]
-  slug String [unique, not null, note: 'Stable public URL key, e.g. "paivapalve-1". Generated once, never edited.']
-  sequence Int [unique, not null, note: 'Cycle position, 1..N (N = the number of active general prayers).']
+  slug String [not null, note: 'Public URL key shared by every language version of a cycle position, e.g. "paivapalve-1".
+Generated once, never edited; one URL per position, readers pick their language.']
+  sequence Int [not null, note: 'Cycle position, 1..N (N = the number of distinct active positions).
+Shared by the language versions (translations) of one prayer.']
   title String [not null]
   introduction String
   body String [not null, note: 'Sanitised rich text (sanitize-prayer-rich-text). Never raw editor HTML.']
@@ -733,6 +735,11 @@ Table general_prayers {
   version Int [not null, default: 1]
   created_at DateTime [default: `now()`, not null]
   updated_at DateTime
+
+  indexes {
+    (sequence, language_code) [unique]
+    (slug, language_code) [unique]
+  }
 }
 
 Table role_permission {

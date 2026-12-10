@@ -571,7 +571,7 @@ export const LIST_ACTIVE_CUSTOMERS = ({
 }: {
   cursor?: string
   limit: number
-}): Promise<{ id: string; name: string; email: string }[]> =>
+}): Promise<{ id: string; name: string; email: string; locale: string | null }[]> =>
   db.user.findMany({
     where: {
       ...ACTIVE_CUSTOMER_WHERE,
@@ -580,5 +580,6 @@ export const LIST_ACTIVE_CUSTOMERS = ({
     },
     orderBy: { id: 'asc' },
     take: limit,
-    select: { id: true, name: true, email: true },
+    // `locale` is the customer's default language: the daily prayer mail follows it.
+    select: { id: true, name: true, email: true, locale: true },
   })

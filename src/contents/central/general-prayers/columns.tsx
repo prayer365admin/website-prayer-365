@@ -29,32 +29,78 @@ const updatedAtFormat = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 })
 
+/**
+ * Rows arrive sorted by cycle position, so the language versions of one prayer
+ * are neighbours. The first row of a run owns the merged "No." cell and spans
+ * the run; the others hide theirs. A run cut by the page edge simply starts
+ * again on the next page.
+ */
+const positionRowSpan = (rows: readonly GeneralPrayerRow[], index: number) => {
+  if (index > 0 && rows[index - 1].sequence === rows[index].sequence) return 0
+  let span = 1
+  while (index + span < rows.length && rows[index + span].sequence === rows[index].sequence) {
+    span += 1
+  }
+  return span
+}
+
+/** Alternate shading per position, so one prayer's translations read as one block. */
+export const generalPrayerRowClassName = (
+  rows: readonly GeneralPrayerRow[],
+  record: GeneralPrayerRow,
+  index: number,
+) => {
+  const first = index === 0 || rows[index - 1].sequence !== record.sequence
+  // Group index = how many position changes precede this row.
+  let group = 0
+  for (let i = 1; i <= index; i += 1) {
+    if (rows[i].sequence !== rows[i - 1].sequence) group += 1
+  }
+  return [
+    // Explicit on both shades: antd tints the whole sorted column ("No.") grey,
+    // which would otherwise only be hidden on the shaded groups.
+    group % 2 === 1 ? '[&>td]:!bg-[#fafbfc]' : '[&>td]:!bg-white',
+    first && index > 0 ? '[&>td]:!border-t [&>td]:!border-t-[#dfe3ea]' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
 export const GeneralPrayerColumns = ({
-  page,
-  pageSize,
+  rows,
   onOpen,
+  orderDirection,
 }: {
-  page: number
-  pageSize: number
+  rows: readonly GeneralPrayerRow[]
   onOpen: (generalPrayerId: string) => void
+  orderDirection: 'asc' | 'desc'
 }): TableProps<GeneralPrayerRow>['columns'] => [
   {
     key: 'sequence',
     title: 'No.',
-    width: 1,
-    render: (_value, _record, index) => (
-      <span className="font-semibold text-neutral-700">{(page - 1) * pageSize + index + 1}</span>
+    width: 64,
+    // Server-side sort by cycle position; the table only shows the arrow.
+    sorter: true,
+    sortOrder: orderDirection === 'asc' ? 'ascend' : 'descend',
+    sortDirections: ['ascend', 'descend', 'ascend'],
+    onCell: (_record, index) => ({ rowSpan: positionRowSpan(rows, index ?? 0) }),
+    render: (_value, record) => (
+      <span className="text-base font-semibold tabular-nums text-primary-900">
+        {record.sequence}
+      </span>
     ),
   },
   {
     key: 'title',
     title: 'Title',
+    width: 420,
     render: (_value, record) => (
       <span className="font-bold text-neutral-900">
         <Link
-          className="text-inherit hover:underline"
+          className="line-clamp-2 break-words whitespace-normal text-inherit hover:underline"
           href={`/dashboard/central/general-prayers/${record.id}`}
           onClick={() => onOpen(record.id)}
+          title={record.title}
         >
           {record.title}
         </Link>
@@ -64,7 +110,7 @@ export const GeneralPrayerColumns = ({
   {
     key: 'language',
     title: 'Language',
-    width: 90,
+    width: 100,
     render: (_value, record) => (
       <span className="whitespace-nowrap uppercase">{record.languageCode}</span>
     ),
@@ -113,6 +159,7 @@ export const GeneralPrayerColumns = ({
     key: 'actions',
     title: 'Actions',
     width: 100,
+    fixed: 'right',
     ...ADDITIONAL_COLUMN_CONFIG,
     render: (_value, record) => (
       <Tooltip title="Edit prayer">

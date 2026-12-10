@@ -71,7 +71,13 @@ describe('GET /admin/central/general-prayers', () => {
   })
 
   it('marks the authenticated list uncacheable', async () => {
-    vi.mocked(listGeneralPrayers).mockResolvedValue({ result: [], total: 0 })
+    vi.mocked(listGeneralPrayers).mockResolvedValue({
+      result: [],
+      total: 0,
+      cycleLength: 37,
+      latest: { sequence: 37, languages: ['en', 'et'] },
+      today: { sequence: 18, dateISO: '2026-12-09' },
+    })
     const response = await GET(
       new NextRequest('http://localhost/api/v1/admin/central/general-prayers'),
     )
@@ -79,16 +85,59 @@ describe('GET /admin/central/general-prayers', () => {
   })
 
   it('returns the paginated list envelope', async () => {
-    vi.mocked(listGeneralPrayers).mockResolvedValue({ result: [], total: 0 })
+    vi.mocked(listGeneralPrayers).mockResolvedValue({
+      result: [],
+      total: 0,
+      cycleLength: 37,
+      latest: { sequence: 37, languages: ['en', 'et'] },
+      today: { sequence: 18, dateISO: '2026-12-09' },
+    })
     const response = await GET(
       new NextRequest(
-        'http://localhost/api/v1/admin/central/general-prayers?page=2&limit=5&isActive=true&search=palve',
+        'http://localhost/api/v1/admin/central/general-prayers?page=2&limit=5&isActive=true&search=palve&languageCode=fi',
       ),
     )
     expect(response.status).toBe(200)
-    expect(await response.json()).toMatchObject({ success: true, total: 0, page: 2, limit: 5 })
+    expect(await response.json()).toMatchObject({
+      success: true,
+      total: 0,
+      page: 2,
+      limit: 5,
+      cycleLength: 37,
+      latest: { sequence: 37, languages: ['en', 'et'] },
+      today: { sequence: 18, dateISO: '2026-12-09' },
+    })
     expect(listGeneralPrayers).toHaveBeenCalledWith({
-      query: expect.objectContaining({ page: 2, limit: 5, isActive: true, search: 'palve' }),
+      query: expect.objectContaining({
+        page: 2,
+        limit: 5,
+        isActive: true,
+        search: 'palve',
+        languageCode: 'fi',
+      }),
+    })
+  })
+})
+
+describe('GET /admin/central/general-prayers sorting', () => {
+  it('sorts by cycle position ascending by default and descending on request', async () => {
+    vi.mocked(listGeneralPrayers).mockResolvedValue({
+      result: [],
+      total: 0,
+      cycleLength: 37,
+      latest: { sequence: 37, languages: ['en', 'et'] },
+      today: { sequence: 18, dateISO: '2026-12-09' },
+    })
+    await GET(new NextRequest('http://localhost/api/v1/admin/central/general-prayers'))
+    expect(listGeneralPrayers).toHaveBeenLastCalledWith({
+      query: expect.objectContaining({ orderDirection: 'asc' }),
+    })
+
+    await GET(
+      new NextRequest('http://localhost/api/v1/admin/central/general-prayers?orderDirection=desc'),
+    )
+    expect(listGeneralPrayers).toHaveBeenLastCalledWith({
+      query: expect.objectContaining({ orderDirection: 'desc' }),
     })
   })
 })

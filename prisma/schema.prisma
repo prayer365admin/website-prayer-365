@@ -984,10 +984,12 @@ model PrivacyJob {
 
 model GeneralPrayer {
   id                  String      @id @default(uuid(7))
-  /// Stable public URL key, e.g. "paivapalve-1". Generated once, never edited.
-  slug                String      @unique
-  /// Cycle position, 1..N (N = the number of active general prayers).
-  sequence            Int         @unique
+  /// Public URL key shared by every language version of a cycle position, e.g. "paivapalve-1".
+  /// Generated once, never edited; one URL per position, readers pick their language.
+  slug                String
+  /// Cycle position, 1..N (N = the number of distinct active positions).
+  /// Shared by the language versions (translations) of one prayer.
+  sequence            Int
   title               String
   introduction        String?
   /// Sanitised rich text (sanitize-prayer-rich-text). Never raw editor HTML.
@@ -1010,6 +1012,8 @@ model GeneralPrayer {
   created_at          DateTime    @default(now())
   updated_at          DateTime?   @updatedAt
 
+  @@unique([sequence, language_code])
+  @@unique([slug, language_code])
   @@index([is_active, sequence])
   @@map("general_prayers")
 }

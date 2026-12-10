@@ -1,5 +1,8 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
+import { SITE_LOCALES } from '@/config/site-locale'
+import { GENERAL_PRAYER_FALLBACK_LANGUAGE } from '@/config/general-prayer'
+import { validate } from '@/utils/validate'
 import { GeneralError } from '@/utils/general-error'
 import { noStore, ok, httpError } from '@/utils/response'
 import { registerPath } from '@/utils/openapi'
@@ -18,17 +21,29 @@ registerPath({
   path: '/mobile/general-prayers/:slug',
   method: 'get',
   summary: 'Platform daily prayer by slug (deep-link landing)',
-  request: { params: [{ name: 'slug', in: 'path', schema: z.string() }] },
+  request: {
+    params: [
+      { name: 'slug', in: 'path', schema: z.string() },
+      { name: 'lang', in: 'query', required: false, schema: z.enum(SITE_LOCALES) },
+    ],
+  },
   responses: [
     { status: 200, description: 'Prayer payload', schema: MobileGeneralPrayerSchema },
     { status: 404, description: 'Slug unknown or inactive' },
   ],
 })
 
-export async function GET(_req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params
-    const result = await getMobileGeneralPrayerBySlug({ slug })
+    const { lang } = validate(
+      z.object({ lang: z.enum(SITE_LOCALES).optional() }),
+      Object.fromEntries(req.nextUrl.searchParams),
+    )
+    const result = await getMobileGeneralPrayerBySlug({
+      slug,
+      languageCode: lang ?? GENERAL_PRAYER_FALLBACK_LANGUAGE,
+    })
     if (!result) {
       throw new GeneralError({
         code: 404,

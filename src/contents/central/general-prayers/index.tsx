@@ -2,30 +2,17 @@
 
 import AddButton from '@/components/common/add-button'
 import SearchInput from '@/components/common/search-input'
-import {
-  useCreateGeneralPrayer,
-  useGeneralPrayerActiveCount,
-  useGeneralPrayers,
-} from '@/hooks/data/general-prayer'
+import { useCreateGeneralPrayer, useGeneralPrayers } from '@/hooks/data/general-prayer'
 import { useUrlPagination } from '@/hooks/ui/url-pagination'
 import type { GeneralPrayerCreate } from '@/models/general-prayer'
-import { sequenceFor, todayInTallinn } from '@/utils/general-prayer-cycle'
 import { CloseOutlined } from '@ant-design/icons'
-import {
-  Alert,
-  ConfigProvider,
-  Drawer,
-  Form,
-  Input,
-  InputNumber,
-  Select,
-  Table,
-  Typography,
-} from 'antd'
+import { Alert, ConfigProvider, Drawer, Form, Input, InputNumber, Select, Table } from 'antd'
 import { useRouter } from 'next/navigation'
-import { useMemo, useState } from 'react'
-import { GeneralPrayerColumns } from './columns'
+import { useState } from 'react'
+import { GeneralPrayerColumns, generalPrayerRowClassName } from './columns'
 import GeneralPrayerBodyField from './body-field'
+import CyclePositionHelp from './cycle-position-help'
+import { useGeneralPrayerLanguageOptions } from './language-options'
 
 const STATUS_OPTIONS = [
   { value: 'true', label: 'Active' },
@@ -46,36 +33,58 @@ export default function ContentsCentralGeneralPrayers() {
   const router = useRouter()
   const [search, setSearch] = useState<string | undefined>('')
   const [isActive, setIsActive] = useState<'true' | 'false' | undefined>()
+  const [languageCode, setLanguageCode] = useState<string | undefined>()
+  const [orderDirection, setOrderDirection] = useState<'asc' | 'desc'>('asc')
   const { page, pageSize, setPage, setPageSize } = useUrlPagination()
   const [createOpen, setCreateOpen] = useState(false)
   const [form] = Form.useForm<CreateValues>()
 
-  const { data, total, loading, error } = useGeneralPrayers({
+  const {
+    data,
+    total,
+    latest,
+    today: todaySequence,
+    loading,
+    error,
+  } = useGeneralPrayers({
     page,
     limit: pageSize,
     search: search || undefined,
     isActive: isActive === undefined ? undefined : isActive === 'true',
+    languageCode,
+    orderDirection,
   })
   const { onCreate, loading: creating } = useCreateGeneralPrayer()
+  const languageOptions = useGeneralPrayerLanguageOptions()
 
   /*
-   * GP-UI-06: the header line must match what the send job resolves — one
-   * prayer per day cycling over the ACTIVE rows in sequence order, so the
-   * count is the dedicated active count, never the table's filtered total.
+   * GP-UI-06: the header line must match what the send job resolves, so the
+   * server computes it (anchor and cycle length are server configuration); it is
+   * never derived from the table's filtered total or in the browser.
    */
-  const activeCount = useGeneralPrayerActiveCount()
-  const todaySequence = useMemo(() => {
-    if (activeCount < 1) return null
-    const { dateISO } = todayInTallinn()
-    return { dateISO, sequence: sequenceFor(dateISO, activeCount) }
-  }, [activeCount])
   const todayTitle = todaySequence
     ? data.find((row) => row.sequence === todaySequence.sequence)?.title
     : undefined
 
+  const watchedSequence = Form.useWatch('sequence', form)
+
+  // Default to appending a new prayer; the admin switches to "another language" in one click.
   const openCreate = () => {
     form.resetFields()
+    form.setFieldsValue({ sequence: (latest?.sequence ?? 0) + 1 })
     setCreateOpen(true)
+  }
+
+  const pickCyclePosition = (choice: 'next' | 'same') => {
+    if (choice === 'next') {
+      form.setFieldsValue({ sequence: (latest?.sequence ?? 0) + 1 })
+      return
+    }
+    if (!latest) return
+    form.setFieldsValue({ sequence: latest.sequence })
+    // Adding a translation: land on a language the position does not have yet.
+    const free = languageOptions.find((option) => !latest.languages.includes(option.value))
+    if (free) form.setFieldsValue({ languageCode: free.value })
   }
 
   const submitCreate = async (values: CreateValues) => {
@@ -110,8 +119,8 @@ export default function ContentsCentralGeneralPrayers() {
           General Prayers
         </h1>
         <p className="text-sm font-normal text-neutral-600 m-0 leading-normal">
-          Platform daily prayers. One is sent to everyone at 07:00 Europe/Tallinn, cycling through
-          the active prayers.
+          Platform daily prayers. One is sent to every customer at 07:00 Europe/Tallinn in their
+          default language, cycling through the active prayers.
         </p>
         {todaySequence && (
           <p className="text-[13px] font-semibold text-primary-700 m-0">
@@ -159,17 +168,32 @@ export default function ContentsCentralGeneralPrayers() {
               value={isActive}
             />
           </div>
+          <div className="w-[160px]">
+            <Select
+              allowClear
+              aria-label="Filter language"
+              className="w-full"
+              onChange={(value) => {
+                setLanguageCode(value)
+                setPage(1)
+              }}
+              options={languageOptions}
+              placeholder="All Languages"
+              value={languageCode}
+            />
+          </div>
         </div>
 
         <div className="flex-1 min-h-0 [&_.ant-pagination]:px-4">
           <Table
             columns={GeneralPrayerColumns({
-              page,
-              pageSize,
+              rows: data,
+              orderDirection,
               onOpen: (id) => router.push(`/dashboard/central/general-prayers/${id}`),
             })}
             dataSource={data}
             loading={loading}
+            rowClassName={(record, index) => generalPrayerRowClassName(data, record, index)}
             locale={{
               emptyText: (
                 <div className="py-10 text-sm text-neutral-500 max-w-md mx-auto leading-relaxed">
@@ -178,7 +202,10 @@ export default function ContentsCentralGeneralPrayers() {
                 </div>
               ),
             }}
-            onChange={(pagination) => {
+            onChange={(pagination, _filters, sorter) => {
+              if (!Array.isArray(sorter) && sorter.order) {
+                setOrderDirection(sorter.order === 'ascend' ? 'asc' : 'desc')
+              }
               if (pagination.current) setPage(pagination.current)
               if (pagination.pageSize) setPageSize(pagination.pageSize)
             }}
@@ -225,11 +252,14 @@ export default function ContentsCentralGeneralPrayers() {
             layout="vertical"
             onFinish={submitCreate}
           >
-            <Typography.Paragraph className="!text-neutral-600" type="secondary">
-              The cycle position is permanent: the public URL and the daily send both derive from
-              it. The prayer becomes position {total + 1} in a cycle of the active prayers.
-            </Typography.Paragraph>
             <Form.Item<CreateValues>
+              extra={
+                <CyclePositionHelp
+                  latest={latest}
+                  onPick={pickCyclePosition}
+                  value={watchedSequence}
+                />
+              }
               label="Cycle position"
               name="sequence"
               rules={[{ required: true, message: 'Cycle position is required.' }]}
@@ -274,11 +304,7 @@ export default function ContentsCentralGeneralPrayers() {
               name="languageCode"
               rules={[{ required: true, message: 'Content language is required.' }]}
             >
-              <Select
-                aria-label="Content language"
-                className="!w-40"
-                options={[{ value: 'et', label: 'et — Estonian' }]}
-              />
+              <Select aria-label="Content language" className="!w-40" options={languageOptions} />
             </Form.Item>
             <button className="hidden" type="submit" aria-hidden="true" />
           </Form>

@@ -4,6 +4,8 @@ import BoxContainer from '@/components/container/boxed'
 import RichTextContent from '@/components/common/rich-text-content'
 import GeneralPrayerAudio from '@/components/site/prayer/general-prayer-audio'
 import { useSiteI18n } from '@/i18n/site-i18n'
+import { useRefreshOnLocaleChange } from '@/i18n/use-refresh-on-locale-change'
+import type { SiteLocale } from '@/config/site-locale'
 import { GeneralPrayerSiteOutput } from '@/models/general-prayer'
 import Link from 'next/link'
 import { readingMinutes } from '@/utils/prayer-duration'
@@ -16,16 +18,24 @@ const prayerDurationMinutesFor = (prayer: GeneralPrayerSiteOutput) =>
     ? Math.max(1, Math.ceil(prayer.durationSeconds / 60))
     : readingMinutes(prayer.body)
 
-/** Platform daily prayer reader (GP-SITE-02). Estonian content, translated chrome, no church block. */
+/**
+ * Platform daily prayer reader (GP-SITE-02). The prayer text follows the website
+ * language (Estonian when that translation is missing), the chrome is translated,
+ * and there is no church block.
+ */
 export default function GeneralPrayerDetail({
   prayer,
   sentOn,
+  requestedLanguage,
 }: {
   prayer: GeneralPrayerSiteOutput
   /** The day's send date (`dd.MM.yyyy`), never a weekday label. */
   sentOn: string
+  /** The website language this render used; a switch refreshes the server content. */
+  requestedLanguage: SiteLocale
 }) {
   const { t } = useSiteI18n()
+  useRefreshOnLocaleChange(requestedLanguage)
   const readingClass = 'text-base max-w-[68ch]'
   // Audio-ready rows show real duration; text-only rows keep the reading estimate.
   const minutes = prayerDurationMinutesFor(prayer)
@@ -75,7 +85,9 @@ export default function GeneralPrayerDetail({
               <p className="mt-2 text-sm text-neutral-600">{prayer.references}</p>
             </div>
           )}
-          <p className="mt-6 text-xs text-neutral-500">{t('generalPrayerContentLanguage')}</p>
+          {prayer.languageCode !== requestedLanguage && (
+            <p className="mt-6 text-xs text-neutral-500">{t('generalPrayerContentLanguage')}</p>
+          )}
         </div>
       </article>
 

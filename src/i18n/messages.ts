@@ -732,6 +732,7 @@ export const SITE_MESSAGES = {
     profileVerifiedBadge: 'Verified',
     profileFullName: 'Full Legal or Baptismal Name',
     profilePreferredLanguage: 'Preferred Liturgical Language',
+    profileLanguageEmailHint: 'Your daily prayer email arrives in this language.',
     profileReflectionsHeading: 'Spiritual Reflections & Calling',
     profileScriptureHeading: 'Anchoring Scripture Passages',
     profileScriptureQuote:
@@ -1641,6 +1642,7 @@ export const SITE_MESSAGES = {
     profileVerifiedBadge: 'Kinnitatud',
     profileFullName: 'Täielik nimi või ristimisnimi',
     profilePreferredLanguage: 'Eelistatud liturgiline keel',
+    profileLanguageEmailHint: 'Päevapalve e-kiri saabub selles keeles.',
     profileReflectionsHeading: 'Vaimulikud mõtisklused ja kutsumus',
     profileScriptureHeading: 'Kinnitavad pühakirjakohad',
     profileScriptureQuote:
@@ -2553,6 +2555,7 @@ export const SITE_MESSAGES = {
     profileVerifiedBadge: 'Verifierad',
     profileFullName: 'Fullständigt juridiskt eller dopnamn',
     profilePreferredLanguage: 'Föredraget liturgiskt språk',
+    profileLanguageEmailHint: 'Dagens bön kommer med e-post på det här språket.',
     profileReflectionsHeading: 'Andliga reflektioner och kall',
     profileScriptureHeading: 'Förankrande skriftställen',
     profileScriptureQuote:
@@ -3466,6 +3469,7 @@ export const SITE_MESSAGES = {
     profileVerifiedBadge: 'Vahvistettu',
     profileFullName: 'Koko virallinen tai kastenimi',
     profilePreferredLanguage: 'Ensisijainen liturginen kieli',
+    profileLanguageEmailHint: 'Päivän rukous tulee sähköpostiisi tällä kielellä.',
     profileReflectionsHeading: 'Hengelliset mietiskelyt ja kutsumus',
     profileScriptureHeading: 'Ankkuroivat raamatunkohdat',
     profileScriptureQuote:

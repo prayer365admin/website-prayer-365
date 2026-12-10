@@ -4,13 +4,13 @@ import AudioWavePlayer from '@/components/common/audio-wave-player'
 import SiteButton from '@/components/common/button'
 import RichTextContent from '@/components/common/rich-text-content'
 import { useAccessPermission } from '@/hooks/data/access-permission'
-import { useLanguages } from '@/hooks/data/central'
 import {
   useEnqueueGeneralPrayerAudio,
   useGeneralPrayer,
   useGeneralPrayerAudioAccess,
   useUpdateGeneralPrayer,
 } from '@/hooks/data/general-prayer'
+import { useGeneralPrayerLanguageOptions } from '../language-options'
 import type { GeneralPrayerOutput, GeneralPrayerUpdate } from '@/models/general-prayer'
 import { Alert, AlertProps, Form, Input, Select, Skeleton, Spin, Switch } from 'antd'
 import { ReactNode, useEffect, useMemo, useState } from 'react'
@@ -102,19 +102,7 @@ export default function ContentsCentralGeneralPrayerEditor({
 
   // The API accepts only ENABLED registry codes (`GET_AVAILABLE_LANGUAGE_CODES`),
   // so the options come from the language registry instead of a fixed list.
-  const { data: languages } = useLanguages()
-  const languageOptions = useMemo(() => {
-    const enabled = (languages ?? []).filter((row) => row.enabled)
-    const options = enabled.map((row) => ({
-      value: row.code.trim(),
-      label: `${row.code.trim()} — ${row.name}`,
-    }))
-    const current = prayer?.languageCode?.trim()
-    if (current && !options.some((option) => option.value === current)) {
-      options.unshift({ value: current, label: current })
-    }
-    return options
-  }, [languages, prayer?.languageCode])
+  const languageOptions = useGeneralPrayerLanguageOptions(prayer?.languageCode)
 
   // The admin player needs a short-lived URL: the DTO carries only audioAssetId.
   const { data: audioAccess, loading: audioAccessLoading } = useGeneralPrayerAudioAccess(

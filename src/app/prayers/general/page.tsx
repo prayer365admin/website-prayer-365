@@ -1,5 +1,6 @@
 import ContentsSiteGeneralPrayerCycle from '@/contents/site/general-prayer'
 import { listGeneralPrayerCycle } from '@/controller/general-prayer'
+import { getSiteLocale } from '@/utils/site-locale'
 import type { Metadata } from 'next'
 
 // Public platform daily-prayer cycle (D-GP-7): no requiredWebAuth, crawlable.
@@ -13,11 +14,20 @@ export const metadata: Metadata = {
 }
 
 export default async function GeneralPrayerCyclePage() {
+  const locale = await getSiteLocale()
   // A DB-less build (container image, CI preview) renders the empty message, not a crash.
-  const { cycle, todaySequence } = await listGeneralPrayerCycle().catch(() => ({
-    cycle: [],
-    todaySequence: null,
-  }))
+  const { cycle, todaySequence } = await listGeneralPrayerCycle({ languageCode: locale }).catch(
+    () => ({
+      cycle: [],
+      todaySequence: null,
+    }),
+  )
 
-  return <ContentsSiteGeneralPrayerCycle cycle={cycle} todaySequence={todaySequence} />
+  return (
+    <ContentsSiteGeneralPrayerCycle
+      cycle={cycle}
+      todaySequence={todaySequence}
+      requestedLanguage={locale}
+    />
+  )
 }

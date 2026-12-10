@@ -2,6 +2,7 @@
 
 import { seedGeneralPrayers } from '../../prisma/seeds/general-prayer'
 import { db } from '../utils/db-connection'
+import { COUNT_ACTIVE_CYCLE_POSITIONS } from '../providers/general-prayer'
 
 /*
  * Narrow production seed for the platform daily prayer (general prayer cycle).
@@ -10,14 +11,15 @@ import { db } from '../utils/db-connection'
  * media — and must never run against the client database. This script touches
  * only two things:
  *
- *   1. `general_prayers`: the 10 cycle rows (upsert by `sequence`, so re-running
- *      refreshes copy and never duplicates a day).
+ *   1. `general_prayers`: one row per language per cycle position, upserted by
+ *      `(sequence, language_code)`, so re-running refreshes copy and never
+ *      duplicates a day or a translation.
  *   2. the `general_prayer` notification rule: the send job fails with
  *      `MISSING_RULE` when the row is absent, and stops silently when `enabled`
  *      is false. The client asked for push AND email on this trigger.
  *
- *   bun src/script/seed-general-prayers.ts            # read-only: report + plan
- *   bun src/script/seed-general-prayers.ts --apply    # upsert rows + rule
+ *   bun src/script/seed-general-prayer.ts            # read-only: report + plan
+ *   bun src/script/seed-general-prayer.ts --apply    # upsert rows + rule
  */
 
 const APPLY = process.argv.includes('--apply')
@@ -32,11 +34,23 @@ const report = async () => {
   })()
   const rows = await db.generalPrayer.count()
   const active = await db.generalPrayer.count({ where: { is_active: true } })
+  const byLanguage = await db.generalPrayer.groupBy({
+    by: ['language_code'],
+    _count: { _all: true },
+  })
+  const positions = await COUNT_ACTIVE_CYCLE_POSITIONS()
   const rule = await db.notificationRule.findUnique({ where: { type: 'general_prayer' } })
   const legacy = await db.notificationRule.findUnique({ where: { type: 'daily_prayer' } })
 
   console.log(`target      : ${host}`)
   console.log(`general     : ${rows} row(s), ${active} active`)
+  console.log(
+    `languages   : ${byLanguage
+      .map((row) => `${row.language_code.trim()}=${row._count._all}`)
+      .sort()
+      .join(' ')}`,
+  )
+  console.log(`positions   : ${positions}`)
   console.log(
     `rule        : ${
       rule

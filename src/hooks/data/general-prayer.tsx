@@ -84,61 +84,77 @@ const useGeneralPrayerNotifications = () => {
   return { notification, mutationError }
 }
 
+export interface LatestGeneralPrayerPosition {
+  sequence: number
+  languages: string[]
+}
+
 export interface GeneralPrayerListOptions {
   page?: number
   limit?: number
   search?: string
   isActive?: boolean
+  languageCode?: string
+  orderDirection?: 'asc' | 'desc'
   enableFetch?: boolean
 }
 
 export const useGeneralPrayers = (options: GeneralPrayerListOptions = {}) => {
-  const { page = 1, limit = 10, search, isActive, enableFetch = true } = options
+  const {
+    page = 1,
+    limit = 10,
+    search,
+    isActive,
+    languageCode,
+    orderDirection = 'asc',
+    enableFetch = true,
+  } = options
   const { data: session } = useSession()
   const userId = session?.user.user_id ?? null
 
   const { data, isLoading, error } = useQuery({
     queryKey: [
       ...generalPrayerKeys.lists(userId),
-      { page, limit, search: search ?? '', isActive: isActive ?? null },
+      {
+        page,
+        limit,
+        search: search ?? '',
+        isActive: isActive ?? null,
+        languageCode: languageCode ?? null,
+        orderDirection,
+      },
     ],
     queryFn: async () => {
       const params = new URLSearchParams({ page: String(page), limit: String(limit) })
       if (search?.trim()) params.set('search', search.trim())
       if (isActive !== undefined) params.set('isActive', String(isActive))
+      if (languageCode) params.set('languageCode', languageCode)
+      params.set('orderDirection', orderDirection)
       const response = await axios.get(generalPrayersUrl, { params })
       return {
         result: response.data.result as GeneralPrayerOutput[],
         total: response.data.total as number,
+        cycleLength: (response.data.cycleLength as number | undefined) ?? 0,
+        latest: (response.data.latest as LatestGeneralPrayerPosition | null | undefined) ?? null,
+        today:
+          (response.data.today as { sequence: number; dateISO: string } | null | undefined) ?? null,
       }
     },
     enabled: enableFetch,
   })
 
-  return { data: data?.result ?? [], total: data?.total ?? 0, loading: isLoading, error }
-}
-
-/**
- * Count of ACTIVE prayers — exactly what the daily send job cycles over
- * (GP-UI-06). The list endpoint's `isActive=true` filter gives it as `total`,
- * so no extra route is needed.
- */
-export const useGeneralPrayerActiveCount = (enableFetch = true) => {
-  const { data: session } = useSession()
-  const userId = session?.user.user_id ?? null
-
-  const { data } = useQuery({
-    queryKey: [...generalPrayerKeys.lists(userId), 'active-count'],
-    queryFn: async () => {
-      const response = await axios.get(generalPrayersUrl, {
-        params: { page: 1, limit: 1, isActive: 'true' },
-      })
-      return response.data.total as number
-    },
-    enabled: enableFetch,
-  })
-
-  return data ?? 0
+  return {
+    data: data?.result ?? [],
+    total: data?.total ?? 0,
+    // Distinct active cycle positions: what the daily send cycles over (GP-UI-06).
+    cycleLength: data?.cycleLength ?? 0,
+    // Highest cycle position with any row, and the languages it already has.
+    latest: data?.latest ?? null,
+    // Today's cycle position as the server resolves it (anchor + cycle length).
+    today: data?.today ?? null,
+    loading: isLoading,
+    error,
+  }
 }
 
 export const useGeneralPrayer = (

@@ -20,7 +20,7 @@ describe('Welcome landing page (welcome-landing)', () => {
   it('renders all sections and fallbacks when prayer and memberCount are absent', () => {
     renderWithProviders(
       <SiteI18nProvider initialLocale="en">
-        <ContentsSiteWelcome memberCount={null} prayer={null} />
+        <ContentsSiteWelcome memberCount={null} prayer={null} requestedLanguage="en" />
       </SiteI18nProvider>,
     )
 
@@ -113,7 +113,7 @@ describe('Welcome landing page (welcome-landing)', () => {
 
     renderWithProviders(
       <SiteI18nProvider initialLocale="en">
-        <ContentsSiteWelcome memberCount={42100} prayer={mockPrayer} />
+        <ContentsSiteWelcome memberCount={42100} prayer={mockPrayer} requestedLanguage="en" />
       </SiteI18nProvider>,
     )
 
@@ -134,7 +134,7 @@ describe('Welcome landing page (welcome-landing)', () => {
   it('renders the translated copy for the active locale', () => {
     renderWithProviders(
       <SiteI18nProvider initialLocale="et">
-        <ContentsSiteWelcome memberCount={null} prayer={null} />
+        <ContentsSiteWelcome memberCount={null} prayer={null} requestedLanguage="et" />
       </SiteI18nProvider>,
     )
 
@@ -152,7 +152,7 @@ describe('Welcome landing page (welcome-landing)', () => {
   it('switches language in place without a page reload', () => {
     renderWithProviders(
       <SiteI18nProvider initialLocale="en">
-        <ContentsSiteWelcome memberCount={null} prayer={null} />
+        <ContentsSiteWelcome memberCount={null} prayer={null} requestedLanguage="en" />
         <SwitchTo locale="sv" />
       </SiteI18nProvider>,
     )

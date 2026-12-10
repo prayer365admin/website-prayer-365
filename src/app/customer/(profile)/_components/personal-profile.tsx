@@ -234,7 +234,11 @@ export default function PersonalProfile({
               >
                 <Input autoComplete="name" maxLength={200} />
               </Form.Item>
-              <Form.Item label={t('profilePreferredLanguage')} name="locale">
+              <Form.Item
+                extra={t('profileLanguageEmailHint')}
+                label={t('profilePreferredLanguage')}
+                name="locale"
+              >
                 <Select
                   options={SITE_LOCALES.map((code) => ({
                     value: code,

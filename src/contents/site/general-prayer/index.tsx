@@ -3,6 +3,8 @@
 import BoxContainer from '@/components/container/boxed'
 import MaskIcon from '@/components/site/mask-icon'
 import { useSiteI18n } from '@/i18n/site-i18n'
+import { useRefreshOnLocaleChange } from '@/i18n/use-refresh-on-locale-change'
+import type { SiteLocale } from '@/config/site-locale'
 import { GeneralPrayerSiteOutput } from '@/models/general-prayer'
 import Link from 'next/link'
 import { readingMinutes } from '@/utils/prayer-duration'
@@ -14,11 +16,15 @@ const card = 'rounded-2xl bg-white shadow-[0_8px_30px_rgba(24,74,140,0.08)]'
 export default function GeneralPrayerCycle({
   cycle,
   todaySequence,
+  requestedLanguage,
 }: {
   cycle: GeneralPrayerSiteOutput[]
   todaySequence: number | null
+  /** The website language this render used; a switch refreshes the server content. */
+  requestedLanguage: SiteLocale
 }) {
   const { t } = useSiteI18n()
+  useRefreshOnLocaleChange(requestedLanguage)
 
   return (
     <BoxContainer containerClassName="flex flex-col gap-6 py-6 md:gap-8 md:py-8">
