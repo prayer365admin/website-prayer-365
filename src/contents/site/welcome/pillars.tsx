@@ -111,7 +111,7 @@ export default function WelcomePillars() {
         >
           <div className="relative h-64 sm:h-72 w-full overflow-hidden">
             <Image
-              alt={t('welcomeBalticParishAlt')}
+              alt={t('welcomeParishSanctuaryAlt')}
               className="object-cover"
               fill
               sizes="(max-width: 1024px) 100vw, 360px"
