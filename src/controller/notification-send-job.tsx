@@ -150,6 +150,7 @@ export const processNotificationSendJob = async (
               churchName: content.churchName,
               body: content.body,
               ctaLink,
+              preferencesLink: `${baseUrl}/customer/notifications`,
             },
             baseUrl,
           },

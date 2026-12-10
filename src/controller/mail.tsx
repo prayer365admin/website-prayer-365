@@ -6,6 +6,7 @@ import fs from 'fs'
 import { GeneralError } from '@/utils/general-error'
 import dayjs from 'dayjs'
 import { sendMailRequest } from '@/models/send-mail'
+import { htmlToPlainText } from '@/utils/html-to-text'
 
 const mailEnv = (() => {
   if (!process.env.MAIL_CREDENTIALS) return process.env
@@ -132,11 +133,19 @@ export default async function sendMail(request: sendMailRequest) {
   const mailTemplate = hbs.compile(mailFile)
   const mailContent = mailTemplate(dataParse)
 
+  const origin = (baseUrl || process.env.BASE_URL || '').replace(/\/$/, '')
+
   const mailOptions: SendMailOptions = {
     from: from,
     to: to,
     subject: subject,
     html: template_name && mailContent,
+    // The design stays; this is the part a text-only client or spam filter reads.
+    text: htmlToPlainText(mailContent),
+    replyTo: process.env.MAIL_REPLY_TO || 'info@prayer365.eu',
+    // No List-Unsubscribe-Post: one-click (RFC 8058) needs a POST target and the
+    // settings page is sign-in gated, so only the plain link is advertised.
+    headers: origin ? { 'List-Unsubscribe': `<${origin}/customer/notifications>` } : undefined,
     attachments: attachment && attachment,
   }
 

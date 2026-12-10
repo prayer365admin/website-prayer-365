@@ -23,6 +23,7 @@ import {
   GET_USERS,
   LIST_ACTIVE_CUSTOMERS,
 } from './user'
+import { NOT_TEST_EMAIL } from '@/utils/mail-audience'
 
 const payload = {
   email: 'maria@example.com',
@@ -287,6 +288,7 @@ describe('daily-prayer audience (D-GP-12)', () => {
     expect(where.roleAssignments).toEqual({
       none: { revoked_at: null, role: { is: { name: { not: 'prayer_user' } } } },
     })
+    expect(where.NOT).toEqual(NOT_TEST_EMAIL)
     expect(where.id).toBeUndefined()
   })
 
@@ -301,6 +303,7 @@ describe('daily-prayer audience (D-GP-12)', () => {
         roleAssignments: {
           none: { revoked_at: null, role: { is: { name: { not: 'prayer_user' } } } },
         },
+        NOT: NOT_TEST_EMAIL,
         id: { gt: 'u0007' },
       },
       orderBy: { id: 'asc' },

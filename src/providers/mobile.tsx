@@ -2,6 +2,7 @@ import { EventCategory, Prisma, RequestKind } from '@prisma/client'
 import { unstable_cache } from 'next/cache'
 import { db } from '@/utils/db-connection'
 import { ACTIVE_CUSTOMER_WHERE } from '@/utils/customer-role'
+import { NOT_TEST_EMAIL } from '@/utils/mail-audience'
 import { withDbRetry } from '@/utils/db-resilience'
 import { GeneralError } from '@/utils/general-error'
 import { auditPayload } from '@/utils/audit'
@@ -1593,7 +1594,7 @@ export const GET_NOTIFICATION_RECIPIENTS = async ({ churchId }: { churchId: stri
     where: {
       church_id: churchId,
       OR: [{ is_main: true }, { is_followed: true }],
-      user: ACTIVE_CUSTOMER_WHERE,
+      user: { ...ACTIVE_CUSTOMER_WHERE, NOT: NOT_TEST_EMAIL },
     },
     select: { user_id: true, user: { select: { email: true, name: true } } },
   })

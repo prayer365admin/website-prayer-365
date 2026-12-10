@@ -147,6 +147,7 @@ describe('notification.send worker', () => {
           churchName: 'C',
           body: 'Title',
           ctaLink: '/churches/c',
+          preferencesLink: '/customer/notifications',
         },
         baseUrl: '',
       },

@@ -11,6 +11,7 @@ import {
   CUSTOMER_ROLE,
   isCustomerRole,
 } from '@/utils/customer-role'
+import { NOT_TEST_EMAIL } from '@/utils/mail-audience'
 import { ADMINISTRATOR_ROLE } from '@/utils/constant'
 import { S3_PUBLIC_URL } from '@/providers/s3'
 import { MOBILE_NOTIFICATION_TYPES } from '@/models/mobile'
@@ -572,7 +573,11 @@ export const LIST_ACTIVE_CUSTOMERS = ({
   limit: number
 }): Promise<{ id: string; name: string; email: string }[]> =>
   db.user.findMany({
-    where: { ...ACTIVE_CUSTOMER_WHERE, ...(cursor ? { id: { gt: cursor } } : {}) },
+    where: {
+      ...ACTIVE_CUSTOMER_WHERE,
+      NOT: NOT_TEST_EMAIL,
+      ...(cursor ? { id: { gt: cursor } } : {}),
+    },
     orderBy: { id: 'asc' },
     take: limit,
     select: { id: true, name: true, email: true },

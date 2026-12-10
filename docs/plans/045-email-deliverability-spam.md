@@ -42,7 +42,7 @@ say execute, or name a line to change.
 | --- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | T1  | Skip addresses that can never receive mail             | Daily prayer and church notice lists → demo accounts with fake addresses are queued on every send and bounce. | Same lists → those addresses are never queued; 3 cases pass.                      |
 | T2  | Turn a designed email into readable plain text         | Every email → design only, so a client that blocks pictures shows an empty mail.                              | Same email → text sits beside the design; 6 cases pass.                           |
-| T3  | Add the unsubscribe and reply lines to the email       | Every email → no unsubscribe line in the header, and replies go to a dead address.                            | Same email → one unsubscribe line plus Reply-To info@prayer365.eu; 5 cases pass.  |
+| T3  | Add the unsubscribe and reply lines to the email       | Every email → no unsubscribe line in the header, and replies go to a dead address.                            | Same email → one unsubscribe line plus Reply-To info@prayer365.eu; 4 cases pass.  |
 | T4  | Say unsubscribe in the footer of the two prayer emails | Daily prayer footer → points at settings without ever saying unsubscribe.                                     | Same footer → plain "unsubscribe or change" wording and a working link.           |
 | T5  | Shrink the logo inside every email                     | Email logo → a 1.2 MB picture on a 58 px slot, downloaded on every open.                                      | Same slot → 20 KB version, and all seven emails point at it.                      |
 | T6  | Run the gates                                          | Nothing measured after the edits → no proof the suite still passes.                                           | Same suite → typecheck 0, lint 0, every case green, numbers written into the log. |
@@ -53,10 +53,10 @@ say execute, or name a line to change.
 | --- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- | -------------- | ---- |
 | T1  | Test addresses never enter a bulk send             | `src/utils/mail-audience.ts`, `src/utils/mail-audience.test.ts`, `src/providers/user.tsx`, `src/providers/mobile.tsx`                                  | 3 cases pass                                | —              | yes  |
 | T2  | A plain-text twin for every email                  | `src/utils/html-to-text.ts`, `src/utils/html-to-text.test.ts`                                                                                          | 6 cases pass                                | —              | yes  |
-| T3  | Text part, unsubscribe header and reply address    | `src/controller/mail.tsx`, `src/models/send-mail.tsx`, `src/controller/mail.test.ts`                                                                   | 5 new cases pass                            | T2             | yes  |
+| T3  | Text part, unsubscribe header and reply address    | `src/controller/mail.tsx`, `src/controller/mail.test.ts`                                                                                               | 4 new cases pass                            | T2             | yes  |
 | T4  | Unsubscribe wording and link in the prayer footers | `public/templates/mail/notification-prayer.html`, `public/templates/mail/notification-general-prayer.html`, `src/controller/notification-send-job.tsx` | 1 case passes, template renders             | T3             | —    |
 | T5  | A light email logo                                 | `public/images/logo-email.png`, 7 templates under `public/templates/mail/`                                                                             | file under 40 KB, 7 hits                    | —              | —    |
-| T6  | Green gates with measured numbers                  | —                                                                                                                                                      | 410 files / 3008 cases, typecheck 0, lint 0 | T1 T2 T3 T4 T5 | yes  |
+| T6  | Green gates with measured numbers                  | —                                                                                                                                                      | 422 files / 3074 cases, typecheck 0, lint 0 | T1 T2 T3 T4 T5 | yes  |
 
 ## Header
 
@@ -129,16 +129,16 @@ flowchart LR
 
 ## Test coverage
 
-| File                                            | Cases | Covers                                                                                                              |
-| ----------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------- |
-| `src/utils/mail-audience.test.ts`               | 3     | list contents, Prisma fragment shape, no mutation of the shared condition                                           |
-| `src/utils/html-to-text.test.ts`                | 6     | style block dropped, `<br>` becomes a line, entities decoded, spaces collapsed, empty input, blank-line collapse    |
-| `src/controller/mail.test.ts`                   | +5    | text part present, header present, header absent without an origin, reply address default, `MAIL_REPLY_TO` override |
-| `src/providers/user.test.tsx`                   | +1    | where clause carries the NOT filter                                                                                 |
-| `src/providers/mobile.test.tsx`                 | +1    | church notice recipients carry the NOT filter                                                                       |
-| `src/controller/notification-send-job.test.tsx` | +1    | payload carries the settings link                                                                                   |
+| File                                            | Cases       | Covers                                                                                                              |
+| ----------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| `src/utils/mail-audience.test.ts`               | 3           | list contents, Prisma fragment shape, no mutation of the shared condition                                           |
+| `src/utils/html-to-text.test.ts`                | 6           | style block dropped, `<br>` becomes a line, entities decoded, spaces collapsed, empty input, blank-line collapse    |
+| `src/controller/mail.test.ts`                   | +4          | text part present, header present, header absent without an origin, reply address default, `MAIL_REPLY_TO` override |
+| `src/providers/user.test.tsx`                   | +1          | where clause carries the NOT filter                                                                                 |
+| `src/providers/mobile.test.tsx`                 | +1          | church notice recipients carry the NOT filter                                                                       |
+| `src/controller/notification-send-job.test.tsx` | 0 (updated) | existing payload case now asserts `preferencesLink`                                                                 |
 
-Predicted end state: ≈ 410 files / ≈ 3008 cases (baseline 408 / 2991, plus 2 files and 17 cases).
+Measured end state: 422 files / 3074 cases (baseline 408 / 2991 on 2026-12-03; this plan adds 2 files / 15 cases, the rest is work landed since).
 
 ## SonarQube / repo compliance
 
@@ -325,42 +325,31 @@ describe('htmlToPlainText', () => {
 
 **Objective:** the mailer sends the plain-text twin beside the design, adds one unsubscribe line and a reply address that reaches a human.
 
-**Files:** `src/controller/mail.tsx`, `src/models/send-mail.tsx`, `src/controller/mail.test.ts`
+**Files:** `src/controller/mail.tsx`, `src/controller/mail.test.ts`
 
-Step 1 — `src/models/send-mail.tsx`: one optional field so a caller can override the link.
-
-```ts
-  /** Overrides the default notification-settings link in the unsubscribe header. */
-  unsubscribeUrl?: string
-```
-
-Step 2 — `src/controller/mail.tsx`: import the helper and build the options.
+Step 1 — `src/controller/mail.tsx`: import the helper and build the options.
 
 ```ts
 import { htmlToPlainText } from '@/utils/html-to-text'
 // ...
-const origin = (baseUrl ?? process.env.BASE_URL ?? '').replace(/\/$/, '')
-const unsubscribeUrl =
-  request.unsubscribeUrl ??
-  process.env.MAIL_UNSUBSCRIBE_URL ??
-  (origin ? `${origin}/customer/notifications` : undefined)
+const origin = (baseUrl || process.env.BASE_URL || '').replace(/\/$/, '')
 
 const mailOptions: SendMailOptions = {
   from,
   to,
   subject,
   html: template_name && mailContent,
-  // The design stays; this is the fallback part a text-only client reads.
+  // The design stays; this is the part a text-only client or spam filter reads.
   text: htmlToPlainText(mailContent),
   replyTo: process.env.MAIL_REPLY_TO || 'info@prayer365.eu',
-  // No List-Unsubscribe-Post: one-click (RFC 8058) requires a POST target and
-  // the settings page is sign-in gated, so only the plain link is advertised.
-  headers: unsubscribeUrl ? { 'List-Unsubscribe': `<${unsubscribeUrl}>` } : undefined,
+  // No List-Unsubscribe-Post: one-click (RFC 8058) needs a POST target and the
+  // settings page is sign-in gated, so only the plain link is advertised.
+  headers: origin ? { 'List-Unsubscribe': `<${origin}/customer/notifications>` } : undefined,
   attachments: attachment && attachment,
 }
 ```
 
-Step 3 — `src/controller/mail.test.ts`: five cases. Reset the module per case so the cached transport rebuilds, point the mocked `sendMail` at the real `notification-prayer` template, then read the captured options.
+Step 2 — `src/controller/mail.test.ts`: four cases. Reset the module per case so the cached transport rebuilds, point the mocked `sendMail` at the real `notification-prayer` template, then read the captured options.
 
 ```ts
 const send = vi.fn()
@@ -379,17 +368,17 @@ await sendMail({
   baseUrl: 'https://www.prayer365.eu',
 })
 
-expect(send.mock.calls[0][0].text).toContain('A new prayer is waiting')
+expect(send.mock.calls[0][0].text).toContain('St Mary')
 expect(send.mock.calls[0][0].headers).toEqual({
   'List-Unsubscribe': '<https://www.prayer365.eu/customer/notifications>',
 })
 expect(send.mock.calls[0][0].replyTo).toBe('info@prayer365.eu')
 ```
 
-Cases: text present; header present; header absent when there is no origin and no env; `MAIL_REPLY_TO` override; `unsubscribeUrl` request override.
+Cases: text present; header present; header absent when there is no origin and no env; `MAIL_REPLY_TO` override.
 
 **Verify:** `bun run test src/controller/mail.test.ts`
-**Expected:** 5 new cases pass, the transport cases still pass
+**Expected:** 4 new cases pass, the transport cases still pass
 
 ## Task 4 — Unsubscribe wording and link in the prayer footers
 
@@ -470,21 +459,21 @@ bun run typecheck && bun run lint && bun run test
 Step 2 — write the real numbers into the Execution log row of T6 (files, cases, timestamp).
 
 **Verify:** `bun run typecheck && bun run lint && bun run test 2>&1 | tail -6`
-**Expected:** typecheck exit 0, lint exit 0, ≈ 410 files / ≈ 3008 cases passed
+**Expected:** typecheck exit 0, lint exit 0, 422 files / 3074 cases passed
 
 ## Verification matrix
 
-| #   | Command                                                      | Expected                                               |
-| --- | ------------------------------------------------------------ | ------------------------------------------------------ |
-| 1   | `bun run test src/utils/mail-audience.test.ts`               | 3 cases pass                                           |
-| 2   | `bun run test src/utils/html-to-text.test.ts`                | 6 cases pass                                           |
-| 3   | `bun run test src/controller/mail.test.ts`                   | 5 new cases pass                                       |
-| 4   | `bun run test src/controller/notification-send-job.test.tsx` | 1 new case passes                                      |
-| 5   | `grep -c 'logo-email.png' public/templates/mail/*.html`      | 1 per file, 7 files                                    |
-| 6   | `bun run typecheck`                                          | exit 0                                                 |
-| 7   | `bun run lint`                                               | exit 0, no warnings                                    |
-| 8   | `bun run test`                                               | ≈ 410 files / ≈ 3008 cases passed — step 8 is the gate |
-| 9   | prod read after the worker redeploy: newest `mail.send` rows | no `@example.com` recipient among them                 |
+| #   | Command                                                      | Expected                                           |
+| --- | ------------------------------------------------------------ | -------------------------------------------------- |
+| 1   | `bun run test src/utils/mail-audience.test.ts`               | 3 cases pass                                       |
+| 2   | `bun run test src/utils/html-to-text.test.ts`                | 6 cases pass                                       |
+| 3   | `bun run test src/controller/mail.test.ts`                   | 4 new cases pass                                   |
+| 4   | `bun run test src/controller/notification-send-job.test.tsx` | existing payload case green                        |
+| 5   | `grep -c 'logo-email.png' public/templates/mail/*.html`      | 1 per file, 7 files                                |
+| 6   | `bun run typecheck`                                          | exit 0                                             |
+| 7   | `bun run lint`                                               | exit 0, no warnings                                |
+| 8   | `bun run test`                                               | 422 files / 3074 cases passed — step 8 is the gate |
+| 9   | prod read after the worker redeploy: newest `mail.send` rows | no `@example.com` recipient among them             |
 
 ## Acceptance checklist
 
@@ -532,17 +521,22 @@ Step 2 — write the real numbers into the Execution log row of T6 (files, cases
 
 ## Execution log
 
-| T#  | Status  | Evidence |
-| --- | ------- | -------- |
-| T1  | pending | —        |
-| T2  | pending | —        |
-| T3  | pending | —        |
-| T4  | pending | —        |
-| T5  | pending | —        |
-| T6  | pending | —        |
+| T#  | Status | Evidence                                                                                                                                                                                                                                                       |
+| --- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1  | done   | `src/utils/mail-audience.ts` + its 3 cases; `NOT_TEST_EMAIL` spread into `LIST_ACTIVE_CUSTOMERS` (also filters donation reminders) and `GET_NOTIFICATION_RECIPIENTS`; `user.test.tsx` (2 cases) and `mobile.test.tsx` (1 case) green — 101/101 in the 3 suites |
+| T2  | done   | `src/utils/html-to-text.ts` + 6 cases green. Body copied from the plan, with one correction: the plan's blank-line filter kept one empty line, so it is `filter((line) => line.length > 0)` to satisfy "collapses blank lines"                                 |
+| T3  | done   | `mail.tsx` sends `text`, `replyTo`, `List-Unsubscribe`; 4 cases green, `mail.test.ts` 13/13. `unsubscribeUrl` request field cut: `mail-send-job.tsx` rebuilds the request from a fixed field list, so it would never reach the mailer                          |
+| T4  | done   | `preferencesLink` added to the notification payload; both prayer footers say "Unsubscribe or change which emails you get"; render check on `notification-general-prayer.html` shows the line, no `<` and no `{{`; 3 job suites 40/40                           |
+| T5  | done   | `magick … -resize 116x116 -strip` → `public/images/logo-email.png`, 18 426 B (116x114); 1 hit in each of the 7 templates, 0 hits for `logo.png`                                                                                                                |
+| T6  | done   | `bun run typecheck` exit 0 · `bun run lint` exit 0 · `bun run test` 422 files / 3074 tests passed (2026-12-09 12:05)                                                                                                                                           |
 
-Baseline before the first edit: typecheck 0 · lint 0 · 408 files / 2991 tests (2026-12-03 22:19).
+Baseline before the first edit: typecheck 0 · lint 0 · 408 files / 2991 tests (2026-12-03 22:19). After the edits: typecheck 0 · lint 0 · 422 files / 3074 tests (2026-12-09 12:05). The 14 files / 83 cases above the old baseline are mostly work that landed between the two runs; this plan contributes 2 files and 15 cases.
 
 ## Execution notes (discovered while executing)
 
-_(empty until the plan is executed)_
+_Executed 2026-12-09, steps in plan order._
+
+- The plan's `html-to-text` filter was wrong: `(line, index, all) => line.length > 0 || all[index - 1] !== ''` keeps the first empty line of a run, so `<p>a</p><p></p><p></p><p>b</p>` produced `a\n\nb`. It is now `filter((line) => line.length > 0)`.
+- `src/models/send-mail.tsx` is untouched: `sendMail` reconstructs the request in `mail-send-job.tsx`, so a request-level unsubscribe override would be dropped before the mailer.
+- Linux tooling used: `magick` (not `sips`), GNU `sed -i` (no `''` suffix).
+- `public/templates/mail/default.html` (296 B, no logo) stays without a logo reference, as before.

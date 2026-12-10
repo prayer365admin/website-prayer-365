@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /*
  * The mailer picks its transport from MAIL_PROVIDER. These tests lock the provider
@@ -150,5 +150,76 @@ describe('provider precedence', () => {
       SES: { sesClient: expect.anything(), SendEmailCommand: sendEmailCommand },
     })
     vi.unstubAllEnvs()
+  })
+})
+
+describe('sendMail message', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    createTransport.mockClear()
+  })
+
+  const request = {
+    from: 'noreply@prayer365.eu',
+    to: 'maria@example.org',
+    subject: 'Daily prayer',
+    template_name: 'notification-prayer',
+    payload: {
+      churchName: 'St Mary',
+      customerName: 'Maria',
+      body: 'Peace',
+      ctaLink: 'https://www.prayer365.eu',
+    },
+    baseUrl: 'https://www.prayer365.eu',
+  }
+
+  const loadSendMail = async () => {
+    vi.resetModules()
+    vi.stubEnv('MAIL_PROVIDER', 'mailtrap')
+    const send = vi.fn()
+    createTransport.mockReturnValueOnce({ sendMail: send } as never)
+    const { default: sendMail } = await import('@/controller/mail')
+    return { sendMail, send }
+  }
+
+  it('sends a text twin of the design, with the HTML kept', async () => {
+    const { sendMail, send } = await loadSendMail()
+
+    await sendMail(request)
+
+    const message = send.mock.calls[0][0]
+    expect(message.text).toContain('St Mary')
+    expect(message.text).not.toContain('<')
+    expect(message.html).toContain('<')
+  })
+
+  it('advertises the settings page in List-Unsubscribe', async () => {
+    const { sendMail, send } = await loadSendMail()
+
+    await sendMail(request)
+
+    expect(send.mock.calls[0][0].headers).toEqual({
+      'List-Unsubscribe': '<https://www.prayer365.eu/customer/notifications>',
+    })
+  })
+
+  it('omits the header when no origin is configured', async () => {
+    const { sendMail, send } = await loadSendMail()
+    vi.stubEnv('BASE_URL', '')
+
+    await sendMail({ ...request, baseUrl: undefined })
+
+    expect(send.mock.calls[0][0].headers).toBeUndefined()
+  })
+
+  it('replies to a human address, overridable', async () => {
+    const { sendMail, send } = await loadSendMail()
+
+    await sendMail(request)
+    expect(send.mock.calls[0][0].replyTo).toBe('info@prayer365.eu')
+
+    vi.stubEnv('MAIL_REPLY_TO', 'help@prayer365.eu')
+    await sendMail(request)
+    expect(send.mock.calls[1][0].replyTo).toBe('help@prayer365.eu')
   })
 })

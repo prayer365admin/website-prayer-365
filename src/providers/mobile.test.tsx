@@ -44,7 +44,9 @@ import {
   COUNT_RECENT_USER_REQUESTS,
   CREATE_USER_REQUEST,
   GET_USER_REQUEST_ACK,
+  GET_NOTIFICATION_RECIPIENTS,
 } from './mobile'
+import { NOT_TEST_EMAIL } from '@/utils/mail-audience'
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -1925,5 +1927,17 @@ describe('GET_CHECK_IN_TODAY — per-user status for the church-local day', () =
     await expect(GET_CHECK_IN_TODAY({ churchId: 'nope', userId: 'u1' })).rejects.toMatchObject({
       code: 404,
     })
+  })
+})
+
+describe('GET_NOTIFICATION_RECIPIENTS', () => {
+  it('skips demo and placeholder addresses in the audience filter', async () => {
+    db.userChurch.findMany.mockResolvedValueOnce([])
+
+    await GET_NOTIFICATION_RECIPIENTS({ churchId: 'c1' })
+
+    const where = db.userChurch.findMany.mock.calls[0][0].where
+    expect(where.user.NOT).toEqual(NOT_TEST_EMAIL)
+    expect(where.user.status).toBe('active')
   })
 })
