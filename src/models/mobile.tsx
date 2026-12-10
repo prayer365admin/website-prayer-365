@@ -183,6 +183,8 @@ export const MobileMeSchema = z.object({
   locale: z.string().nullable(),
   profilePicture: z.string().nullable(),
   mainChurchId: z.string().nullable(),
+  churchSetupCompletedAt: z.string().nullable().optional(),
+  localeSetupCompletedAt: z.string().nullable().optional(),
 })
 
 export type MobileMe = z.infer<typeof MobileMeSchema>

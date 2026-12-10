@@ -170,6 +170,8 @@ export const getMe = async ({ userId }: { userId: string }): Promise<MobileMe> =
     locale: me.locale,
     profilePicture: me.profilePicture,
     mainChurchId: me.mainChurchId,
+    churchSetupCompletedAt: me.churchSetupCompletedAt?.toISOString() ?? null,
+    localeSetupCompletedAt: me.localeSetupCompletedAt?.toISOString() ?? null,
   }
 }
 
@@ -197,6 +199,8 @@ export const patchMe = async ({
     mainChurchId: data.mainChurchId,
     profilePicture,
   })
+  // The update may have just filled a setup step: read the stamps back.
+  const updated = await GET_ME_PROFILE({ userId })
   return {
     id: existing.id,
     email: existing.email,
@@ -204,6 +208,8 @@ export const patchMe = async ({
     locale: data.locale === undefined ? existing.locale : data.locale,
     profilePicture,
     mainChurchId: mainChurchId ?? null,
+    churchSetupCompletedAt: updated?.churchSetupCompletedAt?.toISOString() ?? null,
+    localeSetupCompletedAt: updated?.localeSetupCompletedAt?.toISOString() ?? null,
   }
 }
 
