@@ -47,6 +47,30 @@ describe('PersonalProfile', () => {
     expect(screen.queryByText('Ministry involvement will be available soon.')).toBeNull()
   })
 
+  it('warns when the stored main church is no longer available', () => {
+    renderWithProviders(
+      <SiteI18nProvider initialLocale="en">
+        <PersonalProfile emailVerified initialMe={me} mainChurchMissing />
+      </SiteI18nProvider>,
+    )
+
+    expect(screen.getByText('Main church not found')).toBeTruthy()
+    expect(
+      screen.getByText(
+        'Your selected main church is no longer available. Choose another main church to continue.',
+      ),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('link', { name: 'Choose another main church' }).getAttribute('href'),
+    ).toBe('/customer/church-affiliations')
+  })
+
+  it('shows no church warning while the main church is still available', () => {
+    renderProfile()
+
+    expect(screen.queryByText('Main church not found')).toBeNull()
+  })
+
   it('does not show a verification badge for an unverified email', () => {
     renderWithProviders(
       <SiteI18nProvider initialLocale="en">

@@ -757,6 +757,10 @@ export const SITE_MESSAGES = {
     profileNoPrimarySelected: 'No primary parish selected',
     profileSelectPrimaryHint: 'Open the parish list to choose your primary parish.',
     profileSelectPrimary: 'Select Primary Parish',
+    profileMainChurchMissingTitle: 'Main church not found',
+    profileMainChurchMissingBody:
+      'Your selected main church is no longer available. Choose another main church to continue.',
+    profileSelectAnotherPrimary: 'Choose another main church',
     profileFollowedSubtitle: 'Receive bulletins, livestream notices & prayer chains',
     profileLocationUnavailable: 'Location unavailable',
     profileSetPrimaryAria: 'Set {church} as primary parish',
@@ -1663,6 +1667,10 @@ export const SITE_MESSAGES = {
     profileNoPrimarySelected: 'Peakogudust ei ole valitud',
     profileSelectPrimaryHint: 'Ava koguduste nimekiri, et valida oma peakogudus.',
     profileSelectPrimary: 'Vali peakogudus',
+    profileMainChurchMissingTitle: 'Peakogudust ei leitud',
+    profileMainChurchMissingBody:
+      'Valitud peakogudus ei ole enam saadaval. Jätkamiseks vali uus peakogudus.',
+    profileSelectAnotherPrimary: 'Vali uus peakogudus',
     profileFollowedSubtitle: 'Saad teadaandeid, otseülekandeid ja palveahelaid',
     profileLocationUnavailable: 'Asukoht pole saadaval',
     profileSetPrimaryAria: 'Määra {church} peakoguduseks',
@@ -2571,6 +2579,10 @@ export const SITE_MESSAGES = {
     profileNoPrimarySelected: 'Ingen huvudsaklig församling vald',
     profileSelectPrimaryHint: 'Öppna församlingslistan för att välja din huvudsakliga församling.',
     profileSelectPrimary: 'Välj huvudsaklig församling',
+    profileMainChurchMissingTitle: 'Huvudförsamlingen hittades inte',
+    profileMainChurchMissingBody:
+      'Din valda huvudförsamling är inte längre tillgänglig. Välj en annan huvudförsamling för att fortsätta.',
+    profileSelectAnotherPrimary: 'Välj en annan huvudförsamling',
     profileFollowedSubtitle: 'Få bulletiner, livesändningsaviseringar och bönekedjor',
     profileLocationUnavailable: 'Plats saknas',
     profileSetPrimaryAria: 'Ange {church} som huvudsaklig församling',
@@ -3482,6 +3494,10 @@ export const SITE_MESSAGES = {
     profileNoPrimarySelected: 'Ensisijaista seurakuntaa ei ole valittu',
     profileSelectPrimaryHint: 'Avaa seurakuntaluettelo valitaksesi ensisijaisen seurakuntasi.',
     profileSelectPrimary: 'Valitse ensisijainen seurakunta',
+    profileMainChurchMissingTitle: 'Ensisijaista seurakuntaa ei löytynyt',
+    profileMainChurchMissingBody:
+      'Valitsemasi ensisijainen seurakunta ei ole enää saatavilla. Valitse toinen ensisijainen seurakunta jatkaaksesi.',
+    profileSelectAnotherPrimary: 'Valitse toinen ensisijainen seurakunta',
     profileFollowedSubtitle: 'Saat tiedotteita, suoratoistohuomautuksia ja rukousketjuja',
     profileLocationUnavailable: 'Sijainti ei ole saatavilla',
     profileSetPrimaryAria: 'Aseta {church} ensisijaiseksi seurakunnaksi',

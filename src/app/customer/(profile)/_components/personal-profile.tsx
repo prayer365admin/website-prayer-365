@@ -1,6 +1,6 @@
 'use client'
 
-import SiteButton from '@/components/common/button'
+import SiteButton, { siteButtonClassName } from '@/components/common/button'
 import { TrashIcon } from '@/components/icon/trash'
 import { UploadIcon } from '@/components/icon/upload'
 import { VerifyIcon } from '@/components/icon/verify'
@@ -12,8 +12,9 @@ import { useMe } from '@/hooks/data/site/me'
 import { useSiteI18n } from '@/i18n/site-i18n'
 import { MobileMe } from '@/models/mobile'
 import { AVATAR_ALLOWED_MIME, AVATAR_MAX_BYTES } from '@/models/mobile-avatar'
-import { UserOutlined } from '@ant-design/icons'
+import { ExclamationCircleFilled, UserOutlined } from '@ant-design/icons'
 import { Alert, App, Avatar, ConfigProvider, Form, Input, Select, Skeleton, Upload } from 'antd'
+import Link from 'next/link'
 import { useState } from 'react'
 import s from './personal-profile.module.scss'
 
@@ -25,9 +26,12 @@ type PersonalProfileValues = {
 export default function PersonalProfile({
   emailVerified,
   initialMe,
+  mainChurchMissing = false,
 }: {
   emailVerified: boolean
   initialMe: MobileMe
+  /** Server-known: the stored main church is no longer in the approved list. */
+  mainChurchMissing?: boolean
 }) {
   const { locale: uiLocale, setLocale, t } = useSiteI18n()
   const { message } = App.useApp()
@@ -115,11 +119,47 @@ export default function PersonalProfile({
 
   return (
     <ConfigProvider theme={siteFormTheme}>
-      <article className={s.card}>
+      <article className={s.card} style={mainChurchMissing ? { height: 'auto' } : undefined}>
         <header className={s.heading}>
           <h1>{t('profilePersonalTitle')}</h1>
           <p>{t('profilePersonalSubtitle')}</p>
         </header>
+
+        {mainChurchMissing && (
+          <div className="px-6 pt-6">
+            <div
+              className="flex flex-col gap-3 rounded-xl border border-[var(--color-donation-warning-border)] bg-[var(--color-donation-warning-bg)] p-4"
+              role="status"
+            >
+              <div className="flex items-start gap-3">
+                <ExclamationCircleFilled
+                  aria-hidden
+                  className="mt-0.5 text-xl"
+                  style={{ color: 'var(--color-donation-warning-dot)' }}
+                />
+                <div className="font-font_text">
+                  <p className="m-0 text-base font-semibold leading-6 text-[var(--color-donation-warning)]">
+                    {t('profileMainChurchMissingTitle')}
+                  </p>
+                  <p className="m-0 mt-1 text-sm leading-5 text-neutral-700">
+                    {t('profileMainChurchMissingBody')}
+                  </p>
+                </div>
+              </div>
+              <Link
+                className={siteButtonClassName({
+                  variant: 'outlined',
+                  size: 'sm',
+                  asLink: true,
+                  className: 'ml-8 self-start',
+                })}
+                href="/customer/church-affiliations"
+              >
+                {t('profileSelectAnotherPrimary')}
+              </Link>
+            </div>
+          </div>
+        )}
 
         <Form<PersonalProfileValues>
           className={`${s.form} site-form`}

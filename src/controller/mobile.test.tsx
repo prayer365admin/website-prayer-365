@@ -226,6 +226,25 @@ describe('Task 40 / me — subject only, single main church', () => {
     expect(res.profilePicture).toBe('https://cdn.example.com/keep.png')
   })
 
+  it('patchMe saves name/locale without re-writing the stored main church', async () => {
+    // A stored main church that has since left APPROVED must not block a
+    // profile save: the write re-validated it and answered 404 (WB1-P02 bug).
+    vi.mocked(GET_ME_PROFILE).mockResolvedValue({
+      id: 'u1',
+      email: 'a@b.c',
+      name: 'A',
+      locale: 'en',
+      profilePicture: null,
+      mainChurchId: 'c-suspended',
+      mainChurchName: 'Closed',
+    } as never)
+    const res = await patchMe({ userId: 'u1', data: { name: 'New', locale: 'sv' } })
+    expect(UPDATE_ME_PROFILE).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 'u1', name: 'New', locale: 'sv', mainChurchId: undefined }),
+    )
+    expect(res.mainChurchId).toBe('c-suspended')
+  })
+
   it('setFollow rejects a non-approved church as 404', async () => {
     vi.mocked(SET_FOLLOW).mockResolvedValue(null as never)
     await expect(

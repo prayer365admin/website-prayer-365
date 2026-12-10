@@ -185,7 +185,11 @@ export const patchMe = async ({
     name: data.name,
     locale: data.locale,
     localeChosen: !data.localeSkipped,
-    mainChurchId,
+    // Only an explicit mainChurchId writes church rows. Forwarding the stored
+    // one re-validated it on every name/language save, so a main church that
+    // later left APPROVED (suspended/archived, or the platform row) answered
+    // 404 and blocked the whole profile write.
+    mainChurchId: data.mainChurchId,
     profilePicture,
   })
   return {
