@@ -134,6 +134,27 @@ const renderPetition = () =>
   )
 
 describe('WB3 Home devotional hero', () => {
+  it('shows the written prayer beside the player', () => {
+    renderHome(home())
+
+    const button = screen.getByRole('button', { name: 'Read the prayer' })
+    const body = document.getElementById(button.getAttribute('aria-controls')!)!
+    expect(body.textContent).toContain('Do not be anxious about anything.')
+  })
+
+  it('renders the plain-text body as escaped paragraphs, never as markup', () => {
+    const data = home()
+    data.latestPrayers[0].version.body = '<img src=x onerror=alert(1)>\n\nSecond paragraph.'
+    renderHome(data)
+
+    const button = screen.getByRole('button', { name: 'Read the prayer' })
+    const body = document.getElementById(button.getAttribute('aria-controls')!)!
+    expect(body.querySelector('img')).toBeNull()
+    expect(body.querySelectorAll('p').length).toBe(2)
+    expect(body.textContent).toContain('<img src=x onerror=alert(1)>')
+    expect(body.textContent).toContain('Second paragraph.')
+  })
+
   it('disables every player control except Read transcript without approved audio', () => {
     renderHome(home())
 

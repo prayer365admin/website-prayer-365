@@ -5,6 +5,7 @@ import { LockIcon } from '@/components/icon/lock'
 import { SparklesIcon } from '@/components/icon/sparkles'
 import { WaveformIcon } from '@/components/icon/waveform'
 import { StarFilled } from '@/components/icon/antd-icons'
+import PrayerTextPanel from '@/components/site/prayer/prayer-text-panel'
 import { useSiteI18n } from '@/i18n/site-i18n'
 import { GeneralPrayerSiteOutput } from '@/models/general-prayer'
 import { SiteLoginPrayer } from '@/models/site-prayer'
@@ -263,6 +264,12 @@ export default function WelcomeHero({
                   seed={dailyPrayer?.slug ?? prayer?.id ?? 'welcome'}
                   title={dailyPrayer?.title ?? prayer?.title ?? ''}
                 />
+
+                {/* The card is a narrow dark-hero column: keep the text collapsed at
+                    every width. `dailyPrayer.body` is already sanitized site HTML. */}
+                {dailyPrayer?.body && (
+                  <PrayerTextPanel html={dailyPrayer.body} openOnDesktop={false} />
+                )}
 
                 {dailyPrayer && (
                   <Link

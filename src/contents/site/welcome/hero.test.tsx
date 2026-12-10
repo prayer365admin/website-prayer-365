@@ -68,4 +68,21 @@ describe('welcome hero listening card', () => {
     // No daily prayer -> no button pointing at a general prayer page.
     expect(screen.queryByRole('link', { name: /Open the prayer/ })).toBeNull()
   })
+
+  it('offers the daily prayer text collapsed at every width', () => {
+    render({ dailyDate: '13.11.2026', dailyPrayer: dailyPrayer(), prayer: churchPrayer() })
+
+    const button = screen.getByRole('button', { name: 'Read the prayer' })
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    expect(button.classList.contains('lg:hidden')).toBe(false)
+    const body = document.getElementById(button.getAttribute('aria-controls')!)!
+    expect(body.classList.contains('lg:block')).toBe(false)
+    expect(body.textContent).toContain('Armas Jumal, ma tänan Sind kiriku eest.')
+  })
+
+  it('renders no prayer text panel for a church prayer without a body', () => {
+    render({ prayer: churchPrayer() })
+
+    expect(screen.queryByRole('button', { name: 'Read the prayer' })).toBeNull()
+  })
 })

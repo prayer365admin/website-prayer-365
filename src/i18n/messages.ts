@@ -399,6 +399,8 @@ export const SITE_MESSAGES = {
     homeWelcomeBody:
       'Today is a new opportunity to pray, belong, give, and grow in fellowship across our northern communities.',
     homeGuidedContemplation: 'Guided contemplation',
+    prayerTextShow: 'Read the prayer',
+    prayerTextHide: 'Hide the prayer',
     homeDailyPrayer: 'Daily prayer',
     homePrayerReflection: 'Prayer reflection',
     homeSharePrayer: 'Share prayer',
@@ -1367,6 +1369,8 @@ export const SITE_MESSAGES = {
     homeWelcomeBody:
       'Täna on uus võimalus palvetada, kuuluda, anda ja kasvada osaduses meie põhjamaistes kogukondades.',
     homeGuidedContemplation: 'Juhendatud mõtisklus',
+    prayerTextShow: 'Loe palvet',
+    prayerTextHide: 'Peida palve',
     homeDailyPrayer: 'Igapäevane palve',
     homePrayerReflection: 'Palvemõtisklus',
     homeSharePrayer: 'Jaga palvet',
@@ -2259,6 +2263,8 @@ export const SITE_MESSAGES = {
     homeWelcomeBody:
       'Idag är en ny möjlighet att be, höra till, ge och växa i gemenskap i våra nordiska församlingar.',
     homeGuidedContemplation: 'Guidad kontemplation',
+    prayerTextShow: 'Läs bönen',
+    prayerTextHide: 'Dölj bönen',
     homeDailyPrayer: 'Daglig bön',
     homePrayerReflection: 'Bönereflektion',
     homeSharePrayer: 'Dela bönen',
@@ -3153,6 +3159,8 @@ export const SITE_MESSAGES = {
     homeWelcomeBody:
       'Tänään on uusi mahdollisuus rukoilla, kuulua yhteyteen, antaa ja kasvaa yhteydessä pohjoisissa yhteisöissämme.',
     homeGuidedContemplation: 'Ohjattu mietiskely',
+    prayerTextShow: 'Lue rukous',
+    prayerTextHide: 'Piilota rukous',
     homeDailyPrayer: 'Päivän rukous',
     homePrayerReflection: 'Rukousmietiskely',
     homeSharePrayer: 'Jaa rukous',

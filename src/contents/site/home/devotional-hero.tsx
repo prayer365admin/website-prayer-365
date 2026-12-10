@@ -3,9 +3,10 @@
 import MaskIcon from '@/components/site/mask-icon'
 import DevotionalAudioPlayer from '@/components/site/prayer/devotional-audio-player'
 import PrayerQuotePanel from '@/components/site/prayer/prayer-quote-panel'
+import PrayerTextPanel from '@/components/site/prayer/prayer-text-panel'
 import { useSiteI18n } from '@/i18n/site-i18n'
 import { MobilePublishedPrayer } from '@/models/mobile'
-import { prayerTextForDisplay } from '@/utils/rich-text-plain'
+import { plainTextToRichText, prayerTextForDisplay } from '@/utils/rich-text-plain'
 import Link from 'next/link'
 
 const firstName = (name?: string | null) => name?.trim().split(/\s+/)[0] || 'friend'
@@ -112,6 +113,10 @@ export default function DevotionalHero({
               src={prayer.audio?.assetUrl ?? null}
               userId={userId}
             />
+
+            {/* GET_HOME delivers the body as decoded plain text, so escape it into
+                paragraphs before the rich-text renderer touches it. */}
+            <PrayerTextPanel html={plainTextToRichText(prayer.version.body)} />
           </article>
         ) : (
           <div className="mt-8 rounded-[20px] border border-white bg-white/70 px-6 py-8">
