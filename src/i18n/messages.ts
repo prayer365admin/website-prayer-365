@@ -96,8 +96,6 @@ export const SITE_MESSAGES = {
     noPrayersFound: 'No prayers found under {filter}.',
     parishSecretary: 'Parish Secretary',
     submittingPrayer: 'Submitting...',
-    taxNoticePending:
-      'Donations support this parish. Tax-deductibility wording is pending legal review.',
     scriptureQuote: 'Where two or three gather in my name, there am I with them.',
     scriptureRef: 'Matthew 18:20',
     location: 'Location',
@@ -557,8 +555,9 @@ export const SITE_MESSAGES = {
     donatePillarPrivateTitle: 'Quiet & Private',
     donatePillarPrivateBody:
       'Strictly confidential giving. No public leaderboards or guilt-based appeals.',
-    donatePillarTaxTitle: 'Tax-Exempt',
-    donatePillarTaxBody: 'Official EELK tax deductible receipts issued under Estonian law.',
+    donatePillarTransparentTitle: 'Transparent Giving',
+    donatePillarTransparentBody:
+      'You pick the parish and the amount before you pay. Stripe emails your receipt.',
     donateFormTitle: 'Make an Offering',
     donateFormSubtitle: 'Set your intentional, self-guided gift with complete privacy.',
     donateBeneficiaryLabel: 'Beneficiary Parish or Ecumenical Fund',
@@ -632,8 +631,7 @@ export const SITE_MESSAGES = {
     donateResultFrequencyMonthly: 'Monthly pledge',
     donateResultFrequencyOnce: 'One-time gift',
     donateResultNextSteps: 'Next steps',
-    donateResultNextStepsBody:
-      'Stripe emails the receipt for this payment. Estonian tax-deductible statements are issued each January.',
+    donateResultNextStepsBody: 'Stripe emails your receipt.',
     donateResultTryAgain: 'Try again',
     donateResultWatchVideo: 'Watch thank you greeting',
     thankYouVideoRegion: 'Thank you video',
@@ -791,8 +789,7 @@ export const SITE_MESSAGES = {
     profilePrivilegeFooter:
       '256-bit zero-knowledge encryption applied to personal journal entries.',
     profileExportHeading: 'Export Your Spiritual Archive',
-    profileExportBody:
-      'Download all devotional journals, prayer chains, and certified tax giving receipts.',
+    profileExportBody: 'Download your devotional journals and prayer chains.',
     profileExportPdf: 'PDF Archive',
     profileDeletionHeading: 'Account Suspension & Permanent Deletion',
     profileDeletionBody:
@@ -875,7 +872,7 @@ export const SITE_MESSAGES = {
     welcomeGenerosityEyebrow: 'Generosity',
     welcomeGenerosityTitle: 'Diaconal Giving & Stewardship',
     welcomeGenerosityBody:
-      'Support parish upkeep, winter warmth soup kitchens, and humanitarian diaconia with transparent, fee-free giving and instant automated tax receipts.',
+      'Support parish upkeep, winter soup kitchens and humanitarian diaconia. Stripe emails your receipt.',
     welcomeWinterCare: 'Winter Parish Care',
     welcomeWinterCareHint: 'Tallinn Diaconal Pantry',
     welcomeRetreatAlt: 'Parish monastery retreat',
@@ -1100,8 +1097,6 @@ export const SITE_MESSAGES = {
     noPrayersFound: 'Selle filtri all palveid ei leitud: {filter}.',
     parishSecretary: 'Koguduse sekretär',
     submittingPrayer: 'Saadan...',
-    taxNoticePending:
-      'Annetused toetavad seda kogudust. Maksusoodustuse sõnastus ootab õiguslikku ülevaatamist.',
     scriptureQuote: 'Kus kaks või kolm on koos minu nime pärast, seal olen mina nende seas.',
     scriptureRef: 'Matt 18:20',
     location: 'Asukoht',
@@ -1501,8 +1496,9 @@ export const SITE_MESSAGES = {
     donatePillarPrivateTitle: 'Vaikne ja privaatne',
     donatePillarPrivateBody:
       'Rangelt konfidentsiaalne annetamine. Ei avalikke edetabeleid ega süütunnet tekitavaid üleskutseid.',
-    donatePillarTaxTitle: 'Maksuvaba',
-    donatePillarTaxBody: 'Ametlikud EELK maksuvabastuskviitungid Eesti seaduse alusel.',
+    donatePillarTransparentTitle: 'Läbipaistev annetamine',
+    donatePillarTransparentBody:
+      'Valid koguduse ja summa enne maksmist. Kviitungi saadab Stripe e-postiga.',
     donateFormTitle: 'Tee annetus',
     donateFormSubtitle: 'Määra oma teadlik, isejuhtiv annetus täieliku privaatsusega.',
     donateBeneficiaryLabel: 'Saaja kogudus või ökumeeniline fond',
@@ -1577,8 +1573,7 @@ export const SITE_MESSAGES = {
     donateResultFrequencyMonthly: 'Igakuine pühendumus',
     donateResultFrequencyOnce: 'Ühekordne annetus',
     donateResultNextSteps: 'Järgmised sammud',
-    donateResultNextStepsBody:
-      'Stripe saadab selle makse kviitungi e-postiga. Eesti maksuvabastuskviitungid väljastatakse igal jaanuaril.',
+    donateResultNextStepsBody: 'Kviitungi saadab Stripe e-postiga.',
     donateResultTryAgain: 'Proovi uuesti',
     donateResultWatchVideo: 'Vaata tänutervitust',
     thankYouVideoRegion: 'Tänutervitus',
@@ -1705,8 +1700,7 @@ export const SITE_MESSAGES = {
     profilePrivilegeFooter:
       'Isiklike päevikukannete puhul kasutatakse 256-bitist nullteadmise krüpteerimist.',
     profileExportHeading: 'Ekspordi oma vaimulik arhiiv',
-    profileExportBody:
-      'Laadi alla kõik palveraamatud, palveahelad ja kinnitatud maksuannetuste kviitungid.',
+    profileExportBody: 'Laadi alla oma palveraamatud ja palveahelad.',
     profileExportPdf: 'PDF-arhiiv',
     profileDeletionHeading: 'Konto peatamine ja jäädav kustutamine',
     profileDeletionBody:
@@ -1789,7 +1783,7 @@ export const SITE_MESSAGES = {
     welcomeGenerosityEyebrow: 'Annetamine',
     welcomeGenerosityTitle: 'Diakooniline annetamine ja majandamine',
     welcomeGenerosityBody:
-      'Toeta koguduse ülalpidamist, talviseid soojasuppkööke ja humanitaardiakooniat läbipaistva, tasuta annetamise ning automaatsete maksutõenditega.',
+      'Toeta koguduse ülalpidamist, talviseid supiköökke ja humanitaardiakooniat. Kviitungi saadab Stripe e-postiga.',
     welcomeWinterCare: 'Talvine kogudusehool',
     welcomeWinterCareHint: 'Tallinna diakooniline sahver',
     welcomeRetreatAlt: 'Koguduse kloostri retriit',
@@ -2012,8 +2006,6 @@ export const SITE_MESSAGES = {
     noPrayersFound: 'Inga böner hittades under {filter}.',
     parishSecretary: 'Församlingssekreterare',
     submittingPrayer: 'Skickar...',
-    taxNoticePending:
-      'Donationer stöder denna församling. Formuleringen om skatteavdrag väntar på juridisk granskning.',
     scriptureQuote: 'Där två eller tre är församlade i mitt namn, där är jag mitt ibland dem.',
     scriptureRef: 'Matt 18:20',
     location: 'Plats',
@@ -2418,8 +2410,9 @@ export const SITE_MESSAGES = {
     donatePillarPrivateTitle: 'Tyst och privat',
     donatePillarPrivateBody:
       'Strikt konfidentiellt givande. Inga offentliga topplistor eller skuldkänslor.',
-    donatePillarTaxTitle: 'Skattefri',
-    donatePillarTaxBody: 'Officiella EELK-kvitton för skatteavdrag enligt estnisk lag.',
+    donatePillarTransparentTitle: 'Öppen givning',
+    donatePillarTransparentBody:
+      'Du väljer församling och belopp innan du betalar. Stripe skickar kvittot via e-post.',
     donateFormTitle: 'Ge en gåva',
     donateFormSubtitle: 'Ange din medvetna, självvalda gåva i full sekretess.',
     donateBeneficiaryLabel: 'Mottagande församling eller ekumenisk fond',
@@ -2494,8 +2487,7 @@ export const SITE_MESSAGES = {
     donateResultFrequencyMonthly: 'Månatligt löfte',
     donateResultFrequencyOnce: 'Engångsgåva',
     donateResultNextSteps: 'Nästa steg',
-    donateResultNextStepsBody:
-      'Stripe mailar kvittot för betalningen. Estniska skatteavdragsurdrag utfärdas varje januari.',
+    donateResultNextStepsBody: 'Stripe skickar kvittot via e-post.',
     donateResultTryAgain: 'Försök igen',
     donateResultWatchVideo: 'Titta på tackhälsningen',
     thankYouVideoRegion: 'Tackvideo',
@@ -2621,8 +2613,7 @@ export const SITE_MESSAGES = {
     profilePrivilegeFooter:
       '256-bitars nollkunskapskryptering tillämpas på personliga dagboksanteckningar.',
     profileExportHeading: 'Exportera ditt andliga arkiv',
-    profileExportBody:
-      'Ladda ner alla andaktsdagböcker, bönekedjor och intygade gåvokvitton för skatt.',
+    profileExportBody: 'Ladda ner dina andaktsdagböcker och bönekedjor.',
     profileExportPdf: 'PDF-arkiv',
     profileDeletionHeading: 'Kontospärrning och permanent radering',
     profileDeletionBody:
@@ -2705,7 +2696,7 @@ export const SITE_MESSAGES = {
     welcomeGenerosityEyebrow: 'Generositet',
     welcomeGenerosityTitle: 'Diakonal givning och förvaltning',
     welcomeGenerosityBody:
-      'Stöd församlingens underhåll, soppkök för vintervärme och humanitär diakoni med transparent, avgiftsfri givning och automatiska skattekvitton.',
+      'Stöd församlingens underhåll, vinterns soppkök och humanitär diakoni. Stripe skickar kvittot via e-post.',
     welcomeWinterCare: 'Vinterförsamlingsvård',
     welcomeWinterCareHint: 'Tallinn diakonala skafferi',
     welcomeRetreatAlt: 'Församlingsklosterretreat',
@@ -2928,8 +2919,6 @@ export const SITE_MESSAGES = {
     noPrayersFound: 'Rukouksia ei löytynyt suodattimella {filter}.',
     parishSecretary: 'Seurakuntasihteeri',
     submittingPrayer: 'Lähetetään...',
-    taxNoticePending:
-      'Lahjoitukset tukevat tätä seurakuntaa. Verovähennyksen sanamuoto odottaa oikeudellista tarkistusta.',
     scriptureQuote:
       'Missä kaksi tai kolme on koolla minun nimessäni, siellä minä olen heidän keskellään.',
     scriptureRef: 'Matt 18:20',
@@ -3336,8 +3325,9 @@ export const SITE_MESSAGES = {
     donatePillarPrivateTitle: 'Hiljainen ja yksityinen',
     donatePillarPrivateBody:
       'Tiukasti luottamuksellista lahjoittamista. Ei julkisia listoja eikä syyllisyyteen vetoavia kampanjoita.',
-    donatePillarTaxTitle: 'Verovapaa',
-    donatePillarTaxBody: 'Viralliset EELK:n verovähennyskuitit Viron lain mukaisesti.',
+    donatePillarTransparentTitle: 'Läpinäkyvä lahjoittaminen',
+    donatePillarTransparentBody:
+      'Valitset seurakunnan ja summan ennen maksamista. Stripe lähettää kuitin sähköpostilla.',
     donateFormTitle: 'Anna lahja',
     donateFormSubtitle: 'Aseta harkittu, omaehtoinen lahjasi täydessä yksityisyydessä.',
     donateBeneficiaryLabel: 'Vastaanottava seurakunta tai ekumeeninen rahasto',
@@ -3411,8 +3401,7 @@ export const SITE_MESSAGES = {
     donateResultFrequencyMonthly: 'Kuukausisitoumus',
     donateResultFrequencyOnce: 'Kertalahjoitus',
     donateResultNextSteps: 'Seuraavat vaiheet',
-    donateResultNextStepsBody:
-      'Stripe lähettää kuitin tästä maksusta sähköpostitse. Viron verovähennystodistukset myönnetään joka tammikuu.',
+    donateResultNextStepsBody: 'Stripe lähettää kuitin sähköpostilla.',
     donateResultTryAgain: 'Yritä uudelleen',
     donateResultWatchVideo: 'Katso kiitosvideo',
     thankYouVideoRegion: 'Kiitosvideo',
@@ -3540,8 +3529,7 @@ export const SITE_MESSAGES = {
     profilePrivilegeFooter:
       'Henkilökohtaisiin päiväkirjamerkintöihin sovelletaan 256-bittistä nollatietokryptausta.',
     profileExportHeading: 'Vie hengellinen arkistosi',
-    profileExportBody:
-      'Lataa kaikki hartauspäiväkirjat, rukousketjut ja vahvistetut verovähennyskuitit.',
+    profileExportBody: 'Lataa hartauspäiväkirjasi ja rukousketjusi.',
     profileExportPdf: 'PDF-arkisto',
     profileDeletionHeading: 'Tilin keskeyttäminen ja pysyvä poistaminen',
     profileDeletionBody:
@@ -3624,7 +3612,7 @@ export const SITE_MESSAGES = {
     welcomeGenerosityEyebrow: 'Anteliaisuus',
     welcomeGenerosityTitle: 'Diakoninen antaminen ja vastuullisuus',
     welcomeGenerosityBody:
-      'Tue seurakunnan ylläpitoa, talvisia keittokeittiöitä ja humanitaarista diakoniaa läpinäkyvällä, maksuttomalla lahjoittamisella ja automaattisilla verokuitilla.',
+      'Tue seurakunnan ylläpitoa, talven keittolatoimintaa ja humanitaarista diakoniaa. Stripe lähettää kuitin sähköpostilla.',
     welcomeWinterCare: 'Talvinen seurakuntahuolenpito',
     welcomeWinterCareHint: 'Tallinnan diakoninen ruokakomero',
     welcomeRetreatAlt: 'Seurakunnan luostarileiri',

@@ -2,7 +2,7 @@
 
 import { HandHeartIcon } from '@/components/icon/hand-heart'
 import { LockIcon } from '@/components/icon/lock'
-import { PercentIcon } from '@/components/icon/percent'
+import { EuroIcon } from '@/components/icon/euro'
 import { ShieldCheckIcon } from '@/components/icon/shield-check'
 import { useSiteI18n } from '@/i18n/site-i18n'
 import { SiteMessageKey } from '@/i18n/messages'
@@ -26,10 +26,10 @@ const PILLARS: {
     body: 'donatePillarPrivateBody',
   },
   {
-    id: 'tax',
-    icon: PercentIcon,
-    title: 'donatePillarTaxTitle',
-    body: 'donatePillarTaxBody',
+    id: 'transparent',
+    icon: EuroIcon,
+    title: 'donatePillarTransparentTitle',
+    body: 'donatePillarTransparentBody',
   },
 ]
 

@@ -213,7 +213,7 @@ Decided while building WB1; answers to the WB1 issue report are in
 - Seed `prayer_user` (and the `sv` language) on every environment (R-09).
 - Design sign-off for the screens built without a design (R-14).
 - Replace the placeholder architect caption ("Constructed 1862–1867 / Architect Christoph August Gabler") and the "Sanctuary Keepers on Duty" chip on the church profile.
-- Finalise the stewardship tax-deductibility wording (W5 legal review); it now ships as a generic pending-legal notice.
+- Tax wording: the site makes no tax-exemption, tax-deductibility or tax-receipt claim. Any future tax statement needs legal review (W5) before it is added.
 
 ## Deployment and release
 

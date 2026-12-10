@@ -88,8 +88,8 @@ describe('ContentsSiteDonate (W11)', () => {
         ?.classList.contains('self-start'),
     ).toBe(true)
     expect(screen.getByText('Quiet & Private')).toBeTruthy()
-    expect(screen.getByText('Tax-Exempt')).toBeTruthy()
-    expect(screen.getByText('100%')).toBeTruthy()
+    expect(screen.getByText('Transparent Giving')).toBeTruthy()
+    expect(screen.getByText('Your Parish')).toBeTruthy()
     // Release's sustaining dial (kept on top of this branch's donate rewrite).
     expect(screen.getByText('2025 Sustaining Goal')).toBeTruthy()
     expect(screen.queryByText('Annual Report & Statements')).toBeNull()
@@ -336,5 +336,6 @@ describe('ContentsSiteDonate (W11)', () => {
     expect(screen.queryByText(/Annual Report & Statements/i)).toBeNull()
     expect(screen.queryByText(/Financial Transparency Promise/i)).toBeNull()
     expect(screen.queryByText(/Download Annual Tax Certificate/i)).toBeNull()
+    expect(screen.queryByText(/tax|100%/i)).toBeNull()
   })
 })
