@@ -58,7 +58,7 @@ export default function GeneralPrayerDetail({
             {prayer.audioUrl ? t('generalPrayerAudioAvailable') : t('generalPrayerTextAvailable')} ·{' '}
             {t('generalPrayerMinutes', { minutes })}
           </p>
-          <GeneralPrayerAudio seed={prayer.slug} src={prayer.audioUrl} />
+          <GeneralPrayerAudio slug={prayer.slug} src={prayer.audioUrl} />
           {prayer.introduction && (
             <div className="mt-4 border-l-2 border-primary-300 pl-4 text-primary-700">
               <RichTextContent className="leading-relaxed" html={prayer.introduction} />

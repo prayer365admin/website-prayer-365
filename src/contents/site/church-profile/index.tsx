@@ -5,6 +5,7 @@ import { ChurchIcon } from '@/components/icon/church'
 import { SparklesIcon } from '@/components/icon/sparkles'
 import { WaveformIcon } from '@/components/icon/waveform'
 import { DonationBanner } from '@/components/site/donation-banner'
+import { usePrayerListenTracking } from '@/components/site/prayer/prayer-listen-tracking'
 import { useSiteChurchPrayers, useSiteChurchProfile } from '@/hooks/data/site/churches'
 import { useSiteHome } from '@/hooks/data/site/home'
 import { useMe, useMyChurches } from '@/hooks/data/site/me'
@@ -22,6 +23,7 @@ import axios from 'axios'
 import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
+import { useSession } from 'next-auth/react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Hero } from './hero'
@@ -42,6 +44,8 @@ interface PrayerAudioRowProps {
   onTogglePlay: () => void
   pastorFallback: string
   churchName: string
+  /** Signed-in member; missing = listen analytics are not recorded. */
+  userId: string | undefined
 }
 
 function PrayerAudioRow({
@@ -50,8 +54,10 @@ function PrayerAudioRow({
   onTogglePlay,
   pastorFallback,
   churchName,
+  userId,
 }: PrayerAudioRowProps) {
   const { t } = useSiteI18n()
+  const tracking = usePrayerListenTracking({ resourceId: prayer.id, userId })
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const [currentTime, setCurrentTime] = useState<number>(0)
   const [duration, setDuration] = useState<number>(60)
@@ -92,10 +98,15 @@ function PrayerAudioRow({
           ref={audioRef}
           src={audioSrc}
           preload="metadata"
-          onTimeUpdate={() => {
+          onPlaying={() => tracking.onPlayStart()}
+          onPause={(event) => tracking.onPause(event.currentTarget)}
+          onSeeking={() => tracking.onSeekStart()}
+          onSeeked={(event) => tracking.onSeekEnd(event.currentTarget)}
+          onTimeUpdate={(event) => {
             if (audioRef.current) {
               setCurrentTime(audioRef.current.currentTime)
             }
+            tracking.onTimeUpdate(event.currentTarget)
           }}
           onLoadedMetadata={() => {
             if (
@@ -115,7 +126,8 @@ function PrayerAudioRow({
               setDuration(audioRef.current.duration)
             }
           }}
-          onEnded={() => {
+          onEnded={(event) => {
+            tracking.onEnded(event.currentTarget)
             if (isActive) {
               onTogglePlay()
             }
@@ -281,6 +293,7 @@ export default function ContentsSiteChurchProfile({
   initialChurch?: MobilePublicChurch
 }) {
   const { t } = useSiteI18n()
+  const { data: session } = useSession()
   const profile = useSiteChurchProfile(slug)
   // The page already fetched the row on the server; the session query only refreshes it.
   const data = profile.data ?? initialChurch
@@ -518,6 +531,7 @@ export default function ContentsSiteChurchProfile({
                       }}
                       pastorFallback={data.pastorName || ''}
                       churchName={data.name}
+                      userId={session?.user?.user_id}
                     />
                   ))
                 )}

@@ -8,8 +8,9 @@ import { waveformBars } from '@/utils/audio-waveform'
 /*
  * Presentational prayer audio player (WB-34/35). Owns the media element, the
  * wave/progress/seek controls and their state only. Analytics (listen events,
- * weekly remainders) and the transcript link stay in `DevotionalAudioPlayer`,
- * which composes this and observes it through the callbacks below.
+ * weekly remainders) live in `usePrayerListenTracking` (prayer-listen-tracking.ts),
+ * and the transcript link in `DevotionalAudioPlayer`; both compose this and observe
+ * it through the callbacks below.
  */
 
 const formatTime = (seconds: number) => {

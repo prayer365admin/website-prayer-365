@@ -659,7 +659,16 @@ describe('ContentsSiteChurchProfile', () => {
 
     const playBtn = screen.getByRole('button', { name: 'Play' })
     const user = userEvent.setup()
+    axiosMock.post.mockResolvedValueOnce({ data: {} })
     await user.click(playBtn)
+
+    // Signed in: playing the row records the listen for this church prayer.
+    fireEvent.playing(document.querySelector('audio') as HTMLAudioElement)
+    await waitFor(() =>
+      expect(axiosMock.post).toHaveBeenCalledWith('/api/v1/site/analytics-events', {
+        events: [expect.objectContaining({ eventType: 'prayer_listen', resourceId: 'p1' })],
+      }),
+    )
 
     // Slider appears when playing
     expect(screen.getByRole('slider', { name: 'Audio progress' })).toBeTruthy()
