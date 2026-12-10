@@ -640,6 +640,9 @@ describe('ContentsSiteChurchProfile', () => {
     renderProfile()
 
     expect(await screen.findByText('Peace in Uncertain Times')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Prayers' })).toBeTruthy()
+    expect(screen.queryByText('Prayer Lists')).toBeNull()
+    expect(screen.getByText(`Prayers by ${church.pastorName}`)).toBeTruthy()
     expect(screen.getAllByText('GUIDED CONTEMPLATION').length).toBeGreaterThanOrEqual(1)
     expect(
       screen.getByText(
@@ -670,6 +673,40 @@ describe('ContentsSiteChurchProfile', () => {
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Mute' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Unmute' })).toBeNull()
+  })
+
+  it('omits the prayers subtitle when the church has no pastor name', async () => {
+    const mockPrayers = [
+      {
+        id: 'p1',
+        churchId: 'c1',
+        publishedAt: '2026-10-15T00:00:00Z',
+        version: {
+          prayerVersionId: 'pv1',
+          versionNumber: 1,
+          pastorId: 'pas1',
+          title: 'Peace in Uncertain Times',
+          introduction: 'Led by a guest preacher',
+          body: 'Do not be anxious about anything...',
+          languageCode: 'et',
+        },
+        audio: null,
+      },
+    ]
+
+    axiosMock.get.mockImplementation(async (url: string) => {
+      if (url.includes('/prayers')) return { data: resolveGet(mockPrayers, 1) }
+      if (url.includes('/events')) return { data: resolveGet([], 0) }
+      if (url.includes('/announcements')) return { data: resolveGet([], 0) }
+      if (url.includes('/home')) return { data: resolveGet({ mainChurch: null }) }
+      return { data: resolveGet({ ...church, pastorName: null }) }
+    })
+
+    renderProfile()
+
+    expect(await screen.findByText('Peace in Uncertain Times')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Prayers' })).toBeTruthy()
+    expect(screen.queryByText(/^Prayers by /)).toBeNull()
   })
 
   it('disables playback and hides the download link when a prayer has no approved audio', async () => {

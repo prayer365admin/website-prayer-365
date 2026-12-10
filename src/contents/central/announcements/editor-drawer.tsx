@@ -1,9 +1,9 @@
 'use client'
 
+import RemoteSelect from '@/components/common/remote-select'
 import { siteFormTheme } from '@/config/antdTheme'
 import { useAccessPermission } from '@/hooks/data/access-permission'
 import { useAnnouncementActions, useCentralAnnouncement } from '@/hooks/data/announcement'
-import { useCentralChurchList } from '@/hooks/data/central'
 import { ANNOUNCEMENT_STATUS, announcementStatusLabels } from '@/utils/constant'
 import { CheckOutlined, CloseOutlined } from '@ant-design/icons'
 import { Alert, Button, ConfigProvider, Drawer, Form, Input, Select, Skeleton, Switch } from 'antd'
@@ -41,10 +41,6 @@ export default function ContentsCentralAnnouncementEditor({
     permission.updateOwn('prayer_announcement_publication').granted
 
   const { data, loading, error } = useCentralAnnouncement(announcementId ?? '')
-  const { data: churches, loading: churchesLoading } = useCentralChurchList({
-    limit: 100,
-    enableFetch: creating,
-  })
   const { publishingId, unpublishingId, onCreate, onUpdate, onPublish, onUnpublish } =
     useAnnouncementActions()
 
@@ -211,15 +207,12 @@ export default function ContentsCentralAnnouncementEditor({
                       options={[{ value: data.churchId, label: data.church.name }]}
                     />
                   ) : (
-                    <Select
-                      showSearch
-                      optionFilterProp="label"
+                    <RemoteSelect
+                      enabled={creating}
+                      id="announcement-church"
+                      kind="central-church"
                       placeholder="Select a church"
-                      loading={churchesLoading}
-                      options={churches?.map((church) => ({
-                        value: church.id,
-                        label: church.name,
-                      }))}
+                      showChurchStatus
                     />
                   )}
                 </Form.Item>

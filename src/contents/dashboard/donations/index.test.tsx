@@ -1,4 +1,4 @@
-import { renderWithProviders } from '@/test/frontend/render'
+import { axiosMock, renderWithProviders } from '@/test/frontend/render'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import dayjs from 'dayjs'
@@ -120,6 +120,17 @@ describe('ContentsDashboardDonations', () => {
         { id: 'p1', name: 'Prayer 365', status: 'APPROVED', isPlatform: true },
         { id: 'c1', name: 'St Mary', status: 'APPROVED', isPlatform: false },
       ],
+    })
+    axiosMock.get.mockImplementation(async (url: string) => {
+      if (url.includes('/churches')) {
+        return {
+          data: {
+            result: [{ id: 'c1', name: 'St Mary', status: 'APPROVED' }],
+            total: 1,
+          },
+        }
+      }
+      return { data: { result: [], total: 0 } }
     })
     m.useAdminDonations.mockReturnValue({ data: rows, total: 2, loading: false })
     m.useAdminDonationSummary.mockReturnValue({ data: summary, loading: false })

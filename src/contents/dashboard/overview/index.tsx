@@ -1,6 +1,7 @@
 'use client'
 
 import LayoutIcon, { type LayoutIconName } from '@/components/common/layout-icon'
+import RemoteSelect from '@/components/common/remote-select'
 import RegionSummaryPanel from '@/contents/dashboard/region-summary'
 import { useAccessPermission } from '@/hooks/data/access-permission'
 import { useMyScopes } from '@/hooks/data/me'
@@ -8,7 +9,6 @@ import { useCentralChurches } from '@/hooks/data/central'
 import { useChurchOverview, useChurches } from '@/hooks/data/church'
 import { useCentralPrayers } from '@/hooks/data/prayer'
 import { useCentralVoiceProfiles, useMyVoiceSubmissions } from '@/hooks/data/voice'
-import { Select } from 'antd'
 import Link from 'next/link'
 import { useState } from 'react'
 
@@ -188,6 +188,9 @@ function StaffOverview() {
   const churchList = churches.data ?? []
   // First accessible church by default; the header picker overrides it.
   const churchId = selectedChurchId ?? churchList[0]?.id ?? ''
+  const pinnedChurchOptions = churchId
+    ? [{ value: churchId, label: churchList.find((c) => c.id === churchId)?.name ?? churchId }]
+    : []
   const { data: overview, loading: overviewLoading } = useChurchOverview(churchId)
   const aggregates = overview?.aggregates
   // Without a selected church every church-scoped link falls back to the list.
@@ -205,15 +208,16 @@ function StaffOverview() {
             Select a church assigned to your account.
           </p>
         </div>
-        <Select
-          className={selectClass}
-          size="large"
-          placeholder={churches.loading ? 'Loading churches…' : 'No churches assigned'}
-          showSearch
-          value={churchId || undefined}
-          onChange={setSelectedChurchId}
-          options={churchList.map((church) => ({ value: church.id, label: church.name }))}
+        <RemoteSelect
           aria-label="Select church"
+          className={selectClass}
+          id="dashboard-staff-church"
+          kind="church"
+          onChange={setSelectedChurchId}
+          pinnedOptions={pinnedChurchOptions}
+          placeholder={churches.loading ? 'Loading churches…' : 'No churches assigned'}
+          size="large"
+          value={churchId || undefined}
         />
       </section>
 

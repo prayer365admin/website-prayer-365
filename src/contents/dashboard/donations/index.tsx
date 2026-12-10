@@ -7,6 +7,7 @@ import dayjs, { type Dayjs } from 'dayjs'
 import axios from 'axios'
 
 import LayoutIcon from '@/components/common/layout-icon'
+import RemoteSelect from '@/components/common/remote-select'
 import { TabStrip } from '@/components/common/tab-strip'
 import { GivingIcon } from '@/components/icon/giving'
 import { EuroIcon } from '@/components/icon/euro'
@@ -267,20 +268,18 @@ export default function ContentsDashboardDonations() {
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-500 text-white">
             <GivingIcon className="text-[20px]" />
           </div>
-          <Select
+          <RemoteSelect
             allowClear
-            showSearch
-            optionFilterProp="label"
-            placeholder="Filter by Church"
+            className={`w-[280px] ${filterSelectClass}`}
             disabled={prayerOnly}
-            value={selectedChurchId}
+            excludeValues={platformChurchId ? [platformChurchId] : []}
+            id="donations-filter-church"
+            kind="central-church"
             onChange={(value) => {
               setFilters({ churchId: value })
             }}
-            options={(churches ?? [])
-              .filter((c) => c.isPlatform !== true)
-              .map((church) => ({ value: church.id, label: church.name }))}
-            className={`w-[280px] ${filterSelectClass}`}
+            placeholder="Filter by Church"
+            value={selectedChurchId}
           />
           <Select
             allowClear

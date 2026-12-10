@@ -1,18 +1,17 @@
 'use client'
 
 import PastorImage from '@/components/common/pastor-image'
+import RemoteSelect from '@/components/common/remote-select'
 import {
   useAssignPastorToChurch,
-  useCentralChurches,
   usePastor,
-  usePastorStaffOptions,
   usePastors,
   useUnassignPastorFromChurch,
 } from '@/hooks/data/central'
 import { useMediaUpload } from '@/hooks/data/media-upload'
 import { PastorData } from '@/models/pastor'
 import { CameraOutlined, CheckOutlined, CloseOutlined, PlusOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Drawer, Select, Skeleton } from 'antd'
+import { Alert, App, Button, Drawer, Skeleton } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 
 /**
@@ -130,8 +129,6 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
   const { onCreate, onUpdate } = usePastors({ enableFetch: false })
   const { onAssign, loading: assignLoading } = useAssignPastorToChurch()
   const { onUnassign, loading: unassignLoading } = useUnassignPastorFromChurch()
-  const { data: churches, isLoading: churchesLoading } = useCentralChurches()
-  const staffQuery = usePastorStaffOptions()
 
   const pastorId = pastor?.id
   const version = pastor?.version ?? 0
@@ -270,14 +267,12 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
     }
   }
 
-  const churchOptions = (churches ?? []).map((church) => ({
-    label:
-      church.name + (church.status === 'APPROVED' ? '' : ' (' + church.status.toLowerCase() + ')'),
-    value: church.id,
-  }))
-  const staffOptions = (staffQuery.data ?? []).map((user) => ({
-    label: `${user.name} (${user.email})`,
-    value: user.id,
+  const pinnedStaffOptions = pastor?.user
+    ? [{ value: pastor.user.id, label: `${pastor.user.name} (${pastor.user.email})` }]
+    : []
+  const pinnedChurchOptions = (pastor?.churches ?? []).map((church) => ({
+    value: church.churchId,
+    label: church.churchName,
   }))
 
   return (
@@ -383,15 +378,15 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
         <label className="text-sm font-semibold text-[#393E46]" htmlFor="pastor-drawer-staff">
           Linked Staff Account
         </label>
-        <Select
+        <RemoteSelect
           allowClear
-          showSearch={{ optionFilterProp: 'label' }}
-          loading={staffQuery.isLoading}
+          className="h-12 [&_.ant-select-selector]:!h-12 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#737C8C] [&_.ant-select-selection-item]:!text-sm [&_.ant-select-selection-item]:!text-[#393E46]"
+          id="pastor-staff-account"
+          kind="pastor-staff"
+          onChange={(value) => setUserId(value ?? null)}
+          pinnedOptions={pinnedStaffOptions}
           placeholder="Select a staff account"
           value={userId ?? undefined}
-          onChange={(value) => setUserId(value ?? null)}
-          options={staffOptions}
-          className="h-12 [&_.ant-select-selector]:!h-12 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#737C8C] [&_.ant-select-selection-item]:!text-sm [&_.ant-select-selection-item]:!text-[#393E46]"
         />
       </div>
 
@@ -400,11 +395,13 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
         {assignments.map((assignment, index) => (
           <div key={assignment.key} className="flex flex-col gap-2.5">
             <label className="text-sm font-semibold text-[#393E46]">Church</label>
-            <Select
-              showSearch={{ optionFilterProp: 'label' }}
-              loading={churchesLoading}
-              placeholder="Select a church"
-              value={assignment.churchId || undefined}
+            <RemoteSelect
+              className="h-12 [&_.ant-select-selector]:!h-12 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#737C8C] [&_.ant-select-selection-item]:!text-sm [&_.ant-select-selection-item]:!text-[#393E46]"
+              excludeValues={assignments
+                .filter((item, i) => i !== index && item.churchId)
+                .map((item) => item.churchId)}
+              id={`pastor-church-${assignment.key}`}
+              kind="central-church"
               onChange={(value) =>
                 setAssignments((list) =>
                   list.map((item, i) =>
@@ -412,11 +409,10 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
                   ),
                 )
               }
-              options={churchOptions.filter(
-                (option) =>
-                  !assignments.some((item, i) => item.churchId === option.value && i !== index),
-              )}
-              className="h-12 [&_.ant-select-selector]:!h-12 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#737C8C] [&_.ant-select-selection-item]:!text-sm [&_.ant-select-selection-item]:!text-[#393E46]"
+              pinnedOptions={pinnedChurchOptions}
+              placeholder="Select a church"
+              showChurchStatus
+              value={assignment.churchId || undefined}
             />
             <button
               type="button"

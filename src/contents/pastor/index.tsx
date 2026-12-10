@@ -2,16 +2,17 @@
 
 import AddButton from '@/components/common/add-button'
 import PastorImage from '@/components/common/pastor-image'
+import RemoteSelect from '@/components/common/remote-select'
 import SearchInput from '@/components/common/search-input'
 import { userMgmtTableTheme } from '@/config/antdTheme'
 import { ChurchIcon } from '@/components/icon/church'
 import { useAccessPermission } from '@/hooks/data/access-permission'
-import { useCentralChurches, usePastorStaffOptions, usePastors } from '@/hooks/data/central'
+import { usePastors } from '@/hooks/data/central'
 import { useConfirmModal } from '@/hooks/ui/confirm-modal'
 import { useUrlPagination } from '@/hooks/ui/url-pagination'
 import { PastorData } from '@/models/pastor'
 import { DeleteFilled, EditFilled } from '@ant-design/icons'
-import { Alert, ConfigProvider, Select, Tooltip } from 'antd'
+import { Alert, ConfigProvider, Tooltip } from 'antd'
 import { useState } from 'react'
 import PastorDrawer from './drawer'
 
@@ -26,18 +27,6 @@ export default function ContentsPastor() {
   const { page, pageSize, setPage, setPageSize } = useUrlPagination()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
-
-  const { data: churches, isLoading: churchesLoading } = useCentralChurches()
-  const staffQuery = usePastorStaffOptions(true, { pastorLinked: true })
-
-  const churchOptions = (churches ?? []).map((church) => ({
-    label: church.name,
-    value: church.id,
-  }))
-  const accountOptions = (staffQuery.data ?? []).map((user) => ({
-    label: `${user.name} (${user.email})`,
-    value: user.id,
-  }))
 
   const { data, total, loading, error, onDelete } = usePastors({
     search: searchValue,
@@ -97,31 +86,29 @@ export default function ContentsPastor() {
                 setPageSize={setPageSize}
               />
             </div>
-            <Select
+            <RemoteSelect
               allowClear
-              showSearch={{ optionFilterProp: 'label' }}
               className={`w-[200px] ${churchSelectClass}`}
-              placeholder="All Church"
-              loading={churchesLoading}
-              value={churchId}
+              id="pastors-filter-church"
+              kind="central-church"
               onChange={(value) => {
                 setChurchId(value)
                 setPage(1)
               }}
-              options={churchOptions}
+              placeholder="All Church"
+              value={churchId}
             />
-            <Select
+            <RemoteSelect
               allowClear
-              showSearch={{ optionFilterProp: 'label' }}
               className={`w-[220px] ${churchSelectClass}`}
-              placeholder="All Account"
-              loading={staffQuery.isLoading}
-              value={accountId}
+              id="pastors-filter-account"
+              kind="pastor-staff"
               onChange={(value) => {
                 setAccountId(value)
                 setPage(1)
               }}
-              options={accountOptions}
+              placeholder="All Account"
+              value={accountId}
             />
           </div>
 

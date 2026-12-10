@@ -1,4 +1,4 @@
-import { pushMock, renderWithProviders } from '@/test/frontend/render'
+import { axiosMock, pushMock, renderWithProviders } from '@/test/frontend/render'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -52,7 +52,17 @@ describe('ContentsCentralPrayers', () => {
     vi.clearAllMocks()
     pagination.page = 1
     pagination.pageSize = 10
-    churches.useChurches.mockReturnValue({ data: [{ id: 'church-1', name: 'Viimsi Church' }] })
+    axiosMock.get.mockImplementation(async (url: string) => {
+      if (url.includes('/churches')) {
+        return {
+          data: {
+            result: [{ id: 'church-1', name: 'Viimsi Church', status: 'APPROVED' }],
+            total: 1,
+          },
+        }
+      }
+      return { data: { result: [], total: 0 } }
+    })
     prayers.useCentralPrayers.mockReturnValue({ data: [prayer()], total: 1, loading: false })
   })
 
@@ -64,9 +74,6 @@ describe('ContentsCentralPrayers', () => {
     expect(screen.getByPlaceholderText('Search Prayer')).toBeTruthy()
     expect(screen.getByRole('combobox', { name: 'Filter church' })).toBeTruthy()
     expect(screen.getByRole('combobox', { name: 'Filter status' })).toBeTruthy()
-    expect(churches.useChurches).toHaveBeenCalledWith(
-      expect.objectContaining({ limit: 100, page: 1, orderBy: 'name', orderDirection: 'asc' }),
-    )
     expect(screen.getByText('Published')).toBeTruthy()
     expect(screen.getByText('12 October 2026')).toBeTruthy()
 
@@ -97,7 +104,15 @@ describe('ContentsCentralPrayers', () => {
 
     await user.click(screen.getByRole('combobox', { name: 'Filter church' }))
 
-    expect(screen.getAllByText('Viimsi Church')).toHaveLength(2)
+    // The picker asks the server with the typed term instead of filtering a
+    // truncated first page: every church stays reachable.
+    expect((await screen.findAllByText('Viimsi Church')).length).toBeGreaterThanOrEqual(2)
+    expect(axiosMock.get).toHaveBeenCalledWith(
+      '/api/v1/admin/churches',
+      expect.objectContaining({
+        params: expect.objectContaining({ page: 1, limit: 50, order_by: 'name' }),
+      }),
+    )
   })
 
   it('continues row numbering from the URL-backed page', () => {

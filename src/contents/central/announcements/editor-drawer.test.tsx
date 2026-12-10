@@ -1,4 +1,4 @@
-import { renderWithProviders } from '@/test/frontend/render'
+import { axiosMock, renderWithProviders } from '@/test/frontend/render'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -23,15 +23,7 @@ vi.mock('@/hooks/data/announcement', () => ({
     onUnpublish: m.onUnpublish,
   }),
 }))
-vi.mock('@/hooks/data/central', () => ({
-  useCentralChurchList: () => ({
-    data: [
-      { id: 'c1', name: 'Grace' },
-      { id: 'c2', name: 'Hope' },
-    ],
-    loading: false,
-  }),
-}))
+
 vi.mock('@/hooks/data/access-permission', () => ({
   useAccessPermission: () => ({
     updateAny: (subject: string) => ({
@@ -59,6 +51,20 @@ describe('ContentsCentralAnnouncementEditor', () => {
     vi.clearAllMocks()
     m.canPublish = true
     m.announcement = { data: undefined, loading: false, error: null }
+    axiosMock.get.mockImplementation(async (url: string) => {
+      if (url.includes('/churches')) {
+        return {
+          data: {
+            result: [
+              { id: 'c1', name: 'Grace', status: 'APPROVED' },
+              { id: 'c2', name: 'Hope', status: 'APPROVED' },
+            ],
+            total: 2,
+          },
+        }
+      }
+      return { data: { result: [], total: 0 } }
+    })
   })
 
   it('renders a 640px right drawer with a titled header', () => {

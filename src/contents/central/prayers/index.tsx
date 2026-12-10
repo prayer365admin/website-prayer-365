@@ -1,8 +1,8 @@
 'use client'
 
 import SiteButton from '@/components/common/button'
+import RemoteSelect from '@/components/common/remote-select'
 import SearchInput from '@/components/common/search-input'
-import { useChurches } from '@/hooks/data/church'
 import { useCentralPrayers } from '@/hooks/data/prayer'
 import { useUrlPagination } from '@/hooks/ui/url-pagination'
 import { PlusOutlined } from '@ant-design/icons'
@@ -36,18 +36,6 @@ export default function ContentsCentralPrayers() {
   const [orderBy, setOrderBy] = useState<'created_at' | 'published_at'>('created_at')
   const [orderDirection, setOrderDirection] = useState<'asc' | 'desc'>('desc')
 
-  const { data: churches } = useChurches({
-    queryString: '',
-    limit: 100,
-    page: 1,
-    orderBy: 'name',
-    orderDirection: 'asc',
-  })
-  const churchOptions = (churches ?? []).map((church) => ({
-    value: church.id,
-    label: <span style={selectTextStyle}>{church.name}</span>,
-    searchLabel: church.name,
-  }))
   const { data, total, loading } = useCentralPrayers({
     page,
     limit: pageSize,
@@ -93,20 +81,18 @@ export default function ContentsCentralPrayers() {
             />
           </div>
           <div className={styles.churchControl}>
-            <Select
+            <RemoteSelect
               allowClear
               aria-label="Filter church"
               className="w-full w-min-30"
+              id="central-prayers-church"
+              kind="church"
+              labelStyle={selectTextStyle}
               onChange={(value) => {
                 setChurchId(value)
                 setPage(1)
               }}
-              options={churchOptions}
               placeholder={<span style={selectTextStyle}>All Church</span>}
-              showSearch={{
-                filterOption: (input, option) =>
-                  (option?.searchLabel ?? '').toLowerCase().includes(input.toLowerCase()),
-              }}
               value={churchId}
             />
           </div>

@@ -1,4 +1,4 @@
-import { renderWithProviders } from '@/test/frontend/render'
+import { axiosMock, renderWithProviders } from '@/test/frontend/render'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -37,9 +37,16 @@ import ContentsCentralPrayerEditor from './editor'
 describe('ContentsCentralPrayerEditor', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    hooks.useChurches.mockReturnValue({
-      data: [{ id: 'church-1', name: 'Authorized Church' }],
-      loading: false,
+    axiosMock.get.mockImplementation(async (url: string) => {
+      if (url.includes('/churches')) {
+        return {
+          data: {
+            result: [{ id: 'church-1', name: 'Authorized Church', status: 'APPROVED' }],
+            total: 1,
+          },
+        }
+      }
+      return { data: { result: [], total: 0 } }
     })
     hooks.useCentralPrayer.mockReturnValue({ data: undefined, loading: false, error: null })
   })
@@ -52,7 +59,7 @@ describe('ContentsCentralPrayerEditor', () => {
     expect(screen.getByTestId('prayer-editor').getAttribute('data-disabled')).toBe('true')
 
     await user.click(screen.getByRole('combobox', { name: 'Church' }))
-    await user.click(screen.getByText('Authorized Church'))
+    await user.click(await screen.findByTitle('Authorized Church'))
 
     expect(screen.getByTestId('prayer-editor').textContent).toBe('church-1:new')
     expect(screen.getByTestId('prayer-editor').getAttribute('data-disabled')).toBe('false')

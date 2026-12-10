@@ -351,6 +351,9 @@ export default function ContentsSiteChurchProfile({
 
   // Filtered prayers
   const prayerList = Array.isArray(prayers) ? prayers : []
+  const prayersSubtitle = data.pastorName
+    ? t('prayersByPastor', { pastor: data.pastorName })
+    : undefined
   // Full address line
   const fullAddress = [
     data.address?.line1,
@@ -480,9 +483,9 @@ export default function ContentsSiteChurchProfile({
               )}
             </SectionCard>
 
-            {/* Prayer Lists card — members only; guests get the sign-in CTA */}
+            {/* Prayers card — members only; guests get the sign-in CTA */}
             {!signedIn && (
-              <SectionCard title={t('prayerLists')} subtitle={t('guidedContemplation')}>
+              <SectionCard title={t('prayerLists')} subtitle={prayersSubtitle}>
                 <div className="p-6">
                   <Link
                     className="inline-flex rounded-full bg-[#2F7AD2] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0B4497]"
@@ -497,7 +500,7 @@ export default function ContentsSiteChurchProfile({
             {signedIn && (prayersLoading || prayerList.length > 0) && (
               <SectionCard
                 title={t('prayerLists')}
-                subtitle={t('guidedContemplation')}
+                subtitle={prayersSubtitle}
                 bodyClassName="divide-y divide-[#DDE0E4] p-0"
               >
                 {prayersLoading ? (
