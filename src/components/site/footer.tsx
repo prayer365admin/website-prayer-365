@@ -5,10 +5,11 @@ import { useSiteI18n } from '@/i18n/site-i18n'
 import Image from 'next/image'
 import Link from 'next/link'
 import s from './footer.module.scss'
-import { SUPPORT_HOTLINE, dialHref } from './support-hotline'
+import { PASTORAL_CARE_PATH, pastoralCareAction } from './support-hotline'
 
 export default function SiteFooter({ legalOnly = false }: { legalOnly?: boolean }) {
   const { t } = useSiteI18n()
+  const care = pastoralCareAction()
 
   const parishLinks = [
     [t('headerHome'), '/'],
@@ -20,7 +21,7 @@ export default function SiteFooter({ legalOnly = false }: { legalOnly?: boolean 
   const policyLinks = [
     [t('footerPrivacyOfConfession'), '/privacy'],
     [t('footerTerms'), '/terms'],
-    [t('footerPastoralSupport'), '/support'],
+    [t('footerPastoralSupport'), PASTORAL_CARE_PATH],
   ] as const
 
   return (
@@ -48,13 +49,13 @@ export default function SiteFooter({ legalOnly = false }: { legalOnly?: boolean 
         <section className={s.support}>
           <h2>{t('footerSupportHeading')}</h2>
           <div className={s.hotline}>
-            <span>{t('footerHotlineLabel')}</span>
-            {SUPPORT_HOTLINE.number ? (
-              <a href={dialHref(SUPPORT_HOTLINE.number)}>{SUPPORT_HOTLINE.number}</a>
+            <span>{t('footerCareLabel')}</span>
+            {care.number ? (
+              <a href={care.href}>{care.number}</a>
             ) : (
-              <Link href="/churches">{t('contactPastoralCare')}</Link>
+              <Link href={care.href}>{t('contactPastoralCare')}</Link>
             )}
-            <span>{t('footerHotlineNote')}</span>
+            <span>{t('footerCareNote')}</span>
           </div>
         </section>
 

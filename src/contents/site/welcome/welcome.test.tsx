@@ -88,7 +88,11 @@ describe('Welcome landing page (welcome-landing)', () => {
 
     // Footer
     expect(screen.getByText('Parish Network')).toBeTruthy()
-    expect(screen.getByText('+372 644 1483')).toBeTruthy()
+    expect(
+      screen.getByRole('link', { name: SITE_MESSAGES.en.contactPastoralCare }).getAttribute('href'),
+    ).toBe('/support')
+    expect(document.querySelector('a[href^="tel:"]')).toBeNull()
+    expect(document.body.textContent).not.toMatch(/24\/7/)
     expect(screen.getByText('Privacy of Confession')).toBeTruthy()
   })
 

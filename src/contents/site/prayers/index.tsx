@@ -3,6 +3,8 @@
 import BoxContainer from '@/components/container/boxed'
 import { DonationBanner } from '@/components/site/donation-banner'
 import { FeaturedPrayer, Pastor, excerpt } from '@/components/site/prayer/featured-prayer'
+import { PASTORAL_CARE, pastoralCareAction } from '@/components/site/support-hotline'
+import { PastoralCareBanner } from '@/components/site/pastoral-care-banner'
 import MaskIcon from '@/components/site/mask-icon'
 import { siteFilterTheme } from '@/config/antdTheme'
 import { useSitePrayerArchive } from '@/hooks/data/site/prayer-archive'
@@ -113,6 +115,7 @@ export default function PrayerArchive({
   userId: string
 }) {
   const { locale, t } = useSiteI18n()
+  const care = pastoralCareAction()
   const [search, setSearch] = useState(initialQuery.search)
   const [debouncedSearch, setDebouncedSearch] = useState(initialQuery.search)
   const [language, setLanguage] = useState(initialQuery.language)
@@ -365,6 +368,16 @@ export default function PrayerArchive({
               )}
             </div>
           </nav>
+
+          {PASTORAL_CARE.agreementSigned && (
+            <PastoralCareBanner
+              body={t('pastoralCareCtaBody')}
+              ctaLabel={care.number ?? t('contactPastoralCare')}
+              eyebrow={t('supportEyebrow')}
+              href={care.href}
+              title={t('pastoralCareCtaTitle')}
+            />
+          )}
 
           <DonationBanner
             body={t('donateFormSubtitle')}

@@ -1,3 +1,4 @@
+import { PASTORAL_CARE_PATH } from '@/components/site/support-hotline'
 import { SiteMessageKey } from '@/i18n/messages'
 
 /**
@@ -116,9 +117,6 @@ export const SCRIPTURE_BLESSING = {
   attributionKey: 'welcomeScriptureAttribution',
 } as const satisfies Record<string, SiteMessageKey>
 
-/** Hotline number is a constant; the labels around it are translated. */
-export const FOOTER_HOTLINE = '+372 644 1483'
-
 export const FOOTER_DATA = {
   parishLinks: [
     { key: 'welcomeFooterLinkTallinn', href: '/churches' },
@@ -129,6 +127,6 @@ export const FOOTER_DATA = {
   legalLinks: [
     { key: 'welcomeFooterPrivacy', href: '/privacy' },
     { key: 'welcomeFooterTerms', href: '/terms' },
-    { key: 'welcomeFooterSupport', href: '/support' },
+    { key: 'welcomeFooterSupport', href: PASTORAL_CARE_PATH },
   ],
 } as const satisfies Record<string, { key: SiteMessageKey; href: string }[]>

@@ -1,9 +1,10 @@
+import { PASTORAL_CARE } from '@/components/site/support-hotline'
 import { SiteI18nProvider } from '@/i18n/site-i18n'
 import { SitePrayerArchive, SitePrayerArchiveQuery } from '@/models/site-prayer'
 import { axiosMock, renderWithProviders } from '@/test/frontend/render'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PrayerArchive from '.'
 
 vi.mock('@/components/site/prayer/devotional-audio-player', () => ({
@@ -79,6 +80,10 @@ describe('PrayerArchive', () => {
     axiosMock.get.mockReset()
   })
 
+  afterEach(() => {
+    PASTORAL_CARE.agreementSigned = false
+  })
+
   it('renders the compact header, three filters, latest prayer, and stewardship callout', () => {
     renderArchive(archive([prayer('grid-1', false)]))
 
@@ -104,6 +109,25 @@ describe('PrayerArchive', () => {
     expect(screen.queryByText(/Believers Praying Today/)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Share prayer' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Saving prayers is not available yet' })).toBeNull()
+  })
+
+  it('hides the pastoral care banner until the agreement is signed', () => {
+    renderArchive(archive([prayer('grid-1', false)]))
+
+    expect(screen.queryByText('Need someone to talk to?')).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Contact Pastoral Care' })).toBeNull()
+  })
+
+  it('offers the pastoral care banner above the giving ask once the agreement is signed', () => {
+    PASTORAL_CARE.agreementSigned = true
+    renderArchive(archive([prayer('grid-1', false)]))
+
+    const heading = screen.getByRole('heading', { name: 'Need someone to talk to?' })
+    const giving = screen.getByText('Donations / Stewardship')
+    expect(heading.compareDocumentPosition(giving)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(screen.getByRole('link', { name: 'Contact Pastoral Care' }).getAttribute('href')).toBe(
+      '/support',
+    )
   })
 
   it('cleans ElevenLabs cues and clamps complete card quotes to three lines', () => {

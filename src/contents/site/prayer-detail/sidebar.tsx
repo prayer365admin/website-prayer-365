@@ -1,6 +1,7 @@
 'use client'
 
 import MaskIcon from '@/components/site/mask-icon'
+import { PASTORAL_CARE, pastoralCareAction } from '@/components/site/support-hotline'
 import { useSiteI18n } from '@/i18n/site-i18n'
 import { SitePrayerDetail } from '@/models/site-prayer'
 import { ArrowRightOutlined, PhoneOutlined } from '@ant-design/icons'
@@ -17,6 +18,7 @@ export function PrayerDetailSidebar({ detail }: { detail: SitePrayerDetail }) {
   const { t } = useSiteI18n()
   const { prayer, church, related } = detail
   const phoneHref = church.phone?.replace(/[^\d+]/g, '')
+  const care = pastoralCareAction()
 
   return (
     <aside className="flex min-w-0 flex-col gap-6">
@@ -122,6 +124,21 @@ export function PrayerDetailSidebar({ detail }: { detail: SitePrayerDetail }) {
               <span className="block text-xl font-semibold">{church.phone}</span>
             </span>
           </a>
+        </section>
+      )}
+
+      {/* Platform pastoral care, not the parish's own line: it appears regardless of `church.phone`. */}
+      {PASTORAL_CARE.agreementSigned && (
+        <section className={card}>
+          <h2 className="border-b border-neutral-200 p-4 text-xl font-semibold text-primary-900">
+            {t('pastoralCareCtaTitle')}
+          </h2>
+          <div className="p-4">
+            <p className="text-sm leading-6 text-neutral-600">{t('pastoralCareCtaBody')}</p>
+            <a className={`mt-4 ${softButton}`} href={care.href}>
+              {care.number ?? t('contactPastoralCare')}
+            </a>
+          </div>
         </section>
       )}
     </aside>

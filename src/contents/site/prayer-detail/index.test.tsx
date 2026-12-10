@@ -1,8 +1,9 @@
+import { PASTORAL_CARE } from '@/components/site/support-hotline'
 import { SiteI18nProvider } from '@/i18n/site-i18n'
 import { SitePrayerDetail } from '@/models/site-prayer'
 import { renderWithProviders } from '@/test/frontend/render'
 import { screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import PrayerDetail from '.'
 
 vi.mock('@/components/site/prayer/devotional-audio-player', () => ({
@@ -59,6 +60,10 @@ const renderDetail = (data = detail) =>
   )
 
 describe('PrayerDetail', () => {
+  afterEach(() => {
+    PASTORAL_CARE.agreementSigned = false
+  })
+
   it('renders the reader: title, attribution, sections, paragraphs, and audio without a transcript link', () => {
     renderDetail()
 
@@ -132,6 +137,23 @@ describe('PrayerDetail', () => {
     expect(section?.querySelector('blockquote')?.textContent).toBe('Be still.')
     expect(section?.textContent).not.toContain('\u00a0')
     expect(screen.getAllByText('Truth and love.').length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('hides the pastoral care card until the agreement is signed', () => {
+    renderDetail()
+
+    expect(screen.queryByRole('link', { name: 'Contact Pastoral Care' })).toBeNull()
+    expect(screen.queryByText('Need someone to talk to?')).toBeNull()
+  })
+
+  it('offers the pastoral care card once the agreement is signed', () => {
+    PASTORAL_CARE.agreementSigned = true
+    renderDetail()
+
+    expect(screen.getByText('Need someone to talk to?')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Contact Pastoral Care' }).getAttribute('href')).toBe(
+      '/support',
+    )
   })
 
   it('never exposes ElevenLabs cues in the prayer reader', () => {

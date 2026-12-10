@@ -1,10 +1,12 @@
 import { useSiteI18n } from '@/i18n/site-i18n'
 import Image from 'next/image'
 import Link from 'next/link'
-import { FOOTER_DATA, FOOTER_HOTLINE } from './data'
+import { pastoralCareAction } from '@/components/site/support-hotline'
+import { FOOTER_DATA } from './data'
 
 export default function WelcomeFooter() {
   const { t } = useSiteI18n()
+  const care = pastoralCareAction()
   const currentYear = new Date().getFullYear()
 
   return (
@@ -61,14 +63,23 @@ export default function WelcomeFooter() {
               {t('welcomeFooterPastoralCare')}
             </h3>
             <div className="flex flex-col gap-1 rounded-xl bg-[#F6F6F6] px-3 pb-3.5 pt-3">
-              <span className="text-[12px] text-[#5C6370]">{t('welcomeFooterHotlineLabel')}</span>
-              <a
-                className="text-[20px] font-semibold text-[#2F7AD2] hover:underline"
-                href={`tel:${FOOTER_HOTLINE.replace(/\s+/g, '')}`}
-              >
-                {FOOTER_HOTLINE}
-              </a>
-              <span className="text-[12px] text-[#5C6370]">{t('welcomeFooterHotlineNote')}</span>
+              <span className="text-[12px] text-[#5C6370]">{t('welcomeFooterCareLabel')}</span>
+              {care.number ? (
+                <a
+                  className="text-[20px] font-semibold text-[#2F7AD2] hover:underline"
+                  href={care.href}
+                >
+                  {care.number}
+                </a>
+              ) : (
+                <Link
+                  className="text-[16px] font-semibold text-[#2F7AD2] hover:underline"
+                  href={care.href}
+                >
+                  {t('contactPastoralCare')}
+                </Link>
+              )}
+              <span className="text-[12px] text-[#5C6370]">{t('welcomeFooterCareNote')}</span>
             </div>
           </div>
         </div>

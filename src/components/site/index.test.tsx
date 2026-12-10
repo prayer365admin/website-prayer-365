@@ -2,12 +2,17 @@ import { SiteI18nProvider } from '@/i18n/site-i18n'
 import { SITE_MESSAGES } from '@/i18n/messages'
 import { renderWithProviders, sessionMock } from '@/test/frontend/render'
 import { screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import SiteShell from '.'
+import { PASTORAL_CARE } from './support-hotline'
 
 describe('SiteShell', () => {
   beforeEach(() => {
     sessionMock.mockReturnValue({ data: { user: { user_id: 'u1' } }, status: 'authenticated' })
+  })
+
+  afterEach(() => {
+    PASTORAL_CARE.number = ''
   })
 
   it('wraps website content with the customer header and footer', () => {
@@ -42,7 +47,7 @@ describe('SiteShell', () => {
     ).toBeTruthy()
   })
 
-  it('never renders a phone number while no verified hotline exists', () => {
+  it('never renders a phone number while no verified pastoral line exists', () => {
     renderWithProviders(
       <SiteI18nProvider initialLocale="en">
         <SiteShell>Customer profile</SiteShell>
@@ -52,7 +57,22 @@ describe('SiteShell', () => {
     expect(document.querySelector('a[href^="tel:"]')).toBeNull()
     expect(
       screen.getByRole('link', { name: SITE_MESSAGES.en.contactPastoralCare }).getAttribute('href'),
-    ).toBe('/churches')
+    ).toBe('/support')
+    expect(document.body.textContent).not.toMatch(/24\/7/)
+  })
+
+  it('dials the verified number once one exists', () => {
+    PASTORAL_CARE.number = '+372 644 1483'
+    renderWithProviders(
+      <SiteI18nProvider initialLocale="en">
+        <SiteShell>Customer profile</SiteShell>
+      </SiteI18nProvider>,
+    )
+
+    expect(screen.getByRole('link', { name: '+372 644 1483' }).getAttribute('href')).toBe(
+      'tel:+3726441483',
+    )
+    expect(screen.queryByRole('link', { name: SITE_MESSAGES.en.contactPastoralCare })).toBeNull()
   })
 
   it('can render recovery pages without the site header', () => {
