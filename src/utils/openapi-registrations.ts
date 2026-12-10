@@ -96,6 +96,9 @@ import '@/app/api/v1/uploads/route'
 import '@/app/api/v1/uploads/[assetId]/complete/route'
 import '@/app/api/v1/uploads/[assetId]/access/route'
 
+// --- Staff self-service (dashboard header) ---
+import '@/app/api/v1/admin/me/password/route'
+
 // --- Voice submission + review (Phase 8) ---
 import '@/app/api/v1/admin/me/voice-consents/route'
 import '@/app/api/v1/admin/me/voice-submissions/route'

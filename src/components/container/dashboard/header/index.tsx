@@ -2,7 +2,8 @@
 
 import { Badge, Button, Dropdown, Layout, Typography, Spin } from 'antd'
 import type { MenuProps } from 'antd'
-import { DownOutlined, LogoutOutlined, MenuOutlined } from '@ant-design/icons'
+import { DownOutlined, LockOutlined, LogoutOutlined, MenuOutlined } from '@ant-design/icons'
+import ChangePasswordModal from '@/components/container/dashboard/change-password-modal'
 import s from './index.module.scss'
 import { signOut, useSession } from 'next-auth/react'
 import { useParams, useRouter } from 'next/navigation'
@@ -27,6 +28,7 @@ export default function MainHeader({
   // Label shares the page's cached profile read; the picker list loads on first open.
   const { data: currentChurch, loading: currentChurchLoading } = useCurrentChurch(churchId ?? '')
   const [pickerOpened, setPickerOpened] = useState(false)
+  const [passwordOpen, setPasswordOpen] = useState(false)
   const { data: churches, loading: churchesLoading } = useChurches({
     queryString: ``,
     limit: 100,
@@ -47,6 +49,12 @@ export default function MainHeader({
       })) || []
 
   const dropdownMenu: MenuProps['items'] = [
+    {
+      key: 'change-password',
+      label: 'Change password',
+      icon: <LockOutlined />,
+      onClick: () => setPasswordOpen(true),
+    },
     {
       key: 'logout',
       label: 'Logout',
@@ -138,6 +146,7 @@ export default function MainHeader({
           </Dropdown>
         </div>
       </div>
+      <ChangePasswordModal open={passwordOpen} onClose={() => setPasswordOpen(false)} />
     </Header>
   )
 }

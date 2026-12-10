@@ -22,6 +22,8 @@ import { db } from '@/utils/db-connection'
 import { hashSecret } from '@/utils/hash'
 import { logger } from '@/utils/logger'
 
+const MIN_PASSWORD_LENGTH = 8
+
 export const getFellowshipMemberCount = (): Promise<number> => COUNT_ACTIVE_CUSTOMERS()
 
 /**
@@ -320,6 +322,17 @@ export const updateUser = async ({
 }) => {
   const { role_id, password, name, email, email_verified_at, profile_picture, profile_asset_id } =
     payload as UserPayloadUpdateModel & { profile_asset_id?: string | null }
+
+  // An admin reset writes the password directly (no current-password check), so the only
+  // guard on this path is the length rule every other password write already applies.
+  if (password && `${password}`.length < MIN_PASSWORD_LENGTH) {
+    throw new GeneralError({
+      code: 400,
+      error: 'BAD_REQUEST',
+      error_code: 'INVALID_PASSWORD',
+      details: `Password must be at least ${MIN_PASSWORD_LENGTH} characters!`,
+    })
+  }
 
   const safePayload: {
     name?: string

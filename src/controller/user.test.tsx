@@ -169,6 +169,13 @@ describe('updateUser', () => {
     expect(INCREMENT_AUTH_VERSION).toHaveBeenCalledWith({ user_id: 'u1' })
   })
 
+  it('rejects a password shorter than 8 characters (400 INVALID_PASSWORD)', async () => {
+    await expect(
+      updateUser({ user_id: 'u1', payload: { password: 'short' } }),
+    ).rejects.toMatchObject({ code: 400, error_code: 'INVALID_PASSWORD' })
+    expect(UPDATE_USER).not.toHaveBeenCalled()
+  })
+
   it('does not bump auth_version when password unchanged', async () => {
     await updateUser({ user_id: 'u1', payload: { name: 'B' } })
     expect(INCREMENT_AUTH_VERSION).not.toHaveBeenCalled()

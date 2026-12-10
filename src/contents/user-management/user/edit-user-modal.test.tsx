@@ -190,4 +190,103 @@ describe('EditUserModal', () => {
       expect(axiosMock.delete).toHaveBeenCalledWith('/api/v1/admin/central/role-assignments/ra-1')
     })
   })
+
+  const stubEditUserGets = () => {
+    axiosMock.get.mockImplementation((url: unknown) => {
+      const urlStr = String(url)
+      if (urlStr.includes('/api/v1/users/r1')) {
+        return Promise.resolve({ data: { result: testUser } })
+      }
+      if (urlStr.includes('/api/v1/roles')) {
+        return Promise.resolve({ data: resolveGet(testRoles, 1) })
+      }
+      if (urlStr.includes('/role-assignments')) {
+        return Promise.resolve({ data: resolveGet(testAssignments, 1) })
+      }
+      if (urlStr.includes('/hierarchy')) {
+        return Promise.resolve({ data: { result: testHierarchy } })
+      }
+      return Promise.resolve({ data: resolveGet([], 0) })
+    })
+  }
+
+  describe('EditUserModal password reset', () => {
+    beforeEach(() => {
+      axiosMock.get.mockClear()
+      axiosMock.put.mockClear()
+      axiosMock.post.mockClear()
+      stubEditUserGets()
+    })
+
+    it('sends the new password only when both fields are filled and valid', async () => {
+      axiosMock.put.mockResolvedValueOnce({ data: { result: testUser } })
+
+      renderWithProviders(
+        <EditUserModal open={true} userId="r1" onClose={vi.fn()} onSaved={vi.fn()} />,
+      )
+
+      await screen.findByDisplayValue('Alice')
+      fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'Newpass1!' } })
+      fireEvent.change(screen.getByLabelText('Confirm new password'), {
+        target: { value: 'Newpass1!' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: /save changes/i }))
+
+      await waitFor(() =>
+        expect(axiosMock.put).toHaveBeenCalledWith(
+          '/api/v1/users/r1',
+          expect.objectContaining({ password: 'Newpass1!' }),
+        ),
+      )
+    })
+
+    it('omits the password key when both fields stay empty', async () => {
+      axiosMock.put.mockResolvedValueOnce({ data: { result: testUser } })
+
+      renderWithProviders(
+        <EditUserModal open={true} userId="r1" onClose={vi.fn()} onSaved={vi.fn()} />,
+      )
+
+      await screen.findByDisplayValue('Alice')
+      fireEvent.click(screen.getByRole('button', { name: /save changes/i }))
+
+      await waitFor(() => expect(axiosMock.put).toHaveBeenCalled())
+      expect(axiosMock.put.mock.calls[0][1]).not.toHaveProperty('password')
+    })
+
+    it('rejects a weak password without sending anything', async () => {
+      renderWithProviders(
+        <EditUserModal open={true} userId="r1" onClose={vi.fn()} onSaved={vi.fn()} />,
+      )
+
+      await screen.findByDisplayValue('Alice')
+      fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'weakpass' } })
+      fireEvent.change(screen.getByLabelText('Confirm new password'), {
+        target: { value: 'weakpass' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: /save changes/i }))
+
+      expect(await screen.findByText(/must be at least 8 characters/)).toBeTruthy()
+      expect(document.getElementById('edit-user-password-error')?.textContent).toMatch(
+        /must be at least 8 characters/,
+      )
+      expect(axiosMock.put).not.toHaveBeenCalled()
+    })
+
+    it('rejects a mismatched confirmation without sending anything', async () => {
+      renderWithProviders(
+        <EditUserModal open={true} userId="r1" onClose={vi.fn()} onSaved={vi.fn()} />,
+      )
+
+      await screen.findByDisplayValue('Alice')
+      fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'Newpass1!' } })
+      fireEvent.change(screen.getByLabelText('Confirm new password'), {
+        target: { value: 'Newpass2!' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: /save changes/i }))
+
+      expect(await screen.findByText('The two passwords do not match.')).toBeTruthy()
+      expect(axiosMock.put).not.toHaveBeenCalled()
+    })
+  })
 })
