@@ -9,6 +9,7 @@ const {
   pushMock,
   replaceMock,
   signInMock,
+  signOutMock,
   sessionMock,
   pathnameMock,
   axiosMock,
@@ -19,6 +20,7 @@ const {
   pathnameMock: vi.fn(() => '/dashboard/customers'),
   replaceMock: vi.fn(),
   signInMock: vi.fn(),
+  signOutMock: vi.fn(() => Promise.resolve()),
   axiosMock: {
     get: vi.fn(),
     post: vi.fn(),
@@ -49,12 +51,22 @@ vi.mock('next-auth/react', () => ({
   useSession: (...args: unknown[]) =>
     sessionMock(...args) || { data: null, status: 'unauthenticated' },
   signIn: signInMock,
+  signOut: signOutMock,
   getSession: async () => (sessionMock() || { data: null }).data,
 }))
 
 vi.mock('axios', () => ({ default: axiosMock }))
 
-export { pushMock, replaceMock, signInMock, sessionMock, pathnameMock, axiosMock, searchParamsMock }
+export {
+  pushMock,
+  replaceMock,
+  signInMock,
+  signOutMock,
+  sessionMock,
+  pathnameMock,
+  axiosMock,
+  searchParamsMock,
+}
 
 export type AxiosResolvedData = { result: unknown; total?: number }
 

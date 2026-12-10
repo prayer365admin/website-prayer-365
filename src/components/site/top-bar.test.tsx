@@ -3,9 +3,11 @@ import { SITE_MESSAGES } from '@/i18n/messages'
 import {
   axiosMock,
   pathnameMock,
+  pushMock,
   renderWithProviders,
   searchParamsMock,
   sessionMock,
+  signOutMock,
 } from '@/test/frontend/render'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -32,10 +34,25 @@ describe('SiteTopBar', () => {
     expect(screen.getByText('Choose a church')).toBeTruthy()
     expect(screen.getByRole('combobox')).toBeTruthy()
     expect(screen.getByRole('combobox').getAttribute('aria-label')).toBe('Language')
-    expect(link('Account').getAttribute('href')).toBe('/customer')
+    expect(screen.getByRole('button', { name: 'Account' }).getAttribute('aria-haspopup')).toBe(
+      'menu',
+    )
   })
 
-  it('shows the profile photo as the account link and drops the account menu', async () => {
+  it('signs out from the landing page account menu', async () => {
+    renderWithProviders(
+      <SiteI18nProvider initialLocale="en">
+        <SiteTopBar />
+      </SiteI18nProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }))
+    fireEvent.click(await screen.findByText('Sign out'))
+
+    await waitFor(() => expect(signOutMock).toHaveBeenCalledWith({ callbackUrl: '/login' }))
+  })
+
+  it('shows the profile photo as the account button and drops the account menu until clicked', async () => {
     axiosMock.get.mockImplementation((url: string) =>
       Promise.resolve({
         data: {
@@ -52,18 +69,18 @@ describe('SiteTopBar', () => {
       </SiteI18nProvider>,
     )
 
-    const account = link('Account')
+    const account = screen.getByRole('button', { name: 'Account' })
     await waitFor(() =>
       expect(account.querySelector('img')?.getAttribute('src')).toBe('https://cdn.test/me.png'),
     )
-    expect(account.getAttribute('href')).toBe('/customer')
-    fireEvent.click(account)
     expect(screen.queryByText('Sign out')).toBeNull()
+    fireEvent.click(account)
+    expect(await screen.findByText('Sign out')).toBeTruthy()
   })
 
-  // Plan 022: a staff session's account button points at the dashboard, not the
+  // Plan 022: a staff session's account control opens the dashboard, not the
   // customer profile (which redirects staff away anyway).
-  it('points the account link at the dashboard for a staff session', async () => {
+  it('points the account menu at the dashboard for a staff session', async () => {
     sessionMock.mockReturnValue({
       data: { user: { user_id: 'u1', role: { id: 'r1', name: 'administrator' } } },
       status: 'authenticated',
@@ -74,7 +91,9 @@ describe('SiteTopBar', () => {
       </SiteI18nProvider>,
     )
 
-    await waitFor(() => expect(link('Dashboard').getAttribute('href')).toBe('/dashboard'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Dashboard' }))
+    fireEvent.click(await screen.findByText('Dashboard'))
+    expect(pushMock).toHaveBeenCalledWith('/dashboard')
   })
 
   it('renders the server-loaded avatar before the client session resolves', () => {
@@ -94,8 +113,7 @@ describe('SiteTopBar', () => {
       </SiteI18nProvider>,
     )
 
-    const account = link('Account')
-    expect(account.getAttribute('href')).toBe('/customer')
+    const account = screen.getByRole('button', { name: 'Account' })
     expect(account.querySelector('img')?.getAttribute('src')).toBe('https://cdn.test/me.png')
   })
 

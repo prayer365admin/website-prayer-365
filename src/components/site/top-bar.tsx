@@ -14,14 +14,16 @@ import {
   CheckOutlined,
   DownOutlined,
   HomeOutlined,
+  LogoutOutlined,
   MenuOutlined,
   UserOutlined,
 } from '@ant-design/icons'
-import { Avatar, Drawer, Modal, Select } from 'antd'
-import { useSession } from 'next-auth/react'
+import { Avatar, Drawer, Dropdown, Modal, Select } from 'antd'
+import type { MenuProps } from 'antd'
+import { signOut, useSession } from 'next-auth/react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import s from './top-bar.module.scss'
 
@@ -78,6 +80,25 @@ export default function SiteTopBar({
   const [churchMenuOpen, setChurchMenuOpen] = useState(false)
   const closeChurchMenu = () => setChurchMenuOpen(false)
   const [navMenuOpen, setNavMenuOpen] = useState(false)
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const router = useRouter()
+
+  // Sign-out belongs to the chrome, not to one page: the profile page used to be
+  // the only place with a way out, so from the landing page the only exit was
+  // clearing browser storage.
+  const handleSignOut = async () => {
+    if (signingOut) return
+
+    setSigningOut(true)
+    setAccountMenuOpen(false)
+    setNavMenuOpen(false)
+    try {
+      await signOut({ callbackUrl: '/login' })
+    } catch {
+      setSigningOut(false)
+    }
+  }
 
   // Server data counts too: the first paint on a signed-in page must not flash guest entries.
   const signedIn = Boolean(session?.user || me)
@@ -216,18 +237,45 @@ export default function SiteTopBar({
   const staffSession = Boolean(session?.user) && !isCustomerRole(session?.user?.role)
   // Only a signed-in visitor has an account destination; a guest gets Sign In /
   // Begin Fellowship instead, so nothing here points at a page they cannot use.
+  const accountMenuItems: MenuProps['items'] = [
+    {
+      key: 'profile',
+      icon: <UserOutlined />,
+      label: staffSession ? t('headerDashboard') : t('account'),
+      onClick: () => router.push(staffSession ? STAFF_HOME : '/customer'),
+    },
+    { type: 'divider' },
+    {
+      key: 'signOut',
+      disabled: signingOut,
+      icon: <LogoutOutlined />,
+      label: t('signOut'),
+      onClick: handleSignOut,
+    },
+  ]
+
   const accountControl = (
-    <Link
-      aria-label={staffSession ? t('headerDashboard') : t('account')}
-      className={`${s.iconButton} ${s.accountButton}`}
-      href={staffSession ? STAFF_HOME : '/customer'}
+    <Dropdown
+      menu={{ items: accountMenuItems }}
+      onOpenChange={setAccountMenuOpen}
+      open={accountMenuOpen}
+      placement="bottomRight"
+      trigger={['click']}
     >
-      {me?.profilePicture ? (
-        <Avatar alt="" className={s.accountAvatar} shape="square" src={me.profilePicture} />
-      ) : (
-        <UserOutlined />
-      )}
-    </Link>
+      <button
+        aria-expanded={accountMenuOpen}
+        aria-haspopup="menu"
+        aria-label={staffSession ? t('headerDashboard') : t('account')}
+        className={`${s.iconButton} ${s.accountButton}`}
+        type="button"
+      >
+        {me?.profilePicture ? (
+          <Avatar alt="" className={s.accountAvatar} shape="square" src={me.profilePicture} />
+        ) : (
+          <UserOutlined />
+        )}
+      </button>
+    </Dropdown>
   )
 
   return (
@@ -352,6 +400,26 @@ export default function SiteTopBar({
                 {item.label}
               </Link>
             ))}
+          </nav>
+        )}
+        {signedIn && (
+          <nav aria-label={t('headerAccountNav')} className={s.drawerNavigation}>
+            <Link
+              className={s.navigationLink}
+              href={staffSession ? STAFF_HOME : '/customer'}
+              onClick={() => setNavMenuOpen(false)}
+            >
+              {staffSession ? t('headerDashboard') : t('account')}
+            </Link>
+            <button
+              className={`${s.navigationLink} ${s.drawerSignOut}`}
+              disabled={signingOut}
+              onClick={handleSignOut}
+              type="button"
+            >
+              <LogoutOutlined aria-hidden />
+              {t('signOut')}
+            </button>
           </nav>
         )}
         <div className={s.drawerLocaleRow}>

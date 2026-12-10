@@ -91,6 +91,30 @@
   line-height: 44px;
 }
 
+/* The drawer is the only place a signed-in phone user can reach sign-out.
+   Scoped under .drawerNavigation to out-rank the shared .navigationLink colour. */
+.drawerNavigation .drawerSignOut {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-danger-500);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
+
+.drawerNavigation .drawerSignOut:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.drawerNavigation .drawerSignOut:hover:not(:disabled) {
+  color: var(--color-danger-700);
+}
+
 .drawerLocaleRow {
   margin-top: 16px;
   padding-top: 16px;
