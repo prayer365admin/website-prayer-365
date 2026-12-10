@@ -112,8 +112,8 @@ beforeEach(() => {
   calls.prayer.mockResolvedValue(prayer())
   calls.prayerRows.mockResolvedValue([prayer()])
   calls.activeUsers.mockResolvedValue([
-    { id: 'u1', name: 'U1', email: 'u1@example.com', locale: null },
-    { id: 'u2', name: 'U2', email: 'u2@example.com', locale: null },
+    { id: 'u1', name: 'U1', email: 'u1@example.com', locale: 'et' },
+    { id: 'u2', name: 'U2', email: 'u2@example.com', locale: 'et' },
   ])
   calls.prefs.mockResolvedValue(new Map([['u2', new Map([['daily_prayer', false]])]]))
   calls.devices.mockResolvedValue([{ id: 'd1', user_id: 'u1', token_ciphertext: 'cipher' }])
@@ -154,6 +154,39 @@ describe('mailOrigin', () => {
 })
 
 describe('general_prayer.send worker', () => {
+  it('sends neither mail nor push to another or a missing language', async () => {
+    calls.activeUsers.mockResolvedValue([
+      { id: 'u1', name: 'U1', email: 'u1@example.com', locale: 'en' },
+      { id: 'u3', name: 'U3', email: 'u3@example.com', locale: null },
+      { id: 'u4', name: 'U4', email: 'u4@example.com', locale: 'et   ' },
+    ])
+    calls.prefs.mockResolvedValue(new Map())
+    calls.devices.mockResolvedValue([])
+
+    await expect(processGeneralPrayerSendJob('job-1', 'r1')).resolves.toBe('succeeded')
+    expect(calls.enqueueMail.mock.calls.map(([args]) => args.message.to)).toEqual([
+      'u4@example.com',
+    ])
+    expect(calls.devices).toHaveBeenCalledWith({ userIds: ['u4'] })
+  })
+
+  it('moves to the next chunk when nobody in this one matches', async () => {
+    calls.activeUsers.mockResolvedValue(
+      Array.from({ length: 500 }, (_, i) => ({
+        id: `u${i}`,
+        name: 'U',
+        email: `u${i}@example.com`,
+        locale: 'en',
+      })),
+    )
+    await expect(processGeneralPrayerSendJob('job-1', 'r1')).resolves.toBe('requeued')
+    expect(calls.markJob).toHaveBeenCalledWith(
+      expect.objectContaining({ state: 'PENDING', payload: { date: DATE, cursor: 'u499' } }),
+    )
+    expect(calls.enqueueMail).not.toHaveBeenCalled()
+    expect(calls.send).not.toHaveBeenCalled()
+  })
+
   it('skips a job that is not RUNNING', async () => {
     calls.getJob.mockResolvedValue(job({ state: 'PENDING' }))
     await expect(processGeneralPrayerSendJob('job-1', 'r1')).resolves.toBe('skipped')

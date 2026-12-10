@@ -156,6 +156,42 @@ export const MobileGeneralPrayerSchema = z.object({
   audioUrl: z.string().nullable(),
   durationSeconds: z.number().nullable(),
   nextResetAt: z.string(),
+  /** Plain text of `body` / `introduction` for clients without an HTML renderer. */
+  bodyText: z.string(),
+  introductionText: z.string().nullable(),
+  /** This prayer's own number in the cycle (`sequence` is the day's position). */
+  position: z.number(),
+  cycleLength: z.number(),
 })
 
 export type MobileGeneralPrayer = z.infer<typeof MobileGeneralPrayerSchema>
+
+export const MobileMyGeneralPrayerQuerySchema = z.object({
+  lang: z.string().trim().toLowerCase().min(2).max(10).optional(),
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(50).default(10),
+})
+
+export type MobileMyGeneralPrayerQuery = z.infer<typeof MobileMyGeneralPrayerQuerySchema>
+
+/** `M/me/general-prayers`: one page of the cycle in the user's language. */
+export const MobileMyGeneralPrayersSchema = z.object({
+  language: z.string(),
+  today: MobileGeneralPrayerSchema.nullable(),
+  cycleLength: z.number(),
+  total: z.number(),
+  page: z.number(),
+  limit: z.number(),
+  items: z.array(
+    z.object({
+      slug: z.string(),
+      sequence: z.number(),
+      title: z.string(),
+      excerpt: z.string(),
+      durationSeconds: z.number().nullable(),
+      minutes: z.number(),
+    }),
+  ),
+})
+
+export type MobileMyGeneralPrayers = z.infer<typeof MobileMyGeneralPrayersSchema>

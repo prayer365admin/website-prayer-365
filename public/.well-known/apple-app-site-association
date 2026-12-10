@@ -7,6 +7,10 @@
           {
             "/": "/donations/*",
             "comment": "Donation return and monthly-gift portal return"
+          },
+          {
+            "/": "/prayers/general/*",
+            "comment": "Daily prayer opened from the daily email"
           }
         ]
       }

@@ -90,6 +90,7 @@ import '@/app/api/v1/admin/donations/summary/monthly/route'
 import '@/app/api/v1/admin/donations/recurring/route'
 import '@/app/api/v1/mobile/general-prayers/today/route'
 import '@/app/api/v1/mobile/general-prayers/[slug]/route'
+import '@/app/api/v1/mobile/me/general-prayers/route'
 
 // --- Global media upload (Phase 7 refactor: single /uploads API) ---
 import '@/app/api/v1/uploads/route'

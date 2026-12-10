@@ -3,7 +3,8 @@ import { GeneralError } from '@/utils/general-error'
 import { auditPayload } from '@/utils/audit'
 import { db } from '@/utils/db-connection'
 import { sanitizePrayerRichText } from '@/utils/sanitize-prayer-rich-text'
-import { generatedAudioDurationSeconds } from '@/utils/prayer-duration'
+import { generatedAudioDurationSeconds, prayerDurationMinutes } from '@/utils/prayer-duration'
+import { richTextToPlainText } from '@/utils/rich-text-plain'
 import { nextSendAt, sequenceFor, todayInTallinn } from '@/utils/general-prayer-cycle'
 import { S3_PUBLIC_URL } from '@/providers/s3'
 import { GET_AVAILABLE_LANGUAGE_CODES } from '@/providers/church'
@@ -28,6 +29,7 @@ import type {
   GeneralPrayerSiteOutput,
   GeneralPrayerUpdate,
   MobileGeneralPrayer,
+  MobileMyGeneralPrayers,
 } from '@/models/general-prayer'
 
 /*
@@ -145,6 +147,11 @@ const toSiteOutput = (row: GeneralPrayerRow): GeneralPrayerSiteOutput => ({
   languageCode: language(row.language_code),
   audioUrl: audioUrlFor(row),
   durationSeconds: durationFor(row),
+})
+
+const plainTextFields = (site: GeneralPrayerSiteOutput) => ({
+  bodyText: richTextToPlainText(site.body),
+  introductionText: site.introduction ? richTextToPlainText(site.introduction) || null : null,
 })
 
 /** Sanitised copy for a write. Empty string becomes null so the field is truly absent. */
@@ -458,7 +465,10 @@ export const getMobileGeneralPrayer = async ({
   return {
     date: dateISO,
     ...today.row,
+    ...plainTextFields(today.row),
     sequence: today.sequence,
+    position: today.row.sequence,
+    cycleLength: today.count,
     nextResetAt: nextSendAt().toISOString(),
   }
 }
@@ -481,9 +491,57 @@ export const getMobileGeneralPrayerBySlug = async ({
   return {
     date: dateISO,
     ...site,
+    ...plainTextFields(site),
     // A row has a sequence; the cycle position for TODAY may differ from the
     // slug's own position after a wrap, so the day's position wins.
     sequence,
+    position: row.sequence,
+    cycleLength: count,
     nextResetAt: nextSendAt().toISOString(),
+  }
+}
+
+const EXCERPT_CHARS = 200
+
+/**
+ * One page of the cycle in `language`, plus today's prayer when it is in that
+ * language. The cycle is at most 365 rows and already cached for the site, so
+ * it is filtered and sliced in memory.
+ */
+export const listMobileGeneralPrayers = async ({
+  language: lang,
+  page,
+  limit,
+  dateISO,
+}: {
+  language: string
+  page: number
+  limit: number
+  dateISO: string
+}): Promise<MobileMyGeneralPrayers> => {
+  const [rows, today] = await Promise.all([
+    LIST_ACTIVE_GENERAL_PRAYERS(),
+    getMobileGeneralPrayer({ dateISO }),
+  ])
+  const matching = rows.filter((row) => language(row.language_code).toLowerCase() === lang)
+  return {
+    language: lang,
+    today: today && today.languageCode.toLowerCase() === lang ? today : null,
+    cycleLength: rows.length,
+    total: matching.length,
+    page,
+    limit,
+    items: matching.slice((page - 1) * limit, page * limit).map((row) => {
+      const text = richTextToPlainText(row.body).replace(/\s+/g, ' ')
+      const durationSeconds = durationFor(row)
+      return {
+        slug: row.slug,
+        sequence: row.sequence,
+        title: row.title,
+        excerpt: text.length > EXCERPT_CHARS ? `${text.slice(0, EXCERPT_CHARS - 1)}…` : text,
+        durationSeconds,
+        minutes: prayerDurationMinutes(row.body, durationSeconds),
+      }
+    }),
   }
 }

@@ -29,7 +29,8 @@ import { logger } from '@/utils/logger'
  *
  * One job per calendar date. The audience is active CUSTOMERS only
  * (`prayer_user`, no live staff grant — D-GP-12) minus `daily_prayer = false`
- * (D-GP-9, missing preference = ON).
+ * (D-GP-9, missing preference = ON), and only those whose `locale` matches the
+ * prayer's language.
  *
  * Language: the content is one row per language per cycle position. Each
  * customer receives their `user.locale` row; an empty locale means English
@@ -160,7 +161,13 @@ export const processGeneralPrayerSendJob = async (
 
   const userIds = audience.map((user) => user.id)
   const prefMap = await GET_PREFERENCE_MAP_FOR_USERS({ userIds })
-  const eligible = audience.filter((user) => prefMap.get(user.id)?.get(PREFERENCE_KEY) !== false)
+  // Both channels: only users whose language matches the prayer's. No language set = nothing.
+  const prayerLanguage = prayer.language_code.trim().toLowerCase()
+  const eligible = audience.filter(
+    (user) =>
+      prefMap.get(user.id)?.get(PREFERENCE_KEY) !== false &&
+      user.locale?.trim().toLowerCase() === prayerLanguage,
+  )
 
   // One delivery group per language row, so mail and push each carry their own copy.
   const groups = new Map<string, { row: GeneralPrayerRow; users: typeof eligible }>()

@@ -1,12 +1,15 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { parseDirectory } from './parse'
 
-const html = readFileSync('.hermes/fixtures/eelk-seed/inc-kogudused.html', 'utf8')
+// The fixture is gitignored (.hermes), so only the machine that built the seed has it.
+const FIXTURE = '.hermes/fixtures/eelk-seed/inc-kogudused.html'
+const found = existsSync(FIXTURE)
+const html = found ? readFileSync(FIXTURE, 'utf8') : ''
 const rows = parseDirectory(html)
 const aegviidu = rows.find((row) => row.name === 'AEGVIIDU Aleksandri kogudus')
 
-describe('parseDirectory', () => {
+describe.skipIf(!found)('parseDirectory', () => {
   it('reads one row per congregation', () => {
     expect(rows).toHaveLength(170)
   })
