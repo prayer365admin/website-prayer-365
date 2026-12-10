@@ -8,6 +8,8 @@ export type HomeShortcut = {
   iconClassName: string
   title: SiteMessageKey
   body: SiteMessageKey
+  /** Extra muted line under the body. */
+  note?: SiteMessageKey
   link: SiteMessageKey
   /** Singular form of `link`, used when the count is 1. */
   linkOne?: SiteMessageKey
@@ -25,6 +27,7 @@ export const HOME_SHORTCUTS: HomeShortcut[] = [
     iconClassName: 'bg-white',
     title: 'homeShortcutPrayerTitle',
     body: 'homeShortcutPrayerBody',
+    note: 'morningPrayerAvailability',
     link: 'homeShortcutPrayerLink',
     linkOne: 'homeShortcutPrayerLinkOne',
     href: '/prayers',

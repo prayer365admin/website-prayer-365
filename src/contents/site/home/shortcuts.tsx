@@ -19,7 +19,12 @@ function ShortcutCard({ shortcut, count }: { shortcut: HomeShortcut; count: numb
       <h2 className="mt-5 text-xl font-semibold tracking-[-0.02em] text-primary-900">
         {t(shortcut.title)}
       </h2>
-      <p className="mt-2 flex-1 text-sm leading-6 text-neutral-600">{t(shortcut.body)}</p>
+      <p className={`mt-2 text-sm leading-6 text-neutral-600 ${shortcut.note ? '' : 'flex-1'}`}>
+        {t(shortcut.body)}
+      </p>
+      {shortcut.note && (
+        <p className="mt-2 flex-1 text-xs leading-5 text-neutral-500">{t(shortcut.note)}</p>
+      )}
       <span className="mt-6 flex items-center justify-between gap-3 text-xs font-medium text-primary-500">
         {t(count === 1 && shortcut.linkOne ? shortcut.linkOne : shortcut.link, { count })}
         {shortcut.href ? (

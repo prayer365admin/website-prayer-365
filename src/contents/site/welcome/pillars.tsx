@@ -54,7 +54,7 @@ export default function WelcomePillars() {
 
       {/* Asymmetric Top Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
-        {/* Left Card: 365 Guided Audio Liturgies */}
+        {/* Left Card: Guided Morning Prayer */}
         <div className="lg:col-span-8 rounded-2xl overflow-hidden bg-white shadow-sm border border-[#E6EDFB] flex flex-col justify-between">
           <div className="relative h-64 sm:h-72 w-full overflow-hidden">
             <Image
@@ -80,12 +80,16 @@ export default function WelcomePillars() {
           </div>
 
           <div className="p-6 pt-5 flex flex-col justify-between flex-1">
-            <p className="text-[14px] sm:text-[15px] text-[#5C6370] leading-relaxed mb-6">
+            <p className="text-[14px] sm:text-[15px] text-[#5C6370] leading-relaxed mb-3">
               {t('welcomeAudioBody')}
             </p>
 
+            <p className="text-[13px] sm:text-[14px] font-medium text-[#0E203E] leading-relaxed mb-6">
+              {t('morningPrayerAvailability')}
+            </p>
+
             {/* Mini Schedule Blocks */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:max-w-[240px]">
               {LITURGY_SCHEDULE_BLOCKS.map((item) => (
                 <div
                   className="bg-[#F6F6F6] rounded-xl p-4 flex items-center justify-between"

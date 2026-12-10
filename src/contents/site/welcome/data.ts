@@ -29,9 +29,7 @@ export interface ScheduleBlock {
 }
 
 export const LITURGY_SCHEDULE_BLOCKS: ScheduleBlock[] = [
-  { titleKey: 'welcomeScheduleMatins', timeKey: 'welcomeScheduleMatinsTime' },
-  { titleKey: 'welcomeScheduleAngelus', timeKey: 'welcomeScheduleAngelusTime' },
-  { titleKey: 'welcomeScheduleCompline', timeKey: 'welcomeScheduleComplineTime' },
+  { titleKey: 'welcomeScheduleMorning', timeKey: 'welcomeScheduleMorningTime' },
 ]
 
 export interface AppFeature {

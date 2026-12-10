@@ -264,7 +264,7 @@ export const SITE_MESSAGES = {
     livePlay: 'Play',
     livePause: 'Pause',
     bellPill: 'Sanctuary Bell Reminder',
-    bellTime: '19:00 EET Daily',
+    bellTime: '06:30 EET Daily',
     bellBody:
       'Synchronize your evening vespers with congregations in Tallinn, Riga, and Helsinki. Notifications respect silent mode and liturgical sabbath periods.',
     bellPastors: 'Joined by pastors from dioceses around the world',
@@ -427,8 +427,7 @@ export const SITE_MESSAGES = {
     // --- WB3 Home shortcuts (home-2) ---
     homeComingSoon: 'Coming soon',
     homeShortcutPrayerTitle: 'Daily Prayer',
-    homeShortcutPrayerBody:
-      'Guided morning, midday, and compline audio meditations refreshed at dawn.',
+    homeShortcutPrayerBody: 'Guided morning prayer audio, refreshed each day at dawn.',
     homeShortcutPrayerLink: '{count} Sessions Ready',
     homeShortcutPrayerLinkOne: '{count} Session Ready',
     homeShortcutChurchesTitle: 'Find Churches',
@@ -842,11 +841,16 @@ export const SITE_MESSAGES = {
     welcomePillarsEyebrow: 'Sacred Architecture & Living Church',
     welcomePillarsTitle: 'Five Pillars of Our Digital Sanctuary',
     welcomePillarsBody:
-      'Engineered for serene contemplation and active parish communion. Discover how Prayer 365 nurtures your walk with Christ from dawn matins to evening rest.',
+      'Engineered for serene contemplation and active parish communion. Discover how Prayer 365 supports your walk with Christ, starting with the first prayer of the morning.',
     welcomeChancelAlt: 'Historic sanctuary chancel',
-    welcomeAudioBadge: 'Matins, Angelus & Compline',
-    welcomeAudioTitle: '365 Guided Audio Liturgies',
+    welcomeAudioBadge: 'Morning Prayer Audio',
+    welcomeAudioTitle: 'Guided Morning Prayer',
     welcomeAudioBody:
+      'A morning prayer read by accredited Baltic pastors, with pipe organ, kantele, and cello. Each recording comes with a synced transcript and plays offline.',
+    morningPrayerAvailability:
+      'Morning prayer is available today. Each congregation may add daytime and evening prayers on its own page.',
+    welcomeScheduleMorning: 'Morning Prayer',
+    welcomeScheduleMorningTime: '06:30 Daily',
       'Morning matins, midday pause, and evening compline narrated by accredited pastors with soothing pipe organ, kantele, and cello accompaniment. Complete with synchronized prayer transcripts and offline listening support.',
     welcomeScheduleMatins: 'Morning Matins',
     welcomeScheduleMatinsTime: '06:30 Daily',
@@ -932,7 +936,7 @@ export const SITE_MESSAGES = {
       '“The confidential prayer wall has provided our young people a safe, sacred place to share deep anxieties and receive gentle chaplain guidance without judgment.”',
     welcomeTestimonial2Role: 'Youth Ministry, Tallinn Deanery',
     welcomeTestimonial3Quote:
-      '“Listening to Compline through headphones on my evening commute transforms public transit into a quiet cathedral. A sanctuary in the pocket.”',
+      '“Listening to the morning prayer through headphones on my commute turns the bus into a quiet cathedral. A sanctuary in the pocket.”',
     welcomeTestimonial3Role: 'Lay Pilgrim, Tartu',
     welcomeScriptureAria: 'Scripture Blessing',
     welcomeScriptureQuote:
@@ -1265,7 +1269,7 @@ export const SITE_MESSAGES = {
     livePlay: 'Esita',
     livePause: 'Peata',
     bellPill: 'Pühamu kellameeldetuletus',
-    bellTime: '19:00 EET iga päev',
+    bellTime: '06:30 EET iga päev',
     bellBody:
       'Sünkroniseeri oma õhtune vesper Tallinna, Riia ja Helsingi kogudustega. Teavitused arvestavad vaikset režiimi ja liturgilisi puhkeaegu.',
     bellPastors: 'Liitunud on pastorid piiskopkondadest üle maailma',
@@ -1414,8 +1418,7 @@ export const SITE_MESSAGES = {
     // --- WB3 Home shortcuts (home-2) ---
     homeComingSoon: 'Tulekul',
     homeShortcutPrayerTitle: 'Igapäevane palve',
-    homeShortcutPrayerBody:
-      'Juhendatud hommiku-, keskpäeva- ja õhtupalve helimõtisklused, uuendatud koidikul.',
+    homeShortcutPrayerBody: 'Juhendatud hommikupalve helisalvestis, uus iga päev koidikul.',
     homeShortcutPrayerLink: '{count} sessiooni valmis',
     homeShortcutPrayerLinkOne: '{count} sessioon valmis',
     homeShortcutChurchesTitle: 'Leia kogudusi',
@@ -1752,11 +1755,16 @@ export const SITE_MESSAGES = {
     welcomePillarsEyebrow: 'Püha arhitektuur ja elav kirik',
     welcomePillarsTitle: 'Meie digitaalse pühakoja viis sammast',
     welcomePillarsBody:
-      'Loodud rahulikuks mõtiskluseks ja elavaks koguduseosaduseks. Avasta, kuidas Prayer 365 toetab sinu teekonda Kristusega koidikust õhtuse puhkuseni.',
+      'Loodud rahulikuks mõtiskluseks ja elavaks koguduseosaduseks. Avasta, kuidas Prayer 365 toetab sinu teekonda Kristusega, alustades päeva esimesest hommikupalvest.',
     welcomeChancelAlt: 'Ajaloolise pühakoja kooriruum',
-    welcomeAudioBadge: 'Hommiku-, keskpäeva- ja õhtupalve',
-    welcomeAudioTitle: '365 juhendatud heliliturgiat',
+    welcomeAudioBadge: 'Kuulatav hommikupalve',
+    welcomeAudioTitle: 'Juhendatud hommikupalve',
     welcomeAudioBody:
+      'Hommikupalve, mida loevad akrediteeritud Balti pastorid oreli, kandle ja tšello saatel. Igal salvestusel on sünkroonitud palvetekst ja seda saab kuulata ka võrguühenduseta.',
+    morningPrayerAvailability:
+      'Hommikupalve on saadaval juba täna. Iga kogudus võib oma lehele lisada päeva- ja õhtupalveid.',
+    welcomeScheduleMorning: 'Hommikupalve',
+    welcomeScheduleMorningTime: '06:30 iga päev',
       'Hommikupalve, keskpäevane paus ja õhtune kompletoorium, mida jutustavad akrediteeritud pastorid orelimuusika, kantele ja tšello saatel. Sisaldab sünkroonitud palvetekste ja võrguühenduseta kuulamist.',
     welcomeScheduleMatins: 'Hommikupalve',
     welcomeScheduleMatinsTime: '06:30 iga päev',
@@ -1841,7 +1849,7 @@ export const SITE_MESSAGES = {
       '„Konfidentsiaalne palvesein on andnud meie noortele turvalise, püha koha jagada sügavaid muresid ja saada kaplanilt leebet juhatust ilma hukkamõistuta.“',
     welcomeTestimonial2Role: 'Noorteröö, Tallinna piiskopkond',
     welcomeTestimonial3Quote:
-      '„Õhtusel töölesõidul kõrvaklappidega kompletooriumi kuulamine muudab ühistranspordi vaikseks katedraaliks. Pühakoda taskus.“',
+      '„Hommikupalve kuulamine kõrvaklappidega töölesõidul muudab bussi vaikseks katedraaliks. Pühakoda taskus.“',
     welcomeTestimonial3Role: 'Ilmalik palverändur, Tartu',
     welcomeScriptureAria: 'Kirjasõna õnnistus',
     welcomeScriptureQuote:
@@ -2175,7 +2183,7 @@ export const SITE_MESSAGES = {
     livePlay: 'Spela',
     livePause: 'Pausa',
     bellPill: 'Påminnelse om helgedomens klocka',
-    bellTime: '19:00 EET dagligen',
+    bellTime: '06:30 EET dagligen',
     bellBody:
       'Synkronisera din kvällsvesper med församlingar i Tallinn, Riga och Helsingfors. Aviseringar respekterar tyst läge och liturgiska vilotider.',
     bellPastors: 'Pastorer från stift runt om i världen har anslutit sig',
@@ -2326,8 +2334,7 @@ export const SITE_MESSAGES = {
     // --- WB3 Home shortcuts (home-2) ---
     homeComingSoon: 'Kommer snart',
     homeShortcutPrayerTitle: 'Daglig bön',
-    homeShortcutPrayerBody:
-      'Guidade ljudmeditationer för morgon, middag och completorium, förnyade i gryningen.',
+    homeShortcutPrayerBody: 'Guidad morgonbön att lyssna på, ny varje dag i gryningen.',
     homeShortcutPrayerLink: '{count} sessioner redo',
     homeShortcutPrayerLinkOne: '{count} session redo',
     homeShortcutChurchesTitle: 'Hitta församlingar',
@@ -2664,11 +2671,16 @@ export const SITE_MESSAGES = {
     welcomePillarsEyebrow: 'Helig arkitektur och levande kyrka',
     welcomePillarsTitle: 'Fem pelare i vår digitala helgedom',
     welcomePillarsBody:
-      'Utformad för stillsam kontemplation och levande församlingsgemenskap. Upptäck hur Prayer 365 när din vandring med Kristus från morgonens matutin till kvällens vila.',
+      'Utformad för stillsam kontemplation och levande församlingsgemenskap. Upptäck hur Prayer 365 stöder din vandring med Kristus, med början i dagens första morgonbön.',
     welcomeChancelAlt: 'Historiskt kor i helgedomen',
-    welcomeAudioBadge: 'Matutin, Angelus och completorium',
-    welcomeAudioTitle: '365 guidade ljudliturgier',
+    welcomeAudioBadge: 'Morgonbön att lyssna på',
+    welcomeAudioTitle: 'Guidad morgonbön',
     welcomeAudioBody:
+      'Morgonbön läst av ackrediterade baltiska pastorer, med orgel, kantele och cello. Varje inspelning har synkroniserad bönetext och går att lyssna på offline.',
+    morningPrayerAvailability:
+      'Morgonbönen finns redan i dag. Varje församling kan lägga till dagböner och kvällsböner på sin egen sida.',
+    welcomeScheduleMorning: 'Morgonbön',
+    welcomeScheduleMorningTime: '06:30 dagligen',
       'Morgonens matutin, middagsrasten och kvällens completorium berättade av ackrediterade pastorer med orgel, kantele och cello. Med synkroniserade bönetexter och lyssning offline.',
     welcomeScheduleMatins: 'Morgonmatutin',
     welcomeScheduleMatinsTime: '06:30 dagligen',
@@ -2753,7 +2765,7 @@ export const SITE_MESSAGES = {
       '”Den konfidentiella böneväggen har gett våra unga en trygg, helig plats att dela djupa bekymmer och få mild kaplansvägledning utan att dömas.”',
     welcomeTestimonial2Role: 'Ungdomsverksamhet, Tallinns stift',
     welcomeTestimonial3Quote:
-      '”Att lyssna på completorium i hörlurar på kvällspendlingen förvandlar kollektivtrafiken till en stilla katedral. En helgedom i fickan.”',
+      '”Att lyssna på morgonbönen i hörlurar på väg till jobbet förvandlar bussen till en stilla katedral. En helgedom i fickan.”',
     welcomeTestimonial3Role: 'Lekman pilgrim, Tartu',
     welcomeScriptureAria: 'Skriftvälsignelse',
     welcomeScriptureQuote:
@@ -3088,7 +3100,7 @@ export const SITE_MESSAGES = {
     livePlay: 'Toista',
     livePause: 'Keskeytä',
     bellPill: 'Pyhäkön kellomuistutus',
-    bellTime: 'klo 19.00 EET päivittäin',
+    bellTime: 'klo 6.30 EET päivittäin',
     bellBody:
       'Yhdistä iltavesperisi Tallinnan, Riian ja Helsingin seurakuntiin. Ilmoitukset huomioivat äänettömän tilan ja liturgiset lepoajat.',
     bellPastors: 'Mukana pappeja hiippakunnista ympäri maailmaa',
@@ -3239,8 +3251,7 @@ export const SITE_MESSAGES = {
     // --- WB3 Home shortcuts (home-2) ---
     homeComingSoon: 'Tulossa',
     homeShortcutPrayerTitle: 'Päivän rukous',
-    homeShortcutPrayerBody:
-      'Ohjatut aamu-, keskipäivä- ja iltarukouksen äänimietiskelyt, päivitetty aamunkoitteessa.',
+    homeShortcutPrayerBody: 'Ohjattu aamurukous äänenä, uusi joka päivä aamunkoitteessa.',
     homeShortcutPrayerLink: '{count} hetkeä valmiina',
     homeShortcutPrayerLinkOne: '{count} hetki valmiina',
     homeShortcutChurchesTitle: 'Löydä seurakuntia',
@@ -3579,11 +3590,16 @@ export const SITE_MESSAGES = {
     welcomePillarsEyebrow: 'Pyhä arkkitehtuuri ja elävä kirkko',
     welcomePillarsTitle: 'Digitaalisen pyhäkömme viisi pilaria',
     welcomePillarsBody:
-      'Rakennettu tyyneen mietiskelyyn ja elävään seurakuntayhteyteen. Tutustu siihen, miten Prayer 365 tukee matkaasi Kristuksen kanssa aamun matutinista illan lepoon.',
+      'Rakennettu tyyneen mietiskelyyn ja elävään seurakuntayhteyteen. Tutustu siihen, miten Prayer 365 tukee matkaasi Kristuksen kanssa päivän ensimmäisestä aamurukouksesta alkaen.',
     welcomeChancelAlt: 'Historiallisen pyhäkön kuori',
-    welcomeAudioBadge: 'Matutin, Angelus ja komplet',
-    welcomeAudioTitle: '365 ohjattua ääniliturgiaa',
+    welcomeAudioBadge: 'Aamurukous äänenä',
+    welcomeAudioTitle: 'Ohjattu aamurukous',
     welcomeAudioBody:
+      'Aamurukous akkreditoitujen baltialaisten pappien lukemana urkujen, kanteleen ja sellon säestyksellä. Jokaisessa tallenteessa on synkronoitu rukousteksti, ja sitä voi kuunnella offline-tilassa.',
+    morningPrayerAvailability:
+      'Aamurukous on saatavilla jo tänään. Jokainen seurakunta voi lisätä päivä- ja iltarukouksia omalle sivulleen.',
+    welcomeScheduleMorning: 'Aamurukous',
+    welcomeScheduleMorningTime: '06:30 päivittäin',
       'Aamun matutin, keskipäivän tauko ja illan komplet akkreditoitujen pappien kertomana urkujen, kanteleen ja sellon säestyksellä. Mukana synkronoidut rukoustekstit ja offline-kuuntelu.',
     welcomeScheduleMatins: 'Aamumatutin',
     welcomeScheduleMatinsTime: '06:30 päivittäin',
@@ -3669,7 +3685,7 @@ export const SITE_MESSAGES = {
       '”Luottamuksellinen rukousseinä on tarjonnut nuorillemme turvallisen, pyhän paikan jakaa syviä huolia ja saada lempeää kappalaisen ohjausta tuomitsematta.”',
     welcomeTestimonial2Role: 'Nuorisotyö, Tallinnan hiippakunta',
     welcomeTestimonial3Quote:
-      '”Kompletin kuunteleminen kuulokkeilla iltatyömatkalla muuttaa julkisen liikenteen hiljaiseksi katedraaliksi. Pyhäkkö taskussa.”',
+      '”Aamurukouksen kuunteleminen kuulokkeilla työmatkalla muuttaa bussin hiljaiseksi katedraaliksi. Pyhäkkö taskussa.”',
     welcomeTestimonial3Role: 'Maallikkopyhiinvaeltaja, Tartto',
     welcomeScriptureAria: 'Kirjoituksen siunaus',
     welcomeScriptureQuote:

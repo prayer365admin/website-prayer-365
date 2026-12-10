@@ -52,8 +52,10 @@ describe('Welcome landing page (welcome-landing)', () => {
 
     // Pillars
     expect(screen.getByText('Five Pillars of Our Digital Sanctuary')).toBeTruthy()
-    expect(screen.getByText('365 Guided Audio Liturgies')).toBeTruthy()
-    expect(screen.getAllByText('Morning Matins').length).toBeGreaterThan(0)
+    expect(screen.getByText('Guided Morning Prayer')).toBeTruthy()
+    expect(screen.getAllByText('Morning Prayer').length).toBeGreaterThan(0)
+    expect(screen.getByText(SITE_MESSAGES.en.morningPrayerAvailability)).toBeTruthy()
+    expect(screen.queryByText(/compline|angelus|midday/i)).toBeNull()
     expect(screen.getByText('Discover & Follow Your Church')).toBeTruthy()
     expect(screen.getByText('Confidential Pastoral Care')).toBeTruthy()
     expect(screen.getByText('Canon Law Privilege')).toBeTruthy()
