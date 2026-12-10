@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { MobileRequestInputSchema } from '@/models/mobile'
 import { submitRequest } from '@/controller/mobile'
+import { notifyPrayerRequest } from '@/controller/prayer-request-mail'
 import requiredWebAuth from '@/utils/required-webauth'
 import { ok, httpError, requestId } from '@/utils/response'
 import { validate } from '@/utils/validate'
@@ -20,7 +21,7 @@ export async function POST(
   { params }: { params: Promise<{ churchId: string }> },
 ) {
   try {
-    const { session } = await requiredWebAuth()
+    const { session, user } = await requiredWebAuth()
     const { churchId } = await params
     const input = validate(MobileRequestInputSchema, await req.json())
     const result = await submitRequest({
@@ -30,6 +31,9 @@ export async function POST(
       idempotencyKey: req.headers.get('idempotency-key') || crypto.randomUUID(),
       requestId: requestId(),
     })
+    // Website prayer petitions also reach the prayer team by mail and are
+    // acknowledged to the sender. Never throws: the request row is already saved.
+    await notifyPrayerRequest({ ack: result, churchId, user, input })
     return ok(result, 'Request received.')
   } catch (e) {
     return httpError(e)

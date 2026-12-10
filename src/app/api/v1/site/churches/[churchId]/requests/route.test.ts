@@ -6,10 +6,12 @@ import { GeneralError } from '@/utils/general-error'
 const m = vi.hoisted(() => ({
   requiredWebAuth: vi.fn(),
   submitRequest: vi.fn(),
+  notifyPrayerRequest: vi.fn(),
 }))
 
 vi.mock('@/utils/required-webauth', () => ({ default: m.requiredWebAuth }))
 vi.mock('@/controller/mobile', () => ({ submitRequest: m.submitRequest }))
+vi.mock('@/controller/prayer-request-mail', () => ({ notifyPrayerRequest: m.notifyPrayerRequest }))
 
 import { POST } from './route'
 
@@ -28,7 +30,7 @@ describe('POST /api/v1/site/churches/[churchId]/requests', () => {
     vi.clearAllMocks()
     m.requiredWebAuth.mockResolvedValue({
       session: { user: { user_id: 'u1' } },
-      user: { id: 'u1' },
+      user: { id: 'u1', name: 'Ann', email: 'ann@example.org' },
     })
   })
 
@@ -86,6 +88,13 @@ describe('POST /api/v1/site/churches/[churchId]/requests', () => {
       }),
     )
     expect((await res.json()).result).toEqual(fixture)
+    expect(m.notifyPrayerRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ack: fixture,
+        churchId: 'c1',
+        user: expect.objectContaining({ email: 'ann@example.org' }),
+      }),
+    )
   })
 
   it('generates a key server-side when the caller sends none', async () => {
@@ -141,5 +150,7 @@ describe('POST /api/v1/site/churches/[churchId]/requests', () => {
     // request_id is random and can contain the probe string by chance — drop it from the echo check.
     delete out.request_id
     expect(JSON.stringify(out)).not.toContain('hi')
+    // A rejected request must not be mailed to the team.
+    expect(m.notifyPrayerRequest).not.toHaveBeenCalled()
   })
 })
