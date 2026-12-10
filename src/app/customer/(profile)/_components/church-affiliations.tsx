@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation'
 import { type CSSProperties, useEffect, useMemo, useState } from 'react'
 import s from './church-affiliations.module.scss'
 import ChurchPickerDrawer from './church-picker-drawer'
+import { followedIds } from './followed-ids'
 
 const churchImagePlaceholder = '/images/placeholder.png'
 const EVENT_ROTATION_MS = 7000
@@ -95,12 +96,6 @@ function ChurchEventTicker({ events }: { events: MobilePublicEvent[] }) {
     </div>
   )
 }
-
-const followedIds = (churches: MobileMyChurch[], mainId: string | null) =>
-  churches
-    .filter((church) => church.isFollowed || church.churchId === mainId)
-    .map((church) => church.churchId)
-    .sort()
 
 export default function ChurchAffiliations({
   initialChurches,

@@ -155,6 +155,28 @@ describe('ChurchAffiliations', () => {
     expect(within(reopened).getByRole('button', { name: 'Unfollow Followed Church' })).toBeTruthy()
   })
 
+  it('enables the picker Save Changes only while the draft differs from the saved relations', async () => {
+    axiosMock.get.mockImplementation(optionsResponse)
+    renderWithProviders(<ChurchAffiliations initialChurches={churches} initialMe={me} />)
+    const dialog = await openPicker()
+
+    const save = () =>
+      within(dialog).getByRole('button', { name: 'Save Changes' }) as HTMLButtonElement
+
+    expect(save().disabled).toBe(true)
+
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Set Followed Church as primary parish' }),
+    )
+    expect(save().disabled).toBe(false)
+
+    // Restoring the saved primary leaves the draft equal to what is stored: no diff to save.
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Set Primary Church as primary parish' }),
+    )
+    expect(save().disabled).toBe(true)
+  })
+
   it('saves the new primary, follows and unfollows from the picker', async () => {
     axiosMock.get.mockImplementation(optionsResponse)
     renderWithProviders(<ChurchAffiliations initialChurches={churches} initialMe={me} />)

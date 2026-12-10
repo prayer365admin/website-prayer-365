@@ -11,6 +11,7 @@ import { LoadingOutlined } from '@ant-design/icons'
 import { Avatar, Drawer, Input } from 'antd'
 import { useState } from 'react'
 import s from './church-affiliations.module.scss'
+import { followedIds as followedIdsOf } from './followed-ids'
 
 const churchImagePlaceholder = '/images/placeholder.png'
 
@@ -69,6 +70,10 @@ export default function ChurchPickerDrawer({
       a.churchId === draftMainId ? -1 : b.churchId === draftMainId ? 1 : byName(a, b),
     )
   const followedIds = new Set(draft.filter(isFollowed).map((church) => church.churchId))
+  // Same comparison the page footer uses, so the picker cannot report a save with no diff.
+  const changed =
+    draftMainId !== mainId ||
+    followedIdsOf(draft, draftMainId).join('|') !== followedIdsOf(churches, mainId).join('|')
   // Search results plus churches unfollowed in this session (they may be outside the result page).
   const notFollowed = Array.from(
     new Map(
@@ -151,7 +156,12 @@ export default function ChurchPickerDrawer({
           <SiteButton disabled={saving} onClick={onCancel} size="md" variant="outlined">
             {t('profileCancel')}
           </SiteButton>
-          <SiteButton loading={saving} onClick={() => onSave(draft, draftMainId)} size="md">
+          <SiteButton
+            disabled={!changed}
+            loading={saving}
+            onClick={() => onSave(draft, draftMainId)}
+            size="md"
+          >
             {t('profileSaveChanges')}
           </SiteButton>
         </div>
