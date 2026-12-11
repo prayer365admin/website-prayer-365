@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["<IOS_TEAM_ID>.com.prayer365.mobile"],
+        "appIDs": ["66D8L8FJ53.com.prayer365.mobile"],
         "components": [
           {
             "/": "/donations/*",
