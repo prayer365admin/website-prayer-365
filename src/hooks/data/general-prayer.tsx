@@ -4,6 +4,7 @@ import { useMainNotification } from '@/hooks/ui/notification'
 import type { MediaAccessOutput } from '@/models/media'
 import type {
   GeneralPrayerCreate,
+  GeneralPrayerDeleteOutput,
   GeneralPrayerOutput,
   GeneralPrayerUpdate,
 } from '@/models/general-prayer'
@@ -102,7 +103,7 @@ export interface GeneralPrayerListOptions {
 export const useGeneralPrayers = (options: GeneralPrayerListOptions = {}) => {
   const {
     page = 1,
-    limit = 10,
+    limit = 5,
     search,
     isActive,
     languageCode,
@@ -215,6 +216,31 @@ export const useCreateGeneralPrayer = () => {
   })
 
   return { onCreate, loading }
+}
+
+export const useDeleteGeneralPrayer = () => {
+  const { data: session } = useSession()
+  const userId = session?.user.user_id
+  const queryClient = useQueryClient()
+  const { notification, mutationError } = useGeneralPrayerNotifications()
+
+  const { mutateAsync: onDelete, isPending: loading } = useMutation({
+    mutationFn: async (generalPrayerId: string) => {
+      const response = await axios.delete(`${generalPrayersUrl}/${generalPrayerId}`)
+      return response.data.result as GeneralPrayerDeleteOutput
+    },
+    onSuccess: async () => {
+      // Later positions moved up one, so every cached list and detail is stale.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: generalPrayerKeys.lists(userId) }),
+        queryClient.invalidateQueries({ queryKey: generalPrayerKeys.details(userId) }),
+      ])
+      notification({ type: 'success', entity: 'General prayer', action: 'deleted' })
+    },
+    onError: (error) => mutationError(error, 'delete'),
+  })
+
+  return { onDelete, loading }
 }
 
 export const useUpdateGeneralPrayer = (generalPrayerId: string) => {

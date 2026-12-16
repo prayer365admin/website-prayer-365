@@ -49,9 +49,8 @@ export const PRAYER_CATALOGUE: PrayerGrant[] = [
   // Content
   ...ANY_CRUD('prayer_prayer', 'read,create,update,delete'),
   { subject: 'prayer_prayer', actions: 'read,create,update,delete', scope: 'OWN' },
-  // Platform daily prayer (general prayer). No `delete`: removing a cycle
-  // position would silently shorten the cycle, so retirement is `is_active=false`.
-  ...ANY_CRUD('prayer_general_prayer', 'read,create,update'),
+  // Platform daily prayer. `delete` removes a whole cycle position (every language) and moves later positions up one, so the cycle has no gap.
+  ...ANY_CRUD('prayer_general_prayer'),
   { subject: 'prayer_prayer_review', actions: 'update', scope: 'ANY' },
   { subject: 'prayer_prayer_publication', actions: 'update', scope: 'ANY' },
   ...ANY_CRUD('prayer_event', 'read,create,update,delete'),

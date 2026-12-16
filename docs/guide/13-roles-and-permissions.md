@@ -4,7 +4,7 @@
 
 ## What this page is for
 
-A role is a named set of permissions. This page lists the roles, shows the full permission tree of one role, and lets a super admin create a custom role. The platform ships 85 permissions grouped into 33 subjects.
+A role is a named set of permissions. This page lists the roles, shows the full permission tree of one role, and lets a super admin create a custom role. The platform ships 86 permissions grouped into 33 subjects.
 
 The ten shipped roles are **read-only**. They come from the platform seed, so the screen shows their permissions but does not let you change them. A new custom role stays fully editable.
 

@@ -384,15 +384,16 @@ describe('general_prayer.send worker', () => {
     )
   })
 
-  it('mails each customer their own language row', async () => {
+  it('mails each customer the row in their own language, and skips the rest', async () => {
     calls.prayerRows.mockResolvedValue([
       prayer(),
       prayer({ id: 'gp-2-fi', language_code: 'fi   ', title: 'Niin kuin sade ja lumi' }),
     ])
     calls.activeUsers.mockResolvedValue([
       { id: 'u1', name: 'U1', email: 'u1@example.com', locale: 'fi' },
-      { id: 'u2', name: 'U2', email: 'u2@example.com', locale: null },
+      { id: 'u2', name: 'U2', email: 'u2@example.com', locale: 'et' },
       { id: 'u3', name: 'U3', email: 'u3@example.com', locale: 'sv' },
+      { id: 'u4', name: 'U4', email: 'u4@example.com', locale: null },
     ])
     calls.prefs.mockResolvedValue(new Map())
 
@@ -404,8 +405,11 @@ describe('general_prayer.send worker', () => {
         (args.message.payload as { title: string }).title,
       ]),
     )
-    // Only a row in the user's own language: no language set, or no translation, gets nothing.
-    expect(subjects).toEqual({ 'u1@example.com': 'Niin kuin sade ja lumi' })
+    // sv has no row at this position and u4 has no saved language: neither is mailed.
+    expect(subjects).toEqual({
+      'u1@example.com': 'Niin kuin sade ja lumi',
+      'u2@example.com': 'Et su silmad oleksid lahti',
+    })
   })
 
   it('pushes once per language row with that row copy', async () => {

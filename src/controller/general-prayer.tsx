@@ -5,11 +5,15 @@ import { db } from '@/utils/db-connection'
 import { sanitizePrayerRichText } from '@/utils/sanitize-prayer-rich-text'
 import { generatedAudioDurationSeconds, prayerDurationMinutes } from '@/utils/prayer-duration'
 import { richTextToPlainText } from '@/utils/rich-text-plain'
-import { nextSendAt, sequenceFor, todayInTallinn } from '@/utils/general-prayer-cycle'
+import { cycleDayFor, nextSendAt, todayInTallinn } from '@/utils/general-prayer-cycle'
+import { dbTransaction } from '@/utils/db-transaction'
 import { S3_PUBLIC_URL } from '@/providers/s3'
 import { GET_AVAILABLE_LANGUAGE_CODES } from '@/providers/church'
 import {
-  COUNT_ACTIVE_CYCLE_POSITIONS,
+  LIST_ACTIVE_CYCLE_POSITIONS,
+  DELETE_GENERAL_PRAYER_POSITION,
+  GENERAL_PRAYER_SLUG_EXISTS,
+  GET_GENERAL_PRAYER_SLUG_AT_SEQUENCE,
   CREATE_GENERAL_PRAYER,
   GET_LATEST_GENERAL_PRAYER_POSITION,
   ENQUEUE_GENERAL_PRAYER_AUDIO_JOB,
@@ -41,10 +45,11 @@ import type {
  *     prayer this date maps to.
  *
  * Rules that matter:
- *   - `sequence` is the cycle position and is fixed after create: the public
- *     slug and the daily send both derive from it. Every language version of one
- *     prayer shares `sequence` and `slug`; readers pick their language and fall
- *     back to Estonian (D-GP-11).
+ *   - `sequence` is the cycle position, set at create. It moves only when an
+ *     earlier position is deleted (later positions close the gap). The slug
+ *     never changes after create. The daily send maps a date to the Nth active
+ *     position. Every language version of one prayer shares `sequence` and
+ *     `slug`; readers pick their language and fall back to Estonian (D-GP-11).
  *   - `body` is sanitised on WRITE (never trust the editor) and again on READ
  *     (rows can predate a sanitiser change).
  *   - a stale editor save is a 409, never a silent overwrite.
@@ -199,7 +204,7 @@ export const listGeneralPrayers = async ({
   /** Today's cycle position, computed here: the anchor is server configuration the browser cannot read. */
   today: { sequence: number; dateISO: string } | null
 }> => {
-  const [{ result, total }, cycleLength, latest] = await Promise.all([
+  const [{ result, total }, positions, latest] = await Promise.all([
     LIST_GENERAL_PRAYERS({
       page: query.page,
       limit: query.limit,
@@ -208,12 +213,13 @@ export const listGeneralPrayers = async ({
       languageCode: query.languageCode,
       orderDirection: query.orderDirection,
     }),
-    COUNT_ACTIVE_CYCLE_POSITIONS(),
+    LIST_ACTIVE_CYCLE_POSITIONS(),
     GET_LATEST_GENERAL_PRAYER_POSITION(),
   ])
   const { dateISO } = todayInTallinn()
-  const today = cycleLength > 0 ? { sequence: sequenceFor(dateISO, cycleLength), dateISO } : null
-  return { result: result.map(toOutput), total, cycleLength, latest, today }
+  const day = cycleDayFor(dateISO, positions)
+  const today = day ? { sequence: day.position, dateISO } : null
+  return { result: result.map(toOutput), total, cycleLength: positions.length, latest, today }
 }
 
 export const getGeneralPrayer = async ({
@@ -226,8 +232,17 @@ export const getGeneralPrayer = async ({
   return toOutput(row)
 }
 
-/** The slug is derived from the cycle position and never regenerated. */
-const slugForSequence = (sequence: number) => `paivapalve-${sequence}`
+/** Siblings at the position share one slug; a new position takes paivapalve-<n>, or paivapalve-<n>-<k> (k from 2) when a shifted prayer already owns it. Never regenerated. */
+const slugForPosition = async (sequence: number) => {
+  const shared = await GET_GENERAL_PRAYER_SLUG_AT_SEQUENCE({ sequence })
+  if (shared) return shared
+  const base = `paivapalve-${sequence}`
+  let candidate = base
+  for (let k = 2; await GENERAL_PRAYER_SLUG_EXISTS({ slug: candidate }); k += 1) {
+    candidate = `${base}-${k}`
+  }
+  return candidate
+}
 
 export const createGeneralPrayer = async ({
   userId,
@@ -251,8 +266,9 @@ export const createGeneralPrayer = async ({
   }
 
   try {
+    const slug = await slugForPosition(input.sequence)
     const row = await CREATE_GENERAL_PRAYER({
-      slug: slugForSequence(input.sequence),
+      slug,
       sequence: input.sequence,
       title: input.title,
       introduction: copy.introduction ?? null,
@@ -284,6 +300,37 @@ export const createGeneralPrayer = async ({
     throw error
   }
 }
+
+/**
+ * Delete every language row at the position of `generalPrayerId`; later
+ * positions move up one so the cycle keeps no gap. Slugs are untouched.
+ */
+export const deleteGeneralPrayerPosition = async ({
+  userId,
+  generalPrayerId,
+  requestId,
+}: {
+  userId: string
+  generalPrayerId: string
+  requestId: string
+}): Promise<{ sequence: number; deletedIds: string[] }> =>
+  dbTransaction(async (tx) => {
+    const deleted = await DELETE_GENERAL_PRAYER_POSITION({ generalPrayerId }, tx)
+    if (!deleted) throw notFound()
+    await tx.auditLog.createMany({
+      data: deleted.deletedIds.map((id) =>
+        auditPayload({
+          actorId: userId,
+          action: `${RESOURCE}.delete`,
+          resourceType: RESOURCE,
+          resourceId: id,
+          outcome: 'success',
+          requestId,
+        }),
+      ),
+    })
+    return deleted
+  })
 
 export const updateGeneralPrayer = async ({
   userId,
@@ -433,7 +480,8 @@ export const listGeneralPrayerCycle = async ({
   if (cycle.length === 0) return { cycle: [], todaySequence: null }
 
   const { dateISO } = todayInTallinn()
-  return { cycle, todaySequence: sequenceFor(dateISO, cycle.length) }
+  const day = cycleDayFor(dateISO, Array.from(bySequence.keys()))
+  return { cycle, todaySequence: day?.position ?? null }
 }
 
 /** The prayer the daily send delivers on `dateISO`, or null when the cycle is empty. */
@@ -485,8 +533,8 @@ export const getMobileGeneralPrayerBySlug = async ({
   const row = pickGeneralPrayerRow(rows, languageCode)
   if (!row) return null
   const { dateISO } = todayInTallinn()
-  const count = await COUNT_ACTIVE_CYCLE_POSITIONS()
-  const sequence = count > 0 ? sequenceFor(dateISO, count) : row.sequence
+  const positions = await LIST_ACTIVE_CYCLE_POSITIONS()
+  const sequence = cycleDayFor(dateISO, positions)?.day ?? row.sequence
   const site = toSiteOutput(row)
   return {
     date: dateISO,
@@ -496,7 +544,7 @@ export const getMobileGeneralPrayerBySlug = async ({
     // slug's own position after a wrap, so the day's position wins.
     sequence,
     position: row.sequence,
-    cycleLength: count,
+    cycleLength: positions.length,
     nextResetAt: nextSendAt().toISOString(),
   }
 }

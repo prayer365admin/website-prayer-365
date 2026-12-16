@@ -2,14 +2,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  activeCount: vi.fn(),
+  positions: vi.fn(),
   bySequence: vi.fn(),
   enqueue: vi.fn(),
   logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
 }))
 
 vi.mock('@/providers/general-prayer', () => ({
-  COUNT_ACTIVE_CYCLE_POSITIONS: mocks.activeCount,
+  LIST_ACTIVE_CYCLE_POSITIONS: mocks.positions,
   LIST_GENERAL_PRAYERS_AT_SEQUENCE: mocks.bySequence,
   ENQUEUE_GENERAL_PRAYER_SEND_JOB: mocks.enqueue,
 }))
@@ -31,7 +31,7 @@ const AT_HOUR = new Date('2026-11-13T05:00:00.000Z')
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.activeCount.mockResolvedValue(10)
+  mocks.positions.mockResolvedValue([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   mocks.bySequence.mockResolvedValue([
     {
       id: 'gp-2',
@@ -66,6 +66,13 @@ describe('scanDueGeneralPrayer', () => {
     expect(mocks.bySequence).toHaveBeenCalledWith({ sequence: 2 })
   })
 
+  it('skips an inactive position: day 3 of the cycle 1, 2, 4 sends position 4', async () => {
+    mocks.positions.mockResolvedValue([1, 2, 4])
+    // 2026-11-14 is two days after the anchor: day 3 of a 3-position cycle.
+    await scanDueGeneralPrayer({ now: new Date('2026-11-14T05:00:00.000Z') })
+    expect(mocks.bySequence).toHaveBeenCalledWith({ sequence: 4 })
+  })
+
   it('creates nothing on later ticks of the same day (dedupe key already taken)', async () => {
     mocks.enqueue.mockResolvedValue({ count: 0 })
     await expect(scanDueGeneralPrayer({ now: AT_HOUR })).resolves.toEqual({ enqueued: 0 })
@@ -82,7 +89,7 @@ describe('scanDueGeneralPrayer', () => {
   })
 
   it('sends nothing when the cycle is empty', async () => {
-    mocks.activeCount.mockResolvedValue(0)
+    mocks.positions.mockResolvedValue([])
     await expect(scanDueGeneralPrayer({ now: AT_HOUR })).resolves.toEqual({ enqueued: 0 })
     expect(mocks.enqueue).not.toHaveBeenCalled()
   })

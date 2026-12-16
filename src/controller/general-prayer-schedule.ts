@@ -1,7 +1,7 @@
 import { GENERAL_PRAYER_FALLBACK_LANGUAGE, SEND_HOUR_LOCAL } from '@/config/general-prayer'
-import { todayInTallinn, sequenceFor, tallinnLocalToUtc } from '@/utils/general-prayer-cycle'
+import { todayInTallinn, cycleDayFor, tallinnLocalToUtc } from '@/utils/general-prayer-cycle'
 import {
-  COUNT_ACTIVE_CYCLE_POSITIONS,
+  LIST_ACTIVE_CYCLE_POSITIONS,
   ENQUEUE_GENERAL_PRAYER_SEND_JOB,
   LIST_GENERAL_PRAYERS_AT_SEQUENCE,
 } from '@/providers/general-prayer'
@@ -27,17 +27,16 @@ export const scanDueGeneralPrayer = async ({ now = new Date() }: { now?: Date } 
   const { dateISO, hour } = todayInTallinn(now)
   if (hour < SEND_HOUR_LOCAL) return { enqueued: 0 }
 
-  const count = await COUNT_ACTIVE_CYCLE_POSITIONS()
-  if (count === 0) return { enqueued: 0 }
+  const today = cycleDayFor(dateISO, await LIST_ACTIVE_CYCLE_POSITIONS())
+  if (!today) return { enqueued: 0 }
 
-  const sequence = sequenceFor(dateISO, count)
   // The job carries the Estonian row: the send picks each customer's language
   // from the rows at that position at delivery time.
-  const rows = await LIST_GENERAL_PRAYERS_AT_SEQUENCE({ sequence })
+  const rows = await LIST_GENERAL_PRAYERS_AT_SEQUENCE({ sequence: today.position })
   const row = pickGeneralPrayerRow(rows, GENERAL_PRAYER_FALLBACK_LANGUAGE) ?? rows[0]
   if (!row) {
-    // The position exists in the cycle length but its row is gone: nothing to send.
-    logger.warn('general_prayer_send_no_row', { date: dateISO, sequence })
+    // The position was listed as active but its row is gone: nothing to send.
+    logger.warn('general_prayer_send_no_row', { date: dateISO, sequence: today.position })
     return { enqueued: 0 }
   }
 
@@ -47,7 +46,7 @@ export const scanDueGeneralPrayer = async ({ now = new Date() }: { now?: Date } 
     availableAt: tallinnLocalToUtc(dateISO, SEND_HOUR_LOCAL),
   })
   if (created.count > 0) {
-    logger.info('general_prayer_send_enqueued', { date: dateISO, sequence })
+    logger.info('general_prayer_send_enqueued', { date: dateISO, sequence: today.position })
   }
   return { enqueued: created.count }
 }

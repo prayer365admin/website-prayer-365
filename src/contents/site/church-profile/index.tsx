@@ -496,7 +496,7 @@ export default function ContentsSiteChurchProfile({
               )}
             </SectionCard>
 
-            {/* Prayers card — guests see the published prayers too */}
+            {/* Prayers card: guests see the list too; only following and "main church" need an account. */}
             {(prayersLoading || prayerList.length > 0) && (
               <SectionCard
                 title={t('prayerLists')}

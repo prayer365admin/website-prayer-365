@@ -1,7 +1,8 @@
 import { GeneralPrayerOutput } from '@/models/general-prayer'
+import { useConfirmModal } from '@/hooks/ui/confirm-modal'
 import { ADDITIONAL_COLUMN_CONFIG } from '@/utils/constant'
-import { EditFilled } from '@ant-design/icons'
-import { Button, TableProps, Tooltip } from 'antd'
+import { DeleteFilled, EditFilled } from '@ant-design/icons'
+import { Button, Collapse, TableProps, Tooltip } from 'antd'
 import Link from 'next/link'
 
 export type GeneralPrayerRow = GeneralPrayerOutput
@@ -66,14 +67,88 @@ export const generalPrayerRowClassName = (
     .join(' ')
 }
 
+function DeletePositionButton({
+  record,
+  rows,
+  filtered,
+  onDelete,
+}: {
+  record: GeneralPrayerRow
+  rows: readonly GeneralPrayerRow[]
+  /** A list filter hides some language rows, so the list below can be partial. */
+  filtered: boolean
+  onDelete: (record: GeneralPrayerRow) => Promise<void>
+}) {
+  const versions = rows.filter((row) => row.sequence === record.sequence)
+  const confirm = useConfirmModal({
+    title: 'Delete this prayer?',
+    content: (
+      <div className="text-sm text-[#393E46] leading-relaxed mt-2">
+        <p className="mb-2">Prayer {record.sequence} will be deleted in every language.</p>
+        <Collapse
+          className="mb-3"
+          items={[
+            {
+              key: 'versions',
+              label: `${versions.length} ${versions.length === 1 ? 'version' : 'versions'} will be removed`,
+              children: (
+                <ul className="m-0 max-h-56 list-none divide-y divide-[#E5E7EB] overflow-y-auto p-0">
+                  {versions.map((version) => (
+                    <li className="flex gap-3 py-2" key={version.id}>
+                      <span className="w-7 shrink-0 font-semibold uppercase text-[#0E203E]">
+                        {version.languageCode}
+                      </span>
+                      <span className="min-w-0 break-words">{version.title}</span>
+                    </li>
+                  ))}
+                </ul>
+              ),
+            },
+          ]}
+          size="small"
+        />
+        {filtered ? (
+          <p className="mb-3 text-[#B26A00]">
+            A filter is active, so other languages of this prayer may be missing from this list.
+            They are deleted too.
+          </p>
+        ) : null}
+        <p className="m-0 text-[#5C6370]">
+          Every later prayer moves up one position, so the daily cycle keeps no empty day. This
+          cannot be undone.
+        </p>
+      </div>
+    ),
+    okText: 'Delete',
+    danger: true,
+    onOk: () => onDelete(record),
+  })
+  return (
+    <Tooltip title="Delete prayer">
+      <Button
+        aria-label={`Delete ${record.title}`}
+        className="!size-8 !rounded-lg !border-[#E54C4C] !bg-[#E54C4C] !p-0 !text-white hover:!bg-[#D43F3F] hover:!border-[#D43F3F] flex items-center justify-center"
+        icon={<DeleteFilled style={{ fontSize: 13 }} />}
+        onClick={() => confirm()}
+      />
+    </Tooltip>
+  )
+}
+
 export const GeneralPrayerColumns = ({
   rows,
   onOpen,
   orderDirection,
+  canDelete,
+  filtered,
+  onDelete,
 }: {
   rows: readonly GeneralPrayerRow[]
   onOpen: (generalPrayerId: string) => void
   orderDirection: 'asc' | 'desc'
+  canDelete: boolean
+  filtered: boolean
+  onDelete: (record: GeneralPrayerRow) => Promise<void>
 }): TableProps<GeneralPrayerRow>['columns'] => [
   {
     key: 'sequence',
@@ -95,7 +170,7 @@ export const GeneralPrayerColumns = ({
     title: 'Title',
     width: 420,
     render: (_value, record) => (
-      <span className="font-bold text-neutral-900">
+      <span className="font-normal text-neutral-900">
         <Link
           className="line-clamp-2 break-words whitespace-normal text-inherit hover:underline"
           href={`/dashboard/central/general-prayers/${record.id}`}
@@ -158,18 +233,28 @@ export const GeneralPrayerColumns = ({
   {
     key: 'actions',
     title: 'Actions',
-    width: 100,
+    width: 110,
     fixed: 'right',
     ...ADDITIONAL_COLUMN_CONFIG,
-    render: (_value, record) => (
-      <Tooltip title="Edit prayer">
-        <Button
-          aria-label={`Edit ${record.title}`}
-          className="!size-8 !rounded-lg !border-[#DDE0E4] !bg-white !p-0 !text-[#8F96A3] hover:!text-[#0E203E] hover:!border-[#B0B6BF] flex items-center justify-center"
-          icon={<EditFilled style={{ fontSize: 13 }} />}
-          onClick={() => onOpen(record.id)}
-        />
-      </Tooltip>
+    render: (_value, record, index) => (
+      <div className="flex items-center gap-2">
+        <Tooltip title="Edit prayer">
+          <Button
+            aria-label={`Edit ${record.title}`}
+            className="!size-8 !rounded-lg !border-[#DDE0E4] !bg-white !p-0 !text-[#8F96A3] hover:!text-[#0E203E] hover:!border-[#B0B6BF] flex items-center justify-center"
+            icon={<EditFilled style={{ fontSize: 13 }} />}
+            onClick={() => onOpen(record.id)}
+          />
+        </Tooltip>
+        {canDelete && positionRowSpan(rows, index) > 0 ? (
+          <DeletePositionButton
+            filtered={filtered}
+            onDelete={onDelete}
+            record={record}
+            rows={rows}
+          />
+        ) : null}
+      </div>
     ),
   },
 ]

@@ -28,11 +28,12 @@ import { logger } from '@/utils/logger'
  *
  * One job per calendar date. The audience is active CUSTOMERS only
  * (`prayer_user`, no live staff grant — D-GP-12) minus `daily_prayer = false`
- * (D-GP-9, missing preference = ON).
+ * (D-GP-9, missing preference = ON), and only those whose saved `locale` has a
+ * row at the job's cycle position. A customer with no saved locale, or with a
+ * language the position has no row in, receives nothing.
  *
  * Language: the content is one row per language per cycle position. Each
- * customer receives the row matching their `user.locale`; with no language set,
- * or no translation in it, they receive nothing.
+ * customer receives the row in their `user.locale`.
  *
  * Resumability (R5): each attempt handles at most SEND_CHUNK users and requeues
  * with a `cursor` in the payload while the audience has more. Every delivery is

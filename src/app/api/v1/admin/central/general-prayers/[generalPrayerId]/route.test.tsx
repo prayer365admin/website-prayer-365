@@ -9,10 +9,12 @@ vi.mock('@/controller/general-prayer', () => ({
   createGeneralPrayer: vi.fn(),
   getGeneralPrayer: vi.fn(),
   updateGeneralPrayer: vi.fn(),
+  deleteGeneralPrayerPosition: vi.fn(),
   enqueueGeneralPrayerAudio: vi.fn(),
 }))
 
 import {
+  deleteGeneralPrayerPosition,
   enqueueGeneralPrayerAudio,
   getGeneralPrayer,
   updateGeneralPrayer,
@@ -20,7 +22,7 @@ import {
 import requiredAuth from '@/utils/required-auth'
 import { requiredScope } from '@/utils/required-scope'
 import { GeneralError } from '@/utils/general-error'
-import { GET, PATCH } from './route'
+import { DELETE, GET, PATCH } from './route'
 import { POST as POST_AUDIO } from './audio/route'
 
 const params = { params: Promise.resolve({ generalPrayerId: 'gp-1' }) }
@@ -158,6 +160,53 @@ describe('PATCH /admin/central/general-prayers/:generalPrayerId', () => {
         generalPrayerId: 'gp-1',
         input: expect.objectContaining({ version: 1, title: 'x' }),
       }),
+    )
+  })
+})
+
+describe('DELETE /admin/central/general-prayers/:generalPrayerId', () => {
+  const del = () =>
+    DELETE(
+      new NextRequest('http://localhost/api/v1/admin/central/general-prayers/gp-1', {
+        method: 'DELETE',
+      }),
+      params,
+    )
+
+  it('requires the delete scope (403)', async () => {
+    vi.mocked(requiredScope).mockRejectedValue(NO_SCOPE)
+    expect((await del()).status).toBe(403)
+    expect(deleteGeneralPrayerPosition).not.toHaveBeenCalled()
+  })
+
+  it('answers 404 for an unknown id', async () => {
+    vi.mocked(deleteGeneralPrayerPosition).mockRejectedValue(
+      new GeneralError({
+        code: 404,
+        error: 'NOT_FOUND',
+        error_code: 'RESOURCE_NOT_FOUND',
+        details: 'General prayer not found.',
+      }),
+    )
+    expect((await del()).status).toBe(404)
+  })
+
+  it('deletes the position and returns what was removed', async () => {
+    vi.mocked(deleteGeneralPrayerPosition).mockResolvedValue({
+      sequence: 3,
+      deletedIds: ['gp-1'],
+    })
+    const response = await del()
+    expect(response.status).toBe(200)
+    expect((await response.json()).result).toEqual({ sequence: 3, deletedIds: ['gp-1'] })
+    expect(requiredScope).toHaveBeenCalledWith({
+      userId: 'admin',
+      central: true,
+      subject: 'prayer_general_prayer',
+      action: 'delete',
+    })
+    expect(deleteGeneralPrayerPosition).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 'admin', generalPrayerId: 'gp-1' }),
     )
   })
 })

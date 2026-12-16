@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addDays,
+  cycleDayFor,
   daysBetween,
   nextSendAt,
   sequenceFor,
@@ -134,5 +135,23 @@ describe('calendar helpers', () => {
     expect(addDays('2028-02-28', 1)).toBe('2028-02-29')
     expect(addDays('2027-02-28', 1)).toBe('2027-03-01')
     expect(addDays('2026-11-01', -1)).toBe('2026-10-31')
+  })
+})
+
+describe('cycleDayFor', () => {
+  // Position 3 is inactive: the date that used to land on the empty slot now lands on 4.
+  const positions = [1, 2, 4]
+
+  it('maps the Nth day of the cycle to the Nth active position', () => {
+    expect(cycleDayFor('2026-01-01', positions, '2026-01-01')).toEqual({ day: 1, position: 1 })
+    expect(cycleDayFor('2026-01-03', positions, '2026-01-01')).toEqual({ day: 3, position: 4 })
+  })
+
+  it('wraps after the last active position', () => {
+    expect(cycleDayFor('2026-01-04', positions, '2026-01-01')).toEqual({ day: 1, position: 1 })
+  })
+
+  it('returns null when nothing is active', () => {
+    expect(cycleDayFor('2026-01-01', [], '2026-01-01')).toBeNull()
   })
 })

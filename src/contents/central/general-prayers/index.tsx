@@ -2,14 +2,29 @@
 
 import AddButton from '@/components/common/add-button'
 import SearchInput from '@/components/common/search-input'
-import { useCreateGeneralPrayer, useGeneralPrayers } from '@/hooks/data/general-prayer'
+import {
+  useCreateGeneralPrayer,
+  useDeleteGeneralPrayer,
+  useGeneralPrayers,
+} from '@/hooks/data/general-prayer'
+import { useAccessPermission } from '@/hooks/data/access-permission'
 import { useUrlPagination } from '@/hooks/ui/url-pagination'
 import type { GeneralPrayerCreate } from '@/models/general-prayer'
 import { CloseOutlined } from '@ant-design/icons'
-import { Alert, ConfigProvider, Drawer, Form, Input, InputNumber, Select, Table } from 'antd'
+import {
+  Alert,
+  ConfigProvider,
+  Drawer,
+  Form,
+  Input,
+  InputNumber,
+  Pagination,
+  Select,
+  Table,
+} from 'antd'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { GeneralPrayerColumns, generalPrayerRowClassName } from './columns'
+import { GeneralPrayerColumns, generalPrayerRowClassName, type GeneralPrayerRow } from './columns'
 import GeneralPrayerBodyField from './body-field'
 import CyclePositionHelp from './cycle-position-help'
 import { useGeneralPrayerLanguageOptions } from './language-options'
@@ -35,7 +50,7 @@ export default function ContentsCentralGeneralPrayers() {
   const [isActive, setIsActive] = useState<'true' | 'false' | undefined>()
   const [languageCode, setLanguageCode] = useState<string | undefined>()
   const [orderDirection, setOrderDirection] = useState<'asc' | 'desc'>('asc')
-  const { page, pageSize, setPage, setPageSize } = useUrlPagination()
+  const { page, pageSize, setPage } = useUrlPagination({ defaultPageSize: 5 })
   const [createOpen, setCreateOpen] = useState(false)
   const [form] = Form.useForm<CreateValues>()
 
@@ -55,6 +70,19 @@ export default function ContentsCentralGeneralPrayers() {
     orderDirection,
   })
   const { onCreate, loading: creating } = useCreateGeneralPrayer()
+  const { onDelete } = useDeleteGeneralPrayer()
+  const permission = useAccessPermission()
+  const canDelete = permission.deleteAny('prayer_general_prayer').granted
+
+  const deletePosition = async (record: GeneralPrayerRow) => {
+    try {
+      await onDelete(record.id)
+    } catch {
+      return // the hook already showed the error notification
+    }
+    const lastPage = Math.max(1, Math.ceil((total - 1) / pageSize))
+    if (page > lastPage) setPage(lastPage)
+  }
   const languageOptions = useGeneralPrayerLanguageOptions()
 
   /*
@@ -147,7 +175,8 @@ export default function ContentsCentralGeneralPrayers() {
               loading={loading}
               placeholder="Search General Prayer"
               setPage={setPage}
-              setPageSize={setPageSize}
+              // Search resets the page only: the list is fixed at 5 prayers per page.
+              setPageSize={() => undefined}
               setValue={setSearch}
             />
           </div>
@@ -190,6 +219,9 @@ export default function ContentsCentralGeneralPrayers() {
               rows: data,
               orderDirection,
               onOpen: (id) => router.push(`/dashboard/central/general-prayers/${id}`),
+              canDelete,
+              filtered: Boolean(search) || isActive !== undefined || languageCode !== undefined,
+              onDelete: deletePosition,
             })}
             dataSource={data}
             loading={loading}
@@ -202,26 +234,29 @@ export default function ContentsCentralGeneralPrayers() {
                 </div>
               ),
             }}
-            onChange={(pagination, _filters, sorter) => {
+            onChange={(_pagination, _filters, sorter) => {
               if (!Array.isArray(sorter) && sorter.order) {
                 setOrderDirection(sorter.order === 'ascend' ? 'asc' : 'desc')
               }
-              if (pagination.current) setPage(pagination.current)
-              if (pagination.pageSize) setPageSize(pagination.pageSize)
             }}
-            pagination={{
-              current: page,
-              pageSize,
-              showLessItems: true,
-              showSizeChanger: false,
-              showTotal: (count, range) =>
-                `Showing ${range[0]} - ${range[1]} of ${count.toLocaleString()} prayers`,
-              total,
-            }}
+            pagination={false}
             rowKey="id"
             scroll={{ x: 'max-content' }}
             size="small"
           />
+          <div className="flex justify-end px-4 py-4">
+            <Pagination
+              current={page}
+              onChange={(next) => setPage(next)}
+              pageSize={pageSize}
+              showLessItems
+              showSizeChanger={false}
+              showTotal={(count, range) =>
+                `Showing ${range[0]} - ${range[1]} of ${count.toLocaleString()} prayers`
+              }
+              total={total}
+            />
+          </div>
         </div>
       </div>
 

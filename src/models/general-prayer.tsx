@@ -14,6 +14,7 @@ const plainText = (value: string) => richTextToPlainText(value).length > 0
 
 export const GeneralPrayerListQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
+  /** Cycle positions per page; each position returns all its matching language rows. */
   limit: z.coerce.number().int().positive().max(100).default(25),
   search: z.string().trim().max(200).optional(),
   isActive: z
@@ -121,6 +122,13 @@ export const GeneralPrayerOutputSchema = z.object({
 })
 
 export type GeneralPrayerOutput = z.infer<typeof GeneralPrayerOutputSchema>
+
+export const GeneralPrayerDeleteOutputSchema = z.object({
+  sequence: z.number(),
+  deletedIds: z.array(z.string()),
+})
+
+export type GeneralPrayerDeleteOutput = z.infer<typeof GeneralPrayerDeleteOutputSchema>
 
 /** Cycle row as the public site and the mobile contract read it. */
 export const GeneralPrayerSiteOutputSchema = z.object({

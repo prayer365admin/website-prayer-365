@@ -2,7 +2,7 @@
 
 import { seedGeneralPrayers } from '../../prisma/seeds/general-prayer'
 import { db } from '../utils/db-connection'
-import { COUNT_ACTIVE_CYCLE_POSITIONS } from '../providers/general-prayer'
+import { LIST_ACTIVE_CYCLE_POSITIONS } from '../providers/general-prayer'
 
 /*
  * Narrow production seed for the platform daily prayer (general prayer cycle).
@@ -38,7 +38,7 @@ const report = async () => {
     by: ['language_code'],
     _count: { _all: true },
   })
-  const positions = await COUNT_ACTIVE_CYCLE_POSITIONS()
+  const positions = (await LIST_ACTIVE_CYCLE_POSITIONS()).length
   const rule = await db.notificationRule.findUnique({ where: { type: 'general_prayer' } })
   const legacy = await db.notificationRule.findUnique({ where: { type: 'daily_prayer' } })
 

@@ -8,14 +8,14 @@ const rowsFor = (name: string) => {
 }
 
 describe('role matrix', () => {
-  it('catalogue has 85 rows over 33 subjects', () => {
+  it('catalogue has 86 rows over 33 subjects', () => {
     const rows = expandPrayerCatalogue()
-    expect(rows).toHaveLength(85)
+    expect(rows).toHaveLength(86)
     expect(new Set(rows.map((r) => r.subject)).size).toBe(33)
   })
 
   it('global admin holds the whole catalogue', () => {
-    expect(rowsFor('prayer_global_admin')).toHaveLength(85)
+    expect(rowsFor('prayer_global_admin')).toHaveLength(86)
   })
 
   it('area admin holds 51 rows', () => {

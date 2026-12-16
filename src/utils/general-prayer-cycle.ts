@@ -70,6 +70,17 @@ export const sequenceFor = (
   return (((offset % count) + count) % count) + 1
 }
 
+/** Day in the cycle (1..positions.length) and the active position it lands on; gaps from inactive positions are skipped. Null when nothing is active. */
+export const cycleDayFor = (
+  dateISO: string,
+  positions: readonly number[],
+  anchorISO: string = CYCLE_ANCHOR,
+): { day: number; position: number } | null => {
+  if (positions.length === 0) return null
+  const day = sequenceFor(dateISO, positions.length, anchorISO)
+  return { day, position: positions[day - 1] }
+}
+
 const localFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: SEND_TIMEZONE,
   year: 'numeric',

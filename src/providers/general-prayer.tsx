@@ -88,17 +88,20 @@ export const LIST_GENERAL_PRAYERS = async ({
         }
       : {}),
   }
-  const [total, result] = await db.$transaction([
-    db.generalPrayer.count({ where }),
-    db.generalPrayer.findMany({
-      where,
-      take: limit,
-      skip: (page - 1) * limit,
-      orderBy: [{ sequence: orderDirection }, { language_code: 'asc' }],
-      select: ROW_SELECT,
-    }),
-  ])
-  return { result: result.map(toRow), total }
+  // Pages count cycle positions, so one prayer's translations never split across pages.
+  const groups = await db.generalPrayer.groupBy({
+    by: ['sequence'],
+    where,
+    orderBy: { sequence: orderDirection },
+  })
+  const sequences = groups.slice((page - 1) * limit, page * limit).map((group) => group.sequence)
+  if (sequences.length === 0) return { result: [], total: groups.length }
+  const rows = await db.generalPrayer.findMany({
+    where: { AND: [where, { sequence: { in: sequences } }] },
+    orderBy: [{ sequence: orderDirection }, { language_code: 'asc' }],
+    select: ROW_SELECT,
+  })
+  return { result: rows.map(toRow), total: groups.length }
 }
 
 export const GET_GENERAL_PRAYER_BY_ID = async ({
@@ -162,18 +165,20 @@ export const LIST_ACTIVE_GENERAL_PRAYERS = unstable_cache(
 )
 
 /**
- * Cycle length: the number of distinct active positions the date mapping may
- * land on. One position carries several language rows, so counting rows would
- * make the cycle longer than the content.
+ * The distinct active cycle positions in ascending order. The cycle length is
+ * its `.length`: one position carries several language rows, so counting rows
+ * would make the cycle longer than the content. The date maps to the Nth entry,
+ * so an inactive position never leaves an empty day.
  */
-export const COUNT_ACTIVE_CYCLE_POSITIONS = async () =>
+export const LIST_ACTIVE_CYCLE_POSITIONS = async (): Promise<number[]> =>
   (
     await db.generalPrayer.findMany({
       where: { is_active: true },
       distinct: ['sequence'],
+      orderBy: { sequence: 'asc' },
       select: { sequence: true },
     })
-  ).length
+  ).map((row) => row.sequence)
 
 /**
  * The highest cycle position that holds any row (active or not) and the
@@ -198,6 +203,47 @@ export const GET_LATEST_GENERAL_PRAYER_POSITION = async (): Promise<{
 export const CREATE_GENERAL_PRAYER = async (
   data: Prisma.GeneralPrayerUncheckedCreateInput,
 ): Promise<GeneralPrayerRow> => toRow(await db.generalPrayer.create({ data, select: ROW_SELECT }))
+
+/** The slug shared by the rows at a position, or null when the position is empty. */
+export const GET_GENERAL_PRAYER_SLUG_AT_SEQUENCE = async ({
+  sequence,
+}: {
+  sequence: number
+}): Promise<string | null> =>
+  (await db.generalPrayer.findFirst({ where: { sequence }, select: { slug: true } }))?.slug ?? null
+
+export const GENERAL_PRAYER_SLUG_EXISTS = async ({ slug }: { slug: string }): Promise<boolean> =>
+  (await db.generalPrayer.count({ where: { slug } })) > 0
+
+/**
+ * Delete every language row at the position of `generalPrayerId`, then move each
+ * later position up by one so the cycle stays 1..N. Slugs are not touched: public
+ * links keep pointing at the same prayer. The table lock serialises concurrent
+ * deletes and creates so two writers never renumber the same rows.
+ */
+export const DELETE_GENERAL_PRAYER_POSITION = async (
+  { generalPrayerId }: { generalPrayerId: string },
+  tx: Prisma.TransactionClient,
+): Promise<{ sequence: number; deletedIds: string[] } | null> => {
+  await tx.$executeRaw`LOCK TABLE "general_prayers" IN SHARE ROW EXCLUSIVE MODE`
+  const target = await tx.generalPrayer.findUnique({
+    where: { id: generalPrayerId },
+    select: { sequence: true },
+  })
+  if (!target) return null
+  const doomed = await tx.generalPrayer.findMany({
+    where: { sequence: target.sequence },
+    select: { id: true },
+  })
+  await tx.generalPrayer.deleteMany({ where: { sequence: target.sequence } })
+  // Two statements: a single `sequence - 1` UPDATE can hit the (sequence,
+  // language_code) unique index mid-statement (checked per row). `version` and
+  // `updated_at` stay: a position shift is not a content edit, so an open
+  // editor gets no 409 and the audio dedupe key does not change.
+  await tx.$executeRaw`UPDATE "general_prayers" SET "sequence" = 1 - "sequence" WHERE "sequence" > ${target.sequence}`
+  await tx.$executeRaw`UPDATE "general_prayers" SET "sequence" = -"sequence" WHERE "sequence" < 0`
+  return { sequence: target.sequence, deletedIds: doomed.map((row) => row.id) }
+}
 
 /**
  * Optimistic update: the row only moves when `version` still matches, so a

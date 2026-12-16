@@ -7,7 +7,11 @@ const calls = vi.hoisted(() => ({
   bySequence: vi.fn(),
   bySlug: vi.fn(),
   active: vi.fn(),
-  activeCount: vi.fn(),
+  positions: vi.fn(),
+  slugAt: vi.fn(),
+  slugExists: vi.fn(),
+  deletePosition: vi.fn(),
+  auditMany: vi.fn(async (_args: unknown) => ({})),
   create: vi.fn(),
   update: vi.fn(),
   setAudio: vi.fn(),
@@ -22,7 +26,10 @@ vi.mock('@/providers/general-prayer', () => ({
   LIST_GENERAL_PRAYERS_AT_SEQUENCE: calls.bySequence,
   LIST_GENERAL_PRAYERS_BY_SLUG: calls.bySlug,
   LIST_ACTIVE_GENERAL_PRAYERS: calls.active,
-  COUNT_ACTIVE_CYCLE_POSITIONS: calls.activeCount,
+  LIST_ACTIVE_CYCLE_POSITIONS: calls.positions,
+  GET_GENERAL_PRAYER_SLUG_AT_SEQUENCE: calls.slugAt,
+  GENERAL_PRAYER_SLUG_EXISTS: calls.slugExists,
+  DELETE_GENERAL_PRAYER_POSITION: calls.deletePosition,
   CREATE_GENERAL_PRAYER: calls.create,
   UPDATE_GENERAL_PRAYER: calls.update,
   SET_GENERAL_PRAYER_AUDIO: calls.setAudio,
@@ -30,10 +37,15 @@ vi.mock('@/providers/general-prayer', () => ({
 }))
 vi.mock('@/providers/church', () => ({ GET_AVAILABLE_LANGUAGE_CODES: calls.languages }))
 vi.mock('@/utils/db-connection', () => ({ db: { auditLog: { create: calls.audit } } }))
+vi.mock('@/utils/db-transaction', () => ({
+  dbTransaction: (fn: (tx: unknown) => unknown) =>
+    fn({ auditLog: { createMany: calls.auditMany } }),
+}))
 
 import { Prisma } from '@prisma/client'
 import {
   createGeneralPrayer,
+  deleteGeneralPrayerPosition,
   enqueueGeneralPrayerAudio,
   getGeneralPrayerBySlug,
   listGeneralPrayerCycle,
@@ -78,6 +90,8 @@ beforeEach(() => {
   calls.create.mockResolvedValue(row())
   calls.byId.mockResolvedValue(row())
   calls.update.mockResolvedValue(row({ version: 2 }))
+  calls.slugAt.mockResolvedValue(null)
+  calls.slugExists.mockResolvedValue(false)
 })
 
 describe('general prayer controller — writes', () => {
@@ -346,6 +360,23 @@ describe('general prayer controller — public reads', () => {
     ).resolves.toMatchObject({ title: 'Hoia oma jalga', languageCode: 'et' })
   })
 
+  it('lands on the Nth active position, so an inactive position leaves no empty day', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      // Anchor 2026-11-12 + 2 days = day 3 of a 3-position cycle (1, 2, 4).
+      vi.setSystemTime(new Date('2026-11-14T10:00:00.000Z'))
+      calls.active.mockResolvedValue([
+        row(),
+        row({ id: 'gp-2', slug: 'paivapalve-2', sequence: 2 }),
+        row({ id: 'gp-4', slug: 'paivapalve-4', sequence: 4 }),
+      ])
+      const cycle = await listGeneralPrayerCycle({ languageCode: 'et' })
+      expect(cycle.todaySequence).toBe(4)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('marks the cycle position for today and returns an empty cycle safely', async () => {
     calls.active.mockResolvedValue([row(), row({ id: 'gp-2', slug: 'paivapalve-2', sequence: 2 })])
     const cycle = await listGeneralPrayerCycle({ languageCode: 'et' })
@@ -370,5 +401,53 @@ describe('general prayer controller — public reads', () => {
     const cycle = await listGeneralPrayerCycle({ languageCode: 'en' })
     expect(cycle.cycle).toHaveLength(2)
     expect(cycle.cycle.map((entry) => entry.title)).toEqual(['Keep your foot', 'That your eyes'])
+  })
+})
+
+describe('general prayer controller — delete and slugs', () => {
+  it('answers 404 and writes no audit when the prayer does not exist', async () => {
+    calls.deletePosition.mockResolvedValue(null)
+    await expect(
+      deleteGeneralPrayerPosition({ userId: 'admin', generalPrayerId: 'nope', requestId: 'r1' }),
+    ).rejects.toMatchObject({ error_code: 'RESOURCE_NOT_FOUND' })
+    expect(calls.auditMany).not.toHaveBeenCalled()
+  })
+
+  it('audits one delete per removed language row', async () => {
+    calls.deletePosition.mockResolvedValue({ sequence: 3, deletedIds: ['a', 'b'] })
+    await expect(
+      deleteGeneralPrayerPosition({ userId: 'admin', generalPrayerId: 'a', requestId: 'r1' }),
+    ).resolves.toEqual({ sequence: 3, deletedIds: ['a', 'b'] })
+    const { data } = calls.auditMany.mock.calls[0][0] as {
+      data: { action: string; resource_id: string }[]
+    }
+    expect(data.map((entry) => [entry.action, entry.resource_id])).toEqual([
+      ['general_prayer.delete', 'a'],
+      ['general_prayer.delete', 'b'],
+    ])
+  })
+
+  it('reuses the slug of a sibling at the position (a shifted prayer keeps its slug)', async () => {
+    calls.slugAt.mockResolvedValue('paivapalve-4')
+    await createGeneralPrayer({
+      userId: 'admin',
+      requestId: 'r1',
+      input: { ...input, sequence: 3 },
+    })
+    expect(calls.create).toHaveBeenCalledWith(
+      expect.objectContaining({ slug: 'paivapalve-4', sequence: 3 }),
+    )
+  })
+
+  it('takes the next free suffix when a shifted prayer already owns the slug', async () => {
+    calls.slugExists.mockImplementation(
+      async ({ slug }: { slug: string }) => slug === 'paivapalve-5',
+    )
+    await createGeneralPrayer({
+      userId: 'admin',
+      requestId: 'r1',
+      input: { ...input, sequence: 5 },
+    })
+    expect(calls.create).toHaveBeenCalledWith(expect.objectContaining({ slug: 'paivapalve-5-2' }))
   })
 })
