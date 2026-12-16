@@ -43,4 +43,9 @@ describe('buildChurchSlug', () => {
     expect(tx.church.findFirst).toHaveBeenCalledTimes(1)
     expect(db.church.findFirst).not.toHaveBeenCalled()
   })
+
+  it('never issues `pins`, which the mobile pins route occupies', async () => {
+    vi.mocked(db.church.findFirst).mockResolvedValue(null)
+    expect(await buildChurchSlug('Pins')).toMatch(/^pins-[a-zA-Z0-9]{6}$/)
+  })
 })

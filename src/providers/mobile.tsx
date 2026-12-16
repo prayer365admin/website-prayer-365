@@ -14,6 +14,8 @@ import {
   MobileCheckInAck,
   MobileCheckInToday,
   MobileChurchListQuery,
+  MobileChurchPin,
+  MobileChurchPinsQuery,
   MobileChurchSummary,
   MobileEventListQuery,
   MobileHomeBase,
@@ -266,7 +268,9 @@ export function churchClock(
 }
 
 /** Approximate lat/lng box for a radius, so the DB is not scanned in full. */
-const radiusBox = (query: MobileChurchListQuery): Prisma.ChurchWhereInput => {
+const radiusBox = (
+  query: Pick<MobileChurchListQuery, 'latitude' | 'longitude' | 'radius_km'>,
+): Prisma.ChurchWhereInput => {
   if (query.radius_km === undefined) return {}
   if (query.latitude === undefined || query.longitude === undefined) return {}
   const dLat = query.radius_km / 111
@@ -282,7 +286,19 @@ const radiusBox = (query: MobileChurchListQuery): Prisma.ChurchWhereInput => {
  * sitemap, donate neighbour spotlight). `is_platform: false` keeps the platform
  * beneficiary out of all of them with a single key (D-10).
  */
-const churchListWhere = (query: MobileChurchListQuery): Prisma.ChurchWhereInput => ({
+const churchListWhere = (
+  query: Pick<
+    MobileChurchListQuery,
+    | 'latitude'
+    | 'longitude'
+    | 'radius_km'
+    | 'denomination'
+    | 'language'
+    | 'sunday_live_stream'
+    | 'taize_chants'
+    | 'youth_ministry'
+  > & { search?: string },
+): Prisma.ChurchWhereInput => ({
   status: APPROVED,
   is_platform: false,
   ...radiusBox(query),
@@ -541,6 +557,55 @@ const LIST_PUBLIC_CHURCHES_UNCACHED = async ({
 export const LIST_PUBLIC_CHURCHES = unstable_cache(
   withDbRetry(LIST_PUBLIC_CHURCHES_UNCACHED),
   ['site-public-churches'],
+  { revalidate: SITE_PUBLIC_REVALIDATE_SECONDS, tags: [SITE_PUBLIC_TAG] },
+)
+
+/** Ceiling for one pins response; above it `truncated` is set. */
+const MAX_PINS = 50_000
+
+const LIST_PUBLIC_CHURCH_PINS_UNCACHED = async ({
+  query,
+}: {
+  query: MobileChurchPinsQuery
+}): Promise<{ result: MobileChurchPin[]; total: number; truncated: boolean }> => {
+  // Same `where` as every public directory surface (approved-only, platform row excluded) — never copy it.
+  const rows = await db.church.findMany({
+    // A radius box (gte/lte) replaces the null checks and excludes null coordinates by itself.
+    where: { latitude: { not: null }, longitude: { not: null }, ...churchListWhere(query) },
+    select: { id: true, name: true, address: true, latitude: true, longitude: true },
+    orderBy: { id: 'asc' }, // stable order → stable ETag
+    take: MAX_PINS + 1, // +1 detects truncation
+  })
+  let pins: MobileChurchPin[] = rows.slice(0, MAX_PINS).map((r) => ({
+    id: r.id,
+    name: r.name,
+    city: (r.address as { city?: string } | null)?.city ?? null,
+    latitude: Number(r.latitude),
+    longitude: Number(r.longitude),
+  }))
+  // `radiusBox` pruned in the DB; the exact circle is checked here.
+  if (
+    query.radius_km !== undefined &&
+    query.latitude !== undefined &&
+    query.longitude !== undefined
+  ) {
+    pins = pins.filter(
+      (p) =>
+        haversineKm(p.latitude, p.longitude, query.latitude!, query.longitude!) <= query.radius_km!,
+    )
+  }
+  return { result: pins, total: pins.length, truncated: rows.length > MAX_PINS }
+}
+
+/**
+ * Map pins for the mobile app: every approved church in one narrow, cached read.
+ * ponytail: one cache entry, and Next caps those at 2 MB (~155 B/pin ≈ 13k churches; above it
+ * dev throws and prod serves uncached). Before ~10k, serve clusters per viewport
+ * (`/churches/map?bbox&zoom`) or cache a compact form.
+ */
+export const LIST_PUBLIC_CHURCH_PINS = unstable_cache(
+  withDbRetry(LIST_PUBLIC_CHURCH_PINS_UNCACHED),
+  ['site-public-church-pins'],
   { revalidate: SITE_PUBLIC_REVALIDATE_SECONDS, tags: [SITE_PUBLIC_TAG] },
 )
 

@@ -172,6 +172,31 @@ export const MobileChurchListQuerySchema = z.object({
 
 export type MobileChurchListQuery = z.infer<typeof MobileChurchListQuerySchema>
 
+/** `GET /mobile/churches/pins` — the list's filters (no paging, no search): the map shows every match. */
+export const MobileChurchPinsQuerySchema = MobileChurchListQuerySchema.pick({
+  latitude: true,
+  longitude: true,
+  radius_km: true,
+  denomination: true,
+  language: true,
+  sunday_live_stream: true,
+  taize_chants: true,
+  youth_ministry: true,
+})
+
+export type MobileChurchPinsQuery = z.infer<typeof MobileChurchPinsQuerySchema>
+
+/** Smallest public projection of an approved church: enough to draw a map pin. */
+export const MobileChurchPinSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  city: z.string().nullable(),
+  latitude: z.number(),
+  longitude: z.number(),
+})
+
+export type MobileChurchPin = z.infer<typeof MobileChurchPinSchema>
+
 // ---------------------------------------------------------------------------
 // Home / me / churches / follows (Task 40)
 // ---------------------------------------------------------------------------

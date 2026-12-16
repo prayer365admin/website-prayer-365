@@ -118,6 +118,7 @@ import '@/app/api/v1/public/churches/frequent/route'
 
 // --- Mobile shared backend (Phase 9 / Tasks 39-43) ---
 import '@/app/api/v1/mobile/churches/route'
+import '@/app/api/v1/mobile/churches/pins/route'
 import '@/app/api/v1/mobile/churches/[churchId]/route'
 import '@/app/api/v1/mobile/home/route'
 import '@/app/api/v1/mobile/me/route'

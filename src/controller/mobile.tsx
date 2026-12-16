@@ -15,6 +15,8 @@ import {
   MobileCheckInAck,
   MobileCheckInToday,
   MobileChurchListQuery,
+  MobileChurchPin,
+  MobileChurchPinsQuery,
   MobileChurchSummary,
   MobileDeviceRegistration,
   MobileHome,
@@ -47,6 +49,7 @@ import {
   LIST_MY_CHURCHES,
   LIST_PUBLIC_ANNOUNCEMENTS,
   LIST_PUBLIC_CHURCHES,
+  LIST_PUBLIC_CHURCH_PINS,
   LIST_PUBLIC_EVENTS,
   LIST_PUBLISHED_PRAYERS,
   SET_FOLLOW,
@@ -93,6 +96,13 @@ export const listPublicChurches = async ({
 }: {
   query: MobileChurchListQuery
 }): Promise<{ result: MobileChurchSummary[]; total: number }> => LIST_PUBLIC_CHURCHES({ query })
+
+export const listPublicChurchPins = async ({
+  query,
+}: {
+  query: MobileChurchPinsQuery
+}): Promise<{ result: MobileChurchPin[]; total: number; truncated: boolean }> =>
+  LIST_PUBLIC_CHURCH_PINS({ query })
 
 export const getPublicChurch = async ({
   slug,
