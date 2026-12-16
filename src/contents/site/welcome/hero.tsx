@@ -265,11 +265,8 @@ export default function WelcomeHero({
                   title={dailyPrayer?.title ?? prayer?.title ?? ''}
                 />
 
-                {/* The card is a narrow dark-hero column: keep the text collapsed at
-                    every width. `dailyPrayer.body` is already sanitized site HTML. */}
-                {dailyPrayer?.body && (
-                  <PrayerTextPanel html={dailyPrayer.body} openOnDesktop={false} />
-                )}
+                {/* `dailyPrayer.body` is already sanitized site HTML. */}
+                {dailyPrayer?.body && <PrayerTextPanel html={dailyPrayer.body} />}
 
                 {dailyPrayer && (
                   <Link

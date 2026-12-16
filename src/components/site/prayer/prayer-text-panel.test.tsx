@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest'
 import PrayerTextPanel from './prayer-text-panel'
 
 /*
- * The panel is the only surface that puts the written prayer beside its audio.
+ * The panel puts the written prayer beside its audio, collapsed behind a toggle.
  * Its responsiveness is pure CSS (no matchMedia), so the classes ARE the
- * behaviour: `hidden` + `lg:block` for the text, `lg:hidden` for the toggle.
+ * behaviour: `hidden` until opened, at every width.
  */
 const render = (props: Parameters<typeof PrayerTextPanel>[0], locale: SiteLocale = 'en') =>
   renderWithProviders(
@@ -36,23 +36,13 @@ describe('prayer text panel', () => {
     expect(bodyOf(openButton).textContent).toContain('Be still and know.')
   })
 
-  it('keeps the text open on desktop and hides the toggle there', () => {
+  it('stays collapsed at every width', () => {
     render({ html: '<p>Be still.</p>' })
-
-    const button = screen.getByRole('button', { name: 'Read the prayer' })
-    expect(button.classList.contains('lg:hidden')).toBe(true)
-    expect(bodyOf(button).classList.contains('lg:block')).toBe(true)
-    // The desktop heading carries the same label the hidden button shows on phones.
-    expect(screen.getByText('Read the prayer', { selector: 'p' })).toBeTruthy()
-  })
-
-  it('stays collapsed at every width when asked to', () => {
-    render({ html: '<p>Be still.</p>', openOnDesktop: false })
 
     const button = screen.getByRole('button', { name: 'Read the prayer' })
     expect(button.classList.contains('lg:hidden')).toBe(false)
     expect(bodyOf(button).classList.contains('lg:block')).toBe(false)
-    expect(screen.queryByText('Read the prayer', { selector: 'p' })).toBeNull()
+    expect(bodyOf(button).classList.contains('hidden')).toBe(true)
   })
 
   it('drops speech-only audio tags from the visible text', () => {

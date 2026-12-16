@@ -23,13 +23,44 @@ const formatTime = (seconds: number) => {
 
 const BARS = 112
 
-const icon = (src: string, size = 20) => (
-  <Image alt="" aria-hidden height={size} src={src} width={size} />
+const icon = (src: string, size = 20, className?: string) => (
+  <Image alt="" aria-hidden className={className} height={size} src={src} width={size} />
 )
 
 // `enabled:` keeps hover feedback off the controls of a prayer without audio.
 const disabledControl = 'disabled:cursor-not-allowed disabled:opacity-50'
-const squareButton = `flex size-8 items-center justify-center rounded-lg border border-neutral-200 bg-white transition enabled:hover:border-primary-300 ${disabledControl}`
+
+// Class sets per surface; the icons are dark SVGs, so `dark` flips them to white.
+const TONES = {
+  light: {
+    wave: 'bg-[#00000026]',
+    waveDone: 'bg-primary-500',
+    track: 'bg-[#00000026]',
+    fill: 'bg-primary-500',
+    time: 'text-neutral-600',
+    play: 'bg-primary-500 text-white enabled:hover:bg-primary-700',
+    playIcon: undefined,
+    ghost: 'enabled:hover:bg-primary-100',
+    pill: 'border-neutral-200 bg-white text-blue-800 enabled:hover:border-primary-300',
+    square: 'border-neutral-200 bg-white enabled:hover:border-primary-300',
+    icon: undefined,
+    divider: 'border-neutral-200/70',
+  },
+  dark: {
+    wave: 'bg-white/30',
+    waveDone: 'bg-white',
+    track: 'bg-white/25',
+    fill: 'bg-white',
+    time: 'text-white/70',
+    play: 'bg-white text-primary-900 enabled:hover:bg-white/85',
+    playIcon: 'brightness-0',
+    ghost: 'enabled:hover:bg-white/10',
+    pill: 'border-white/25 bg-white/10 text-white enabled:hover:border-white/50',
+    square: 'border-white/25 bg-white/10 enabled:hover:border-white/50',
+    icon: 'brightness-0 invert',
+    divider: 'border-white/15',
+  },
+} as const
 
 export type AudioPlayerLabels = {
   play: string
@@ -54,6 +85,7 @@ export default function AudioPlayer({
   onTimeUpdate,
   onEnded,
   disabled = false,
+  tone = 'light',
 }: {
   /** null = no playable audio: every control is disabled. */
   src: string | null
@@ -70,6 +102,8 @@ export default function AudioPlayer({
   onEnded?: (audio: HTMLAudioElement) => void
   /** Disables the controls (e.g. a failed load) without removing them. */
   disabled?: boolean
+  /** `dark` for the navy reader drawer; the default suits the light cards. */
+  tone?: keyof typeof TONES
 }) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const seeking = useRef(false)
@@ -78,6 +112,8 @@ export default function AudioPlayer({
   // The file behind a READY audio can still be missing (e.g. seeded demo keys).
   const [failed, setFailed] = useState(false)
   const unavailable = !src || failed || disabled
+  const t = TONES[tone]
+  const squareButton = `flex size-8 items-center justify-center rounded-lg border transition ${t.square} ${disabledControl}`
   const [current, setCurrent] = useState(0)
   const [duration, setDuration] = useState(0)
   const [rate, setRate] = useState(1)
@@ -161,7 +197,13 @@ export default function AudioPlayer({
             setPlaying(false)
             onPause?.(event.currentTarget)
           }}
-          onPlay={() => setPlaying(true)}
+          onPlay={(event) => {
+            // One prayer at a time: the card player and the reader drawer share the page.
+            document.querySelectorAll('audio').forEach((other) => {
+              if (other !== event.currentTarget && !other.paused) other.pause()
+            })
+            setPlaying(true)
+          }}
           onSeeked={() => {
             seeking.current = false
             onSeekEnd?.(audioRef.current!)
@@ -183,17 +225,15 @@ export default function AudioPlayer({
         <div aria-hidden="true" className="flex h-12 items-end justify-between overflow-hidden">
           {wave.map((height, index) => (
             <span
-              className={
-                (index + 1) / wave.length <= progress ? 'bg-primary-500' : 'bg-[#00000026]'
-              }
+              className={(index + 1) / wave.length <= progress ? t.waveDone : t.wave}
               key={`${height}-${index}`}
               style={{ height, width: 1 }}
             />
           ))}
         </div>
-        <div aria-hidden="true" className="mt-1 h-1 overflow-hidden rounded-full bg-[#00000026]">
+        <div aria-hidden="true" className={`mt-1 h-1 overflow-hidden rounded-full ${t.track}`}>
           <div
-            className="h-full bg-primary-500"
+            className={`h-full ${t.fill}`}
             data-testid="audio-progress"
             style={{ width: `${progress * 100}%` }}
           />
@@ -210,7 +250,7 @@ export default function AudioPlayer({
           value={Math.min(current, duration)}
         />
       </div>
-      <div className="mt-1 flex justify-between text-xs font-medium text-neutral-600">
+      <div className={`mt-1 flex justify-between text-xs font-medium ${t.time}`}>
         <span>{formatTime(current)}</span>
         <span>{formatTime(duration)}</span>
       </div>
@@ -219,40 +259,40 @@ export default function AudioPlayer({
         <div className="flex items-center gap-1">
           <button
             aria-label={playing ? labels.pause : labels.play}
-            className={`mr-2 flex size-12 items-center justify-center rounded-xl bg-primary-500 text-lg text-white transition enabled:hover:bg-primary-700 ${disabledControl} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500`}
+            className={`mr-2 flex size-12 items-center justify-center rounded-xl text-lg transition ${t.play} ${disabledControl} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500`}
             onClick={toggle}
             type="button"
           >
-            {playing ? <PauseOutlined /> : icon('/icons/icon-play-button.svg', 24)}
+            {playing ? <PauseOutlined /> : icon('/icons/icon-play-button.svg', 24, t.playIcon)}
           </button>
           <button
             aria-label={labels.back10}
-            className={`flex size-8 items-center justify-center rounded-lg transition enabled:hover:bg-primary-100 ${disabledControl}`}
+            className={`flex size-8 items-center justify-center rounded-lg transition ${t.ghost} ${disabledControl}`}
             onClick={() => seek(current - 10)}
             type="button"
           >
-            {icon('/icons/Icon-rewind.svg')}
+            {icon('/icons/Icon-rewind.svg', 20, t.icon)}
           </button>
           <button
             aria-label={labels.forward10}
-            className={`flex size-8 items-center justify-center rounded-lg transition enabled:hover:bg-primary-100 ${disabledControl}`}
+            className={`flex size-8 items-center justify-center rounded-lg transition ${t.ghost} ${disabledControl}`}
             onClick={() => seek(current + 10)}
             type="button"
           >
-            {icon('/icons/Icon-forward.svg')}
+            {icon('/icons/Icon-forward.svg', 20, t.icon)}
           </button>
           <button
             aria-label={labels.rate(rate)}
-            className={`ml-auto inline-flex h-8 items-center gap-1 rounded-full sm:ml-2 border border-neutral-200 bg-white px-3 text-xs font-semibold text-blue-800 transition enabled:hover:border-primary-300 ${disabledControl}`}
+            className={`ml-auto inline-flex h-8 items-center gap-1 rounded-full sm:ml-2 border px-3 text-xs font-semibold transition ${t.pill} ${disabledControl}`}
             onClick={cycleRate}
             type="button"
           >
-            {icon('/icons/Icon-fast-forward.svg', 16)}
+            {icon('/icons/Icon-fast-forward.svg', 16, t.icon)}
             {rate}X
           </button>
         </div>
 
-        <div className="flex items-center gap-2 border-t border-neutral-200/70 pt-3 sm:border-0 sm:pt-0">
+        <div className={`flex items-center gap-2 border-t pt-3 sm:border-0 sm:pt-0 ${t.divider}`}>
           <button
             aria-label={muted ? labels.unmute : labels.mute}
             aria-pressed={muted}
@@ -260,15 +300,15 @@ export default function AudioPlayer({
             onClick={toggleMute}
             type="button"
           >
-            {icon(muted ? '/icons/Icon-sound-off.svg' : '/icons/Icon-sound.svg', 18)}
+            {icon(muted ? '/icons/Icon-sound-off.svg' : '/icons/Icon-sound.svg', 18, t.icon)}
           </button>
           {!unavailable ? (
             <a aria-label={labels.download} className={squareButton} download href={src!}>
-              {icon('/icons/icon-download.svg', 18)}
+              {icon('/icons/icon-download.svg', 18, t.icon)}
             </a>
           ) : (
             <button aria-label={labels.download} className={squareButton} type="button">
-              {icon('/icons/icon-download.svg', 18)}
+              {icon('/icons/icon-download.svg', 18, t.icon)}
             </button>
           )}
           {renderFooter?.()}

@@ -3,11 +3,14 @@
 import MaskIcon from '@/components/site/mask-icon'
 import DevotionalAudioPlayer from '@/components/site/prayer/devotional-audio-player'
 import PrayerQuotePanel from '@/components/site/prayer/prayer-quote-panel'
-import PrayerTextPanel from '@/components/site/prayer/prayer-text-panel'
 import { useSiteI18n } from '@/i18n/site-i18n'
 import { MobilePublishedPrayer } from '@/models/mobile'
 import { plainTextToRichText, prayerTextForDisplay } from '@/utils/rich-text-plain'
+import { stripAudioTags } from '@/utils/strip-audio-tags'
+import { ArrowRightOutlined } from '@ant-design/icons'
 import Link from 'next/link'
+import { useId, useState } from 'react'
+import PrayerReaderDrawer from './prayer-reader-drawer'
 
 const firstName = (name?: string | null) => name?.trim().split(/\s+/)[0] || 'friend'
 
@@ -45,6 +48,14 @@ export default function DevotionalHero({
   const prayerIntroduction = prayer?.version.introduction
     ? prayerTextForDisplay(prayer.version.introduction)
     : ''
+  // GET_HOME delivers the body as decoded plain text: escape it into paragraphs
+  // first, then drop speech-only audio tags ([warm], [pause]).
+  const [readerOpen, setReaderOpen] = useState(false)
+  const previewLabelId = useId()
+  const previewTextId = useId()
+  const readerHtml = prayer ? stripAudioTags(plainTextToRichText(prayer.version.body)) : ''
+  const previewText = readerHtml ? prayerTextForDisplay(readerHtml) : ''
+  const openReader = previewText ? () => setReaderOpen(true) : undefined
 
   return (
     <section
@@ -112,11 +123,57 @@ export default function DevotionalHero({
               prayerSlug={prayer.slug}
               src={prayer.audio?.assetUrl ?? null}
               userId={userId}
+              onReadTranscript={openReader}
             />
 
-            {/* GET_HOME delivers the body as decoded plain text, so escape it into
-                paragraphs before the rich-text renderer touches it. */}
-            <PrayerTextPanel html={plainTextToRichText(prayer.version.body)} />
+            {previewText && (
+              <div className="mt-5 min-w-0 border-t border-primary-100 pt-4">
+                <button
+                  aria-describedby={previewTextId}
+                  aria-haspopup="dialog"
+                  aria-labelledby={previewLabelId}
+                  className="group block w-full min-w-0 touch-manipulation rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+                  onClick={() => setReaderOpen(true)}
+                  type="button"
+                >
+                  <span
+                    className="flex items-center justify-between gap-3 text-sm font-semibold text-blue-800 transition-colors group-hover:text-primary-900"
+                    id={previewLabelId}
+                  >
+                    {t('prayerTextShow')}
+                    <ArrowRightOutlined aria-hidden className="shrink-0 text-xs" />
+                  </span>
+                  <span
+                    className="mt-2 line-clamp-2 break-words text-sm leading-6 text-neutral-700 [overflow-wrap:anywhere] sm:text-base sm:leading-7"
+                    id={previewTextId}
+                  >
+                    {previewText}
+                  </span>
+                </button>
+              </div>
+            )}
+
+            <PrayerReaderDrawer
+              churchName={prayer.churchName}
+              coverUrl={prayer.featuredImageUrl ?? prayer.churchCoverUrl}
+              html={readerHtml}
+              introduction={prayerIntroduction}
+              onClose={() => setReaderOpen(false)}
+              open={readerOpen}
+              pastorImageUrl={prayer.version.pastorImageUrl}
+              pastorName={prayer.version.pastorName}
+              player={
+                <DevotionalAudioPlayer
+                  prayerId={prayer.id}
+                  prayerSlug={prayer.slug}
+                  showTranscript={false}
+                  src={prayer.audio?.assetUrl ?? null}
+                  tone="dark"
+                  userId={userId}
+                />
+              }
+              title={prayerTitle}
+            />
           </article>
         ) : (
           <div className="mt-8 rounded-[20px] border border-white bg-white/70 px-6 py-8">

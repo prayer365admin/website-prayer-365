@@ -11,6 +11,8 @@ export default function DevotionalAudioPlayer({
   src,
   userId,
   showTranscript = true,
+  onReadTranscript,
+  tone,
 }: {
   prayerId: string
   /** Stable public identifier used by the website transcript route. */
@@ -21,6 +23,10 @@ export default function DevotionalAudioPlayer({
   userId: string | null
   /** Off on the prayer detail page, where the full text is already shown. */
   showTranscript?: boolean
+  /** Set = the transcript link opens this (a reader popup) instead of navigating; modified clicks still open the page. */
+  onReadTranscript?: () => void
+  /** `dark` renders on the navy reader drawer. */
+  tone?: 'light' | 'dark'
 }) {
   const tracking = usePrayerListenTracking({ resourceId: prayerId, userId })
 
@@ -39,12 +45,30 @@ export default function DevotionalAudioPlayer({
     <AudioPlayer
       {...tracking}
       labels={labels}
+      tone={tone}
       renderFooter={
         showTranscript
           ? () => (
               <Link
                 className="ml-auto inline-flex h-8 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 text-xs sm:ml-0 font-semibold text-blue-800 transition hover:border-primary-300"
                 href={`/prayers/${prayerSlug}`}
+                aria-haspopup={onReadTranscript ? 'dialog' : undefined}
+                onClick={
+                  onReadTranscript
+                    ? (event) => {
+                        if (
+                          event.button !== 0 ||
+                          event.metaKey ||
+                          event.ctrlKey ||
+                          event.shiftKey ||
+                          event.altKey
+                        )
+                          return
+                        event.preventDefault()
+                        onReadTranscript()
+                      }
+                    : undefined
+                }
               >
                 <AlignLeftIcon className="text-base" />
                 Read transcript

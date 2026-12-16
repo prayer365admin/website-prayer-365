@@ -134,25 +134,80 @@ const renderPetition = () =>
   )
 
 describe('WB3 Home devotional hero', () => {
-  it('shows the written prayer beside the player', () => {
+  it('shows a two-line preview that opens the full prayer in a dialog', async () => {
     renderHome(home())
 
     const button = screen.getByRole('button', { name: 'Read the prayer' })
-    const body = document.getElementById(button.getAttribute('aria-controls')!)!
-    expect(body.textContent).toContain('Do not be anxious about anything.')
+    expect(button.getAttribute('aria-haspopup')).toBe('dialog')
+    const preview = document.getElementById(button.getAttribute('aria-describedby')!)!
+    expect(preview.classList.contains('line-clamp-2')).toBe(true)
+    expect(preview.textContent).toBe('Do not be anxious about anything.')
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    fireEvent.click(button)
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Peace in uncertain times')).toBeTruthy()
+    expect(within(dialog).getByText('Daniel Mäkinen')).toBeTruthy()
+    expect(within(dialog).getByText('Hope Church')).toBeTruthy()
+    expect(within(dialog).getByText('A reflection for today')).toBeTruthy()
+    // The reader carries its own player, without a second transcript link.
+    expect(within(dialog).getByRole('button', { name: 'Play prayer audio' })).toBeTruthy()
+    expect(within(dialog).queryByRole('link', { name: /Read transcript/i })).toBeNull()
+    expect(dialog.textContent).toContain('Do not be anxious about anything.')
   })
 
-  it('renders the plain-text body as escaped paragraphs, never as markup', () => {
+  it('renders the plain-text body as escaped paragraphs, never as markup', async () => {
     const data = home()
     data.latestPrayers[0].version.body = '<img src=x onerror=alert(1)>\n\nSecond paragraph.'
     renderHome(data)
 
     const button = screen.getByRole('button', { name: 'Read the prayer' })
-    const body = document.getElementById(button.getAttribute('aria-controls')!)!
-    expect(body.querySelector('img')).toBeNull()
-    expect(body.querySelectorAll('p').length).toBe(2)
-    expect(body.textContent).toContain('<img src=x onerror=alert(1)>')
-    expect(body.textContent).toContain('Second paragraph.')
+    const preview = document.getElementById(button.getAttribute('aria-describedby')!)!
+    expect(preview.textContent).toContain('<img src=x onerror=alert(1)>')
+
+    fireEvent.click(button)
+
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog.querySelector('img[src="x"]')).toBeNull()
+    const paragraphs = Array.from(dialog.querySelectorAll('p'), (node) => node.textContent)
+    expect(paragraphs).toContain('<img src=x onerror=alert(1)>')
+    expect(paragraphs).toContain('Second paragraph.')
+    expect(dialog.textContent).toContain('<img src=x onerror=alert(1)>')
+    expect(dialog.textContent).toContain('Second paragraph.')
+  })
+
+  it('opens the reader from Read transcript without leaving home', async () => {
+    renderHome(home())
+
+    const link = screen.getByRole('link', { name: /Read transcript/i })
+    expect(link.getAttribute('href')).toBe('/prayers/peace-in-uncertain-times')
+    expect(link.getAttribute('aria-haspopup')).toBe('dialog')
+
+    fireEvent.click(link, { ctrlKey: true })
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    fireEvent.click(link)
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog.textContent).toContain('Do not be anxious about anything.')
+  })
+
+  it('drops audio tags from the preview and the reader', async () => {
+    const data = home()
+    data.latestPrayers[0].version.body = '[warm] Breathe in grace.\n\n[pause] Rest.'
+    renderHome(data)
+
+    const button = screen.getByRole('button', { name: 'Read the prayer' })
+    const preview = document.getElementById(button.getAttribute('aria-describedby')!)!
+    expect(preview.textContent).toBe('Breathe in grace. Rest.')
+    expect(preview.textContent).not.toContain('[warm]')
+
+    fireEvent.click(button)
+
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog.textContent).toContain('Breathe in grace.')
+    expect(dialog.textContent).not.toContain('[pause]')
+    expect(dialog.textContent).not.toContain('[warm]')
   })
 
   it('disables every player control except Read transcript without approved audio', () => {

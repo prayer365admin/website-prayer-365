@@ -64,6 +64,24 @@ describe('DevotionalAudioPlayer (WB-34/35)', () => {
     })
   })
 
+  it('pauses another playing prayer audio when one starts', () => {
+    const { container } = render(
+      <>
+        <DevotionalAudioPlayer prayerId="p1" prayerSlug="a" src={src} userId="u1" />
+        <DevotionalAudioPlayer prayerId="p2" prayerSlug="b" src={`${src}?2`} userId="u1" />
+      </>,
+    )
+    const [first, second] = Array.from(container.querySelectorAll('audio'))
+    Object.defineProperty(first, 'paused', { configurable: true, value: false })
+    first.pause = vi.fn()
+    second.pause = vi.fn()
+
+    fireEvent.play(second)
+
+    expect(first.pause).toHaveBeenCalledTimes(1)
+    expect(second.pause).not.toHaveBeenCalled()
+  })
+
   it('records no listen analytics for a guest', async () => {
     const { container } = render(
       <DevotionalAudioPlayer prayerId="p1" prayerSlug="morning-prayer" src={src} userId={null} />,

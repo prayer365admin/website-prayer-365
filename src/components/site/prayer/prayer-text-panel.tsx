@@ -7,20 +7,10 @@ import { DownOutlined } from '@ant-design/icons'
 import { useId, useState } from 'react'
 
 /*
- * The written prayer beside its audio.
- *
- * `openOnDesktop` keeps the text open from `lg` up and collapses it below, where
- * the hero is a phone column (home). Pass `false` to keep it collapsed at every
- * width (the welcome card). Purely CSS so SSR and hydration agree — no
- * `matchMedia` default and no `<details>`, which CSS cannot force open.
+ * The written prayer beside its audio, collapsed behind a toggle at every width
+ * (welcome card). Pure CSS so SSR and hydration agree.
  */
-export default function PrayerTextPanel({
-  html,
-  openOnDesktop = true,
-}: {
-  html: string
-  openOnDesktop?: boolean
-}) {
+export default function PrayerTextPanel({ html }: { html: string }) {
   const { t } = useSiteI18n()
   const [open, setOpen] = useState(false)
   const bodyId = useId()
@@ -34,9 +24,7 @@ export default function PrayerTextPanel({
       <button
         aria-controls={bodyId}
         aria-expanded={open}
-        className={`flex w-full items-center justify-between gap-3 text-left text-sm font-semibold text-blue-800${
-          openOnDesktop ? ' lg:hidden' : ''
-        }`}
+        className="flex w-full items-center justify-between gap-3 text-left text-sm font-semibold text-blue-800"
         onClick={() => setOpen((value) => !value)}
         type="button"
       >
@@ -46,15 +34,10 @@ export default function PrayerTextPanel({
           className={`shrink-0 text-xs transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
-      {openOnDesktop && (
-        <p className="hidden text-[11px] font-semibold uppercase tracking-[0.22em] text-primary-500 lg:block">
-          {t('prayerTextShow')}
-        </p>
-      )}
       <div
         className={`mt-3 min-w-0 text-base leading-relaxed text-neutral-700 [overflow-wrap:anywhere] ${
           open ? 'block' : 'hidden'
-        }${openOnDesktop ? ' lg:block' : ''}`}
+        }`}
         id={bodyId}
       >
         <RichTextContent html={text} />
