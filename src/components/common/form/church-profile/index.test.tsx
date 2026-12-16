@@ -86,6 +86,7 @@ describe('FormChurchProfileTabs', () => {
     // Check basic details render
     expect(screen.getByText('Church Name *')).toBeTruthy()
     expect(screen.getByText('Grace')).toBeTruthy()
+    expect(screen.getByLabelText('Church name')).toHaveProperty('value', 'Grace')
 
     // Location & Contact renders
     await userEvent.click(screen.getByText('Location & Contact'))
@@ -158,6 +159,49 @@ describe('FormChurchProfileTabs', () => {
     expect(payload.address.line2).toBeUndefined()
     expect(payload.address.postalCode).toBeUndefined()
     expect(payload.address.countryCode).toBe('EE')
+  })
+
+  it('submits an edited church name', async () => {
+    axiosMock.get.mockResolvedValueOnce({ data: { result: pastors } })
+    const submitSpy = vi.fn().mockResolvedValue({ ...profile, version: 4 })
+    renderWithProviders(
+      <FormChurchProfileTabs
+        initialValues={profile as unknown as ChurchProfileOutput}
+        serviceTimes={serviceTimes}
+        churchId="c1"
+        onSubmit={submitSpy}
+        onSubmitSchedule={vi.fn()}
+      />,
+    )
+
+    const nameInput = screen.getByLabelText('Church name')
+    await userEvent.clear(nameInput)
+    await userEvent.type(nameInput, 'New Grace')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(submitSpy).toHaveBeenCalledWith(expect.objectContaining({ name: 'New Grace' }))
+    })
+  })
+
+  it('blocks saving when the church name is cleared', async () => {
+    axiosMock.get.mockResolvedValueOnce({ data: { result: pastors } })
+    const submitSpy = vi.fn().mockResolvedValue({ ...profile, version: 4 })
+    renderWithProviders(
+      <FormChurchProfileTabs
+        initialValues={profile as unknown as ChurchProfileOutput}
+        serviceTimes={serviceTimes}
+        churchId="c1"
+        onSubmit={submitSpy}
+        onSubmitSchedule={vi.fn()}
+      />,
+    )
+
+    await userEvent.clear(screen.getByLabelText('Church name'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByText('Enter the church name')).toBeTruthy()
+    expect(submitSpy).not.toHaveBeenCalled()
   })
 
   it('shows a distinct error state when assigned pastors cannot be loaded', async () => {

@@ -232,6 +232,9 @@ describe('Church Profile Screen', () => {
       renderWithProviders(<ContentsChurchProfile />)
       await screen.findByText('Details')
 
+      const nameInput = screen.getByLabelText('Church name')
+      await userEvent.clear(nameInput)
+      await userEvent.type(nameInput, 'Grace Renamed')
       const saveButton = screen.getByRole('button', { name: 'Save' })
       await userEvent.click(saveButton)
 
@@ -239,7 +242,7 @@ describe('Church Profile Screen', () => {
         expect(axiosMock.patch).toHaveBeenCalledTimes(1)
         expect(axiosMock.patch).toHaveBeenCalledWith(
           '/api/v1/admin/churches/c1/profile',
-          expect.objectContaining({ name: 'Grace', version: 3 }),
+          expect.objectContaining({ name: 'Grace Renamed', version: 3 }),
         )
       })
 

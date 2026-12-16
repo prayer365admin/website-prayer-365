@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import requiredAuth from '@/utils/required-auth'
 import { requiredScope } from '@/utils/required-scope'
@@ -7,6 +8,7 @@ import { validate } from '@/utils/validate'
 import { registerPath } from '@/utils/openapi'
 import { ChurchProfileInputSchema, ChurchProfileOutputSchema } from '@/models/church'
 import { getChurchProfile, patchChurchProfile } from '@/controller/church'
+import { SITE_PUBLIC_TAG } from '@/utils/site-cache-tags'
 
 /*
  * GET/PATCH /api/v1/admin/churches/:churchId/profile (SPEC §8.2 / Task 13).
@@ -83,6 +85,8 @@ export async function PATCH(
       input,
       requestId: requestId(),
     })
+    // A renamed or edited church must show on the public site at once.
+    revalidateTag(SITE_PUBLIC_TAG, { expire: 0 })
     return ok(result, 'Church profile updated.')
   } catch (e) {
     return httpError(e)

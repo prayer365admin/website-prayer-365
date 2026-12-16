@@ -14,7 +14,7 @@ vi.mock('@/controller/mobile', () => ({ getMe: calls.getMe }))
 vi.mock('@/providers/general-prayer', () => ({
   LIST_ACTIVE_GENERAL_PRAYERS: calls.active,
   COUNT_ACTIVE_CYCLE_POSITIONS: calls.count,
-  LIST_GENERAL_PRAYERS_AT_SEQUENCE: calls.atSequence,
+  LIST_GENERAL_PRAYERS_AT_SEQUENCE: calls.bySequence,
 }))
 vi.mock('@/providers/church', () => ({ GET_AVAILABLE_LANGUAGE_CODES: vi.fn() }))
 vi.mock('@/utils/db-connection', () => ({ db: {} }))
@@ -50,7 +50,7 @@ beforeEach(() => {
   vi.mocked(requiredAuth).mockResolvedValue({ session: { user: { user_id: 'u1' } } } as never)
   calls.active.mockResolvedValue(rows)
   calls.count.mockResolvedValue(rows.length)
-  calls.atSequence.mockResolvedValue([rows[0]])
+  calls.bySequence.mockResolvedValue([rows[0]])
   calls.getMe.mockResolvedValue({ locale: 'et   ' })
 })
 

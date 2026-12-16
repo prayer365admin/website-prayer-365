@@ -5,10 +5,13 @@ import { NextRequest } from 'next/server'
 vi.mock('@/utils/required-auth', () => ({ default: vi.fn() }))
 vi.mock('@/utils/required-scope', () => ({ requiredScope: vi.fn() }))
 vi.mock('@/controller/church', () => ({ getChurchProfile: vi.fn(), patchChurchProfile: vi.fn() }))
+vi.mock('next/cache', () => ({ revalidateTag: vi.fn() }))
 
 import requiredAuth from '@/utils/required-auth'
 import { requiredScope } from '@/utils/required-scope'
 import { getChurchProfile, patchChurchProfile } from '@/controller/church'
+import { revalidateTag } from 'next/cache'
+import { SITE_PUBLIC_TAG } from '@/utils/site-cache-tags'
 import { GeneralError } from '@/utils/general-error'
 import { GET, PATCH } from './route'
 
@@ -99,6 +102,7 @@ describe('PATCH /api/v1/admin/churches/[churchId]/profile', () => {
         input: expect.objectContaining({ name: 'New Name' }),
       }),
     )
+    expect(revalidateTag).toHaveBeenCalledWith(SITE_PUBLIC_TAG, { expire: 0 })
   })
 
   it('accepts churchStyle and clears it with null', async () => {
@@ -187,6 +191,7 @@ describe('PATCH /api/v1/admin/churches/[churchId]/profile', () => {
     const res = (await PATCH(req, params as never))!
     expect(res.status).toBe(409)
     expect((await res.json()).error_code).toBe('STALE_VERSION')
+    expect(revalidateTag).not.toHaveBeenCalled()
   })
 
   it('denies a cross-church edit with 403 NOT_ALLOWED', async () => {

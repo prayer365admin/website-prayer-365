@@ -159,6 +159,8 @@ export const processGeneralPrayerSendJob = async (
 
   const userIds = audience.map((user) => user.id)
   const prefMap = await GET_PREFERENCE_MAP_FOR_USERS({ userIds })
+  const eligible = audience.filter((user) => prefMap.get(user.id)?.get(PREFERENCE_KEY) !== false)
+
   // One delivery group per language row, so mail and push each carry their own copy.
   // Both channels: only a row in the user's own language. No language set = nothing.
   const rowByLanguage = new Map(rows.map((row) => [row.language_code.trim().toLowerCase(), row]))

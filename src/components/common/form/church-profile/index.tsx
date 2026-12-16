@@ -295,8 +295,11 @@ export default function FormChurchProfileTabs({
     : []
 
   const handleSubmit = async () => {
+    // Invalid fields are flagged inline by the form, so a rejection needs no further handling.
+    const formValues = await form.validateFields().catch(() => null)
+    if (!formValues) return
     // @ts-expect-error schedule is part of the form values but not the profile input type
-    const { schedule, ...rawValues } = await form.validateFields()
+    const { schedule, ...rawValues } = formValues
     const values = rawValues as ChurchProfileInput
     const {
       id: _id,
@@ -364,6 +367,19 @@ export default function FormChurchProfileTabs({
       children: (
         <div className="border border-[#DDE0E4] rounded-lg p-4 sm:p-6 flex flex-col lg:flex-row gap-4 lg:gap-6 flex-1">
           <div className="flex-1 min-w-0 w-full lg:max-w-[720px] flex flex-col gap-4">
+            {/* Church name */}
+            <Form.Item
+              name="name"
+              label={<span className="text-sm font-semibold text-[#393E46]">Church name</span>}
+              rules={[{ required: true, whitespace: true, message: 'Enter the church name' }]}
+              className="!mb-0"
+            >
+              <Input
+                placeholder="Example Church"
+                maxLength={200}
+                className="!h-12 !rounded-lg !border-[#737C8C] !px-4 text-sm text-[#393E46]"
+              />
+            </Form.Item>
             {/* Placement */}
             <div className="flex flex-col gap-1">
               <span className="text-sm font-semibold text-[#393E46]">Placement</span>
@@ -1113,10 +1129,6 @@ export default function FormChurchProfileTabs({
           disabled={!canSave}
           className="flex flex-col flex-1"
         >
-          <Form.Item name="name" hidden>
-            <Input />
-          </Form.Item>
-
           <Tabs
             activeKey={activeTab}
             onChange={(key) => setActiveTab(key as ChurchProfileTabKey)}
