@@ -15,15 +15,17 @@ export default function OAuthButtons({
   googleLabel: string
 }) {
   const { message } = App.useApp()
-  const [googleLoading, setGoogleLoading] = useState(false)
+  const [pending, setPending] = useState<'apple' | 'google' | null>(null)
 
-  const continueWithGoogle = async () => {
-    setGoogleLoading(true)
+  const continueWith = async (provider: 'apple' | 'google') => {
+    setPending(provider)
     try {
-      await signIn('google', { redirectTo: '/customer/setup' })
+      await signIn(provider, { redirectTo: '/customer/setup' })
     } catch {
-      message.error('Google authentication could not be started. Please try again.')
-      setGoogleLoading(false)
+      message.error(
+        `${provider === 'apple' ? 'Apple' : 'Google'} authentication could not be started. Please try again.`,
+      )
+      setPending(null)
     }
   }
 
@@ -31,8 +33,10 @@ export default function OAuthButtons({
     <>
       <SiteButton
         className="w-full"
-        disabled
+        disabled={pending === 'google'}
         icon={<AppleIcon aria-hidden style={{ fontSize: 20 }} />}
+        loading={pending === 'apple'}
+        onClick={() => continueWith('apple')}
         size="sm"
         variant="outlined"
       >
@@ -40,9 +44,10 @@ export default function OAuthButtons({
       </SiteButton>
       <SiteButton
         className="w-full"
+        disabled={pending === 'apple'}
         icon={<GoogleIcon aria-hidden style={{ fontSize: 20 }} />}
-        loading={googleLoading}
-        onClick={continueWithGoogle}
+        loading={pending === 'google'}
+        onClick={() => continueWith('google')}
         size="sm"
         variant="outlined"
       >

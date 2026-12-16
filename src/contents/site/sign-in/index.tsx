@@ -13,7 +13,7 @@ import SignInForm from './form'
 /*
  * Customer sign-in (W01 / WB-11), design: docs/website/design/wb1/page-sign-in.png.
  * Email + password only. "Member ID", "Keep me signed in", ChurchID (EELK) and
- * Google uses the configured Auth.js provider; Apple remains unavailable.
+ * Google and Apple use the configured Auth.js providers.
  *
  * Server component: everything static renders as HTML with no client JS;
  * only <SignInForm /> hydrates (keeps Total Blocking Time low).

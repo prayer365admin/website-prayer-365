@@ -60,8 +60,8 @@ export const MARK_SUBSCRIPTION_CANCELED = ({
  * account. History is NOT touched: requests, follows, donations, check-ins, consents,
  * preferences, notification history, avatar and name stay. The EMAIL is freed for
  * re-registration: the original moves to `deleted_email`, `email` becomes a placeholder, and the
- * Google link (a login credential, not history) is removed so the same Google account can sign
- * up again too.
+ * OAuth links (Google, Apple; a login credential, not history) are removed so the same account can
+ * sign up again too.
  */
 export const SOFT_DELETE_USER = ({
   userId,

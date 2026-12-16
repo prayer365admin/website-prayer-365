@@ -17,6 +17,7 @@ import {
   LIST_GENERAL_PRAYERS_AT_SEQUENCE,
   type GeneralPrayerRow,
 } from '@/providers/general-prayer'
+import { recipientLanguage } from '@/utils/general-prayer-language'
 import { SEND_CHUNK } from '@/config/general-prayer'
 import { todayInTallinn } from '@/utils/general-prayer-cycle'
 import { richTextFirstSentence, richTextToPlainText } from '@/utils/rich-text-plain'

@@ -8,6 +8,7 @@ import { CustomerDataModel, useCustomers } from '@/hooks/data/customer'
 import { useUrlPagination } from '@/hooks/ui/url-pagination'
 import { relativeTime } from '@/contents/user-management/user/columns'
 import { exportToCsv } from '@/utils/csv'
+import { loginProviderLabel } from '@/utils/login-provider'
 import { LoadingOutlined } from '@ant-design/icons'
 import { ConfigProvider, Select, Switch, Table, TablePaginationConfig } from 'antd'
 import axios from 'axios'
@@ -20,12 +21,7 @@ const CUSTOMER_EXPORT_COLUMNS = [
   { header: 'Type', accessor: () => 'Customer' },
   {
     header: 'Login with',
-    accessor: (r: CustomerDataModel) =>
-      r.last_login_provider === 'google'
-        ? 'Google'
-        : r.last_login_provider === 'password'
-          ? 'Email & Password'
-          : '—',
+    accessor: (r: CustomerDataModel) => loginProviderLabel(r.last_login_provider),
   },
   {
     header: 'Status',

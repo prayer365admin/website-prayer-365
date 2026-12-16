@@ -68,19 +68,21 @@ export const loginUser = async ({ email, password }: { email: string; password: 
   return pending ? { ...result, status: 'active' } : result
 }
 
-export const loginGoogleCustomer = ({
+export const loginOAuthCustomer = ({
+  provider,
   providerAccountId,
   email,
   name,
   profilePicture,
 }: {
+  provider: 'google' | 'apple'
   providerAccountId: string
   email: string
   name: string
   profilePicture: string | null
 }) =>
   FIND_OR_CREATE_OAUTH_CUSTOMER({
-    provider: 'google',
+    provider,
     providerAccountId,
     email: email.trim().toLowerCase(),
     name: name.trim(),

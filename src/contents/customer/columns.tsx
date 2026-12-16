@@ -1,6 +1,7 @@
 import { relativeTime } from '@/contents/user-management/user/columns'
 import { StatusPill } from '@/contents/churches/donations/status-pill'
 import { CustomerDataModel } from '@/hooks/data/customer'
+import { loginProviderLabel } from '@/utils/login-provider'
 import { Avatar, Space, TableProps, Tag } from 'antd'
 
 const formatDateTime = (v: string) =>
@@ -69,11 +70,7 @@ export const CustomerColumns = ({
       minWidth: 150,
       render: (_text, record) => (
         <span className="text-sm text-[var(--color-neutral-700)]">
-          {record.last_login_provider === 'google'
-            ? 'Google'
-            : record.last_login_provider === 'password'
-              ? 'Email & Password'
-              : '—'}
+          {loginProviderLabel(record.last_login_provider)}
         </span>
       ),
     },

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const m = vi.hoisted(() => ({
   loginUser: vi.fn(),
-  loginGoogleCustomer: vi.fn(),
+  loginOAuthCustomer: vi.fn(),
   getOAuthUser: vi.fn(),
   getUserByEmail: vi.fn(),
   recordLogin: vi.fn(),
@@ -10,7 +10,7 @@ const m = vi.hoisted(() => ({
 
 vi.mock('@/controller/authentication', () => ({
   loginUser: m.loginUser,
-  loginGoogleCustomer: m.loginGoogleCustomer,
+  loginOAuthCustomer: m.loginOAuthCustomer,
   getOAuthUser: m.getOAuthUser,
 }))
 vi.mock('@/controller/user', () => ({ getUserByEmail: m.getUserByEmail }))
@@ -29,6 +29,10 @@ vi.mock('next-auth/providers/credentials', () => ({
 vi.mock('next-auth/providers/google', () => ({
   __esModule: true,
   default: {},
+}))
+vi.mock('next-auth/providers/apple', () => ({
+  __esModule: true,
+  default: () => ({}),
 }))
 
 import { authCallbacks, customerAuthorize } from './auth'
@@ -108,7 +112,7 @@ describe('customer sign-in branch', () => {
   )
 
   it('creates or links a customer for a verified Google profile', async () => {
-    m.loginGoogleCustomer.mockResolvedValue(customer)
+    m.loginOAuthCustomer.mockResolvedValue(customer)
 
     const allowed = await authCallbacks.signIn({
       account: { provider: 'google', providerAccountId: 'google-123' } as never,
@@ -121,7 +125,8 @@ describe('customer sign-in branch', () => {
     })
 
     expect(allowed).toBe(true)
-    expect(m.loginGoogleCustomer).toHaveBeenCalledWith({
+    expect(m.loginOAuthCustomer).toHaveBeenCalledWith({
+      provider: 'google',
       providerAccountId: 'google-123',
       email: 'customer@example.com',
       name: 'Customer',
@@ -137,7 +142,7 @@ describe('customer sign-in branch', () => {
     })
 
     expect(allowed).toBe(false)
-    expect(m.loginGoogleCustomer).not.toHaveBeenCalled()
+    expect(m.loginOAuthCustomer).not.toHaveBeenCalled()
   })
 
   it('hydrates the initial Google JWT from the linked provider account', async () => {
@@ -153,5 +158,65 @@ describe('customer sign-in branch', () => {
       providerAccountId: 'google-123',
     })
     expect(token?.user).toMatchObject({ user_id: 'c1', role: null })
+  })
+
+  it('creates a customer from the first Apple consent, which carries the name', async () => {
+    m.loginOAuthCustomer.mockResolvedValue(customer)
+
+    const allowed = await authCallbacks.signIn({
+      account: { provider: 'apple', providerAccountId: 'apple-001' } as never,
+      profile: {
+        email: 'mari@example.com',
+        email_verified: 'true',
+        user: { name: { firstName: 'Mari', lastName: 'Tamm' } },
+      } as never,
+    })
+
+    expect(allowed).toBe(true)
+    expect(m.loginOAuthCustomer).toHaveBeenCalledWith({
+      provider: 'apple',
+      providerAccountId: 'apple-001',
+      email: 'mari@example.com',
+      name: 'Mari Tamm',
+      profilePicture: null,
+    })
+    expect(m.recordLogin).toHaveBeenCalledWith({ user_id: 'c1', provider: 'apple' })
+  })
+
+  it('names a returning Apple login after the email when Apple omits the name', async () => {
+    m.loginOAuthCustomer.mockResolvedValue(customer)
+
+    await authCallbacks.signIn({
+      account: { provider: 'apple', providerAccountId: 'apple-001' } as never,
+      profile: { email: 'abc@privaterelay.appleid.com', email_verified: true } as never,
+    })
+
+    expect(m.loginOAuthCustomer).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: 'apple', name: 'abc' }),
+    )
+  })
+
+  it('rejects an unverified Apple email', async () => {
+    const allowed = await authCallbacks.signIn({
+      account: { provider: 'apple', providerAccountId: 'apple-001' } as never,
+      profile: { email: 'mari@example.com', email_verified: 'false' } as never,
+    })
+
+    expect(allowed).toBe(false)
+    expect(m.loginOAuthCustomer).not.toHaveBeenCalled()
+  })
+
+  it('hydrates the initial Apple JWT from the linked provider account', async () => {
+    m.getOAuthUser.mockResolvedValue(customer)
+
+    await authCallbacks.jwt({
+      token: { email: 'mari@example.com' } as never,
+      account: { provider: 'apple', providerAccountId: 'apple-001' } as never,
+    })
+
+    expect(m.getOAuthUser).toHaveBeenCalledWith({
+      provider: 'apple',
+      providerAccountId: 'apple-001',
+    })
   })
 })

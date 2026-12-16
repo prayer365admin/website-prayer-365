@@ -168,13 +168,21 @@ describe('Customer sign-in (W01)', () => {
     expect(await screen.findByText(en.error)).toBeTruthy()
   })
 
-  it('keeps Apple unavailable and starts Google OAuth into customer setup', async () => {
+  it('starts Apple OAuth into customer setup', async () => {
     renderPage()
 
     const apple = screen.getByRole('button', { name: en.signInApple })
-    expect(apple).toHaveProperty('disabled', true)
-    expect(apple.className).toContain('disabled:border-neutral-200')
-    expect(apple.className).toContain('disabled:text-neutral-200')
+    expect(apple).toHaveProperty('disabled', false)
+    await userEvent.click(apple)
+
+    expect(signInMock).toHaveBeenCalledWith('apple', { redirectTo: '/customer/setup' })
+    expect(screen.getByRole('button', { name: en.signInGoogle })).toHaveProperty('disabled', true)
+    expect(pushMock).not.toHaveBeenCalled()
+  })
+
+  it('starts Google OAuth into customer setup', async () => {
+    renderPage()
+
     await userEvent.click(screen.getByRole('button', { name: en.signInGoogle }))
 
     expect(signInMock).toHaveBeenCalledWith('google', { redirectTo: '/customer/setup' })

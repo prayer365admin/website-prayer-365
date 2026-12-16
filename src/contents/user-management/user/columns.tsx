@@ -1,4 +1,5 @@
 import { UserDataModel } from '@/models/user'
+import { loginProviderLabel } from '@/utils/login-provider'
 import { Avatar, Button, Space, TableProps, Tag } from 'antd'
 
 export const chipColor = (roleName?: string | null): { backgroundColor: string; color: string } => {
@@ -118,11 +119,7 @@ export const UserColumns = ({
       width: 160,
       render: (_text, record) => (
         <span className="text-sm text-[#393E46]">
-          {record.last_login_provider === 'google'
-            ? 'Google'
-            : record.last_login_provider === 'password'
-              ? 'Email & Password'
-              : '—'}
+          {loginProviderLabel(record.last_login_provider)}
         </span>
       ),
     },

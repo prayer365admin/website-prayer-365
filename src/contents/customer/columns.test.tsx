@@ -78,6 +78,28 @@ describe('CustomerColumns', () => {
     expect(screen.getByText('Unverified')).toBeTruthy()
     expect(screen.getByText('1 minute ago')).toBeTruthy()
   })
+
+  it('labels an Apple login', () => {
+    render(
+      <Table<CustomerDataModel>
+        columns={CustomerColumns()}
+        dataSource={[
+          {
+            id: 'c3',
+            name: 'Carl',
+            email: 'carl@x.com',
+            email_verified_at: '2026-01-02T00:00:00Z',
+            last_login_provider: 'apple',
+            last_active_at: new Date().toISOString(),
+            created_at: '2026-01-02T00:00:00Z',
+          },
+        ]}
+        rowKey="id"
+        pagination={false}
+      />,
+    )
+    expect(screen.getByText('Apple')).toBeTruthy()
+  })
 })
 
 describe('formatCountdown', () => {

@@ -67,10 +67,19 @@ describe('Customer sign-up (W02)', () => {
     expect(axiosMock.post).not.toHaveBeenCalled()
   })
 
-  it('keeps Apple unavailable and starts Google registration into customer setup', async () => {
+  it('starts Apple registration into customer setup', async () => {
     renderPage()
 
-    expect(screen.getByRole('button', { name: en.signUpApple })).toHaveProperty('disabled', true)
+    const apple = screen.getByRole('button', { name: en.signUpApple })
+    expect(apple).toHaveProperty('disabled', false)
+    await userEvent.click(apple)
+
+    expect(signInMock).toHaveBeenCalledWith('apple', { redirectTo: '/customer/setup' })
+  })
+
+  it('starts Google registration into customer setup', async () => {
+    renderPage()
+
     await userEvent.click(screen.getByRole('button', { name: en.signUpGoogle }))
 
     expect(signInMock).toHaveBeenCalledWith('google', { redirectTo: '/customer/setup' })
