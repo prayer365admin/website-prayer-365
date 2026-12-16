@@ -1,6 +1,11 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { GET_ASSIGNABLE_PASTOR_IMAGE, GET_CHURCH_PASTORS, UPDATE_PASTOR } from './pastor'
+import {
+  GET_ASSIGNABLE_PASTOR_IMAGE,
+  GET_CHURCH_PASTORS,
+  UPDATE_PASTOR,
+  UPSERT_CHURCH_PASTOR,
+} from './pastor'
 
 const { db } = vi.hoisted(() => {
   return {
@@ -17,6 +22,13 @@ const tx = {
   pastor: {
     updateMany: vi.fn(),
     findUnique: vi.fn(),
+  },
+  churchPastor: {
+    findUnique: vi.fn(),
+    upsert: vi.fn(),
+  },
+  voiceProfile: {
+    findFirst: vi.fn(),
   },
 }
 
@@ -141,6 +153,53 @@ describe('Pastor Provider', () => {
       data: { name: 'Updated', version: { increment: 1 } },
     })
     expect(result.version).toBe(3)
+  })
+})
+
+describe('UPSERT_CHURCH_PASTOR', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('keeps the active voice when a save omits it', async () => {
+    tx.churchPastor.findUnique.mockResolvedValueOnce({ church_id: 'c1' })
+    tx.churchPastor.upsert.mockResolvedValueOnce({})
+
+    await UPSERT_CHURCH_PASTOR({ churchId: 'c1', pastorId: 'p1' }, tx as never)
+
+    const args = tx.churchPastor.upsert.mock.calls[0][0]
+    expect(args.update).toEqual({})
+  })
+
+  it('auto-picks the newest ready voice for a new assignment row', async () => {
+    tx.churchPastor.findUnique.mockResolvedValueOnce(null)
+    tx.voiceProfile.findFirst.mockResolvedValueOnce({ id: 'vo2' })
+    tx.churchPastor.upsert.mockResolvedValueOnce({})
+
+    await UPSERT_CHURCH_PASTOR({ churchId: 'c1', pastorId: 'p1' }, tx as never)
+
+    expect(tx.voiceProfile.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          church_id: 'c1',
+          pastor_id: 'p1',
+          review_state: 'APPROVED',
+          registration_state: 'READY',
+        }),
+      }),
+    )
+    expect(tx.churchPastor.upsert.mock.calls[0][0].create.active_voice_profile_id).toBe('vo2')
+  })
+
+  it('keeps the link when an update does not send a voice id', async () => {
+    tx.churchPastor.findUnique.mockResolvedValueOnce({ church_id: 'c1' })
+    tx.churchPastor.upsert.mockResolvedValueOnce({})
+
+    await UPSERT_CHURCH_PASTOR(
+      { churchId: 'c1', pastorId: 'p1', pastoralRole: 'Lead' },
+      tx as never,
+    )
+
+    const args = tx.churchPastor.upsert.mock.calls[0][0]
+    expect(args.update).toEqual({ pastoral_role: 'Lead' })
   })
 })
 

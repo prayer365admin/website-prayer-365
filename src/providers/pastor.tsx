@@ -259,22 +259,46 @@ export const UPSERT_CHURCH_PASTOR = async (
     activeVoiceProfileId?: string | null
   },
   tx: Prisma.TransactionClient = db,
-) =>
-  tx.churchPastor.upsert({
+) => {
+  const existing = await tx.churchPastor.findUnique({
+    where: { church_id_pastor_id: { church_id: churchId, pastor_id: pastorId } },
+    select: { church_id: true },
+  })
+  // New row with no voice id given: fall back to the pastor's newest ready
+  // voice for this church, so unassign + re-assign keeps the link.
+  let voiceId = activeVoiceProfileId
+  if (!existing && voiceId === undefined) {
+    const ready = await tx.voiceProfile.findFirst({
+      where: {
+        church_id: churchId,
+        pastor_id: pastorId,
+        review_state: 'APPROVED',
+        registration_state: 'READY',
+        consent: { revoked_at: null },
+      },
+      orderBy: [{ version: 'desc' }, { created_at: 'desc' }],
+      select: { id: true },
+    })
+    voiceId = ready?.id ?? null
+  }
+  // Update writes only the fields the caller sent: omitted = keep, explicit null = clear.
+  const update: Prisma.ChurchPastorUncheckedUpdateInput = {
+    ...(pastoralRole === undefined ? {} : { pastoral_role: pastoralRole }),
+    ...(imageAssetId === undefined ? {} : { image_asset_id: imageAssetId }),
+    ...(voiceId === undefined ? {} : { active_voice_profile_id: voiceId }),
+  }
+  return tx.churchPastor.upsert({
     where: { church_id_pastor_id: { church_id: churchId, pastor_id: pastorId } },
     create: {
       church_id: churchId,
       pastor_id: pastorId,
       pastoral_role: pastoralRole ?? 'Pastor',
       image_asset_id: imageAssetId ?? null,
-      active_voice_profile_id: activeVoiceProfileId ?? null,
+      active_voice_profile_id: voiceId ?? null,
     },
-    update: {
-      pastoral_role: pastoralRole ?? 'Pastor',
-      image_asset_id: imageAssetId ?? null,
-      active_voice_profile_id: activeVoiceProfileId ?? null,
-    },
+    update,
   })
+}
 
 export const DELETE_CHURCH_PASTORS_NOT_IN = async (
   { churchId, pastorIds }: { churchId: string; pastorIds: string[] },

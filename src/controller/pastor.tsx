@@ -249,7 +249,7 @@ const validateCentralAssignment = async ({
 }: {
   churchId: string
   entry: ChurchPastorAssignEntry
-  activeVoiceProfileId: string | null
+  activeVoiceProfileId: string | null | undefined
   tx: Prisma.TransactionClient
 }) => {
   if (entry.imageAssetId) {
@@ -311,7 +311,7 @@ export const assignPastorToChurch = async ({
     await validateCentralAssignment({
       churchId,
       entry,
-      activeVoiceProfileId: entry.activeVoiceProfileId ?? null,
+      activeVoiceProfileId: entry.activeVoiceProfileId,
       tx,
     })
     const assigned = await UPSERT_CHURCH_PASTOR(
@@ -395,12 +395,12 @@ export const putChurchPastors = async ({
       await validateCentralAssignment({
         churchId,
         entry,
-        activeVoiceProfileId: entry.activeVoiceProfileId ?? payload.activeVoiceProfileId ?? null,
+        activeVoiceProfileId: entry.activeVoiceProfileId ?? payload.activeVoiceProfileId,
         tx,
       })
     }
     for (const entry of payload.assigned) {
-      const voiceId = entry.activeVoiceProfileId ?? payload.activeVoiceProfileId ?? null
+      const voiceId = entry.activeVoiceProfileId ?? payload.activeVoiceProfileId
       await UPSERT_CHURCH_PASTOR(
         {
           churchId,
