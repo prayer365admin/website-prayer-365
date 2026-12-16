@@ -6,10 +6,13 @@ vi.mock('@/providers/mobile', () => ({ GET_ME_PROFILE: vi.fn() }))
 vi.mock('@/controller/authentication', () => ({ loginUser: vi.fn() }))
 vi.mock('@/controller/user', () => ({ updateUser: vi.fn() }))
 vi.mock('@/providers/auth-login-attempt', () => ({ IS_LOGIN_BLOCKED }))
+vi.mock('@/providers/privacy-job', () => ({ GET_NEWEST_LOGIN_AT: vi.fn() }))
+vi.mock('@/controller/mobile-deletion', () => ({ getReauthMinutes: () => 5 }))
 
 import { GET_ME_PROFILE } from '@/providers/mobile'
 import { loginUser } from '@/controller/authentication'
 import { updateUser } from '@/controller/user'
+import { GET_NEWEST_LOGIN_AT } from '@/providers/privacy-job'
 import { MobileChangePasswordSchema } from '@/models/mobile'
 import { changeMyPassword } from './mobile'
 
@@ -31,7 +34,11 @@ const errorCode = async (promise: Promise<unknown>) => {
 describe('changeMyPassword (POST /mobile/me/password)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(GET_ME_PROFILE).mockResolvedValue({ id: 'u1', email: 'a@b.c' } as never)
+    vi.mocked(GET_ME_PROFILE).mockResolvedValue({
+      id: 'u1',
+      email: 'a@b.c',
+      hasPassword: true,
+    } as never)
     vi.mocked(loginUser).mockResolvedValue({ id: 'u1' } as never)
     vi.mocked(updateUser).mockResolvedValue({} as never)
     IS_LOGIN_BLOCKED.mockResolvedValue(false)
@@ -105,5 +112,53 @@ describe('MobileChangePasswordSchema', () => {
     expect(MobileChangePasswordSchema.safeParse({ ...data, userId: 'someone-else' }).success).toBe(
       false,
     )
+  })
+})
+
+describe('changeMyPassword — first password for a Google-only account', () => {
+  const first = { new_password: 'new-password1', confirm_password: 'new-password1' }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(GET_ME_PROFILE).mockResolvedValue({
+      id: 'u1',
+      email: 'a@b.c',
+      hasPassword: false,
+    } as never)
+    vi.mocked(updateUser).mockResolvedValue({} as never)
+    IS_LOGIN_BLOCKED.mockResolvedValue(false)
+  })
+
+  it('sets it without a current password right after a fresh sign-in', async () => {
+    vi.mocked(GET_NEWEST_LOGIN_AT).mockResolvedValue(new Date(Date.now() - 60_000))
+    await expect(changeMyPassword({ userId: 'u1', data: first })).resolves.toEqual({
+      success: true,
+    })
+    expect(loginUser).not.toHaveBeenCalled()
+    expect(updateUser).toHaveBeenCalledWith({
+      user_id: 'u1',
+      payload: { password: 'new-password1' },
+    })
+  })
+
+  it('refuses an old (or refreshed) session: REAUTH_REQUIRED, nothing written', async () => {
+    vi.mocked(GET_NEWEST_LOGIN_AT).mockResolvedValue(new Date(Date.now() - 10 * 60_000))
+    expect(await errorCode(changeMyPassword({ userId: 'u1', data: first }))).toBe('REAUTH_REQUIRED')
+    vi.mocked(GET_NEWEST_LOGIN_AT).mockResolvedValue(null)
+    expect(await errorCode(changeMyPassword({ userId: 'u1', data: first }))).toBe('REAUTH_REQUIRED')
+    expect(updateUser).not.toHaveBeenCalled()
+  })
+
+  it('still demands the current password once the account has one', async () => {
+    vi.mocked(GET_ME_PROFILE).mockResolvedValue({
+      id: 'u1',
+      email: 'a@b.c',
+      hasPassword: true,
+    } as never)
+    vi.mocked(GET_NEWEST_LOGIN_AT).mockResolvedValue(new Date())
+    expect(await errorCode(changeMyPassword({ userId: 'u1', data: first }))).toBe(
+      'INVALID_CURRENT_PASSWORD',
+    )
+    expect(updateUser).not.toHaveBeenCalled()
   })
 })

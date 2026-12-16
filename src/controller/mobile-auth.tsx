@@ -1,8 +1,9 @@
 import { randomUUID } from 'crypto'
 import { CredentialsSignin } from 'next-auth'
 import { GeneralError } from '@/utils/general-error'
-import { loginUser } from '@/controller/authentication'
-import { GET_USER_BY_ID } from '@/providers/user'
+import { createRemoteJWKSet, jwtVerify } from 'jose'
+import { loginAppleCustomer, loginGoogleCustomer, loginUser } from '@/controller/authentication'
+import { GET_USER_BY_ID, RECORD_LOGIN } from '@/providers/user'
 import {
   CREATE_MOBILE_SESSION,
   GET_MOBILE_SESSION_BY_HASH,
@@ -37,28 +38,21 @@ const unauthorized = () =>
     details: 'Invalid or expired credentials.',
   })
 
-// ---- login ----------------------------------------------------------------
+// ---- issue ----------------------------------------------------------------
 
-export const mobileLogin = async ({
-  email,
-  password,
-  installationId,
-}: {
+type TokenUser = {
+  id: string
   email: string
-  password: string
-  installationId: string
-}): Promise<MobileTokenResponse> => {
-  let user: Awaited<ReturnType<typeof loginUser>>
-  try {
-    user = await loginUser({ email, password })
-  } catch (e) {
-    if (e instanceof CredentialsSignin) {
-      // Generic failure — no account-existence leak (same 401 for a known vs unknown email).
-      throw unauthorized()
-    }
-    throw e
-  }
+  name: string
+  auth_version: number
+  role?: { id: string; name: string } | null
+}
 
+/** New device session (refresh family) + access token for a user who just proved who they are. */
+const issueTokens = async (
+  user: TokenUser,
+  installationId: string,
+): Promise<MobileTokenResponse> => {
   const role = user.role ? { id: user.role.id, name: user.role.name } : { id: '', name: '' }
   const familyId = randomUUID()
   const refreshToken = randomRefreshToken()
@@ -86,6 +80,128 @@ export const mobileLogin = async ({
     expiresIn: ACCESS_TTL_SECONDS,
     user: { id: user.id, email: user.email, name: user.name, authVersion: user.auth_version },
   }
+}
+
+// ---- login ----------------------------------------------------------------
+
+export const mobileLogin = async ({
+  email,
+  password,
+  installationId,
+}: {
+  email: string
+  password: string
+  installationId: string
+}): Promise<MobileTokenResponse> => {
+  let user: Awaited<ReturnType<typeof loginUser>>
+  try {
+    user = await loginUser({ email, password })
+  } catch (e) {
+    if (e instanceof CredentialsSignin) {
+      // Generic failure — no account-existence leak (same 401 for a known vs unknown email).
+      throw unauthorized()
+    }
+    throw e
+  }
+
+  return issueTokens(user, installationId)
+}
+
+// ---- google ---------------------------------------------------------------
+
+const GOOGLE_JWKS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
+const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com']
+
+/**
+ * Google ID token from the native sign-in sheet → mobile token pair. The token's audience is the
+ * web OAuth client (AUTH_GOOGLE_ID) because the app sets it as `webClientId`. Same find / link /
+ * create rules as the web Google login (customer role only, active accounts only).
+ */
+export const mobileGoogleLogin = async ({
+  idToken,
+  installationId,
+}: {
+  idToken: string
+  installationId: string
+}): Promise<MobileTokenResponse> => {
+  const audience = process.env.AUTH_GOOGLE_ID
+  if (!audience) throw new Error('AUTH_GOOGLE_ID is not set')
+
+  let claims: {
+    sub?: string
+    email?: unknown
+    email_verified?: unknown
+    name?: unknown
+    picture?: unknown
+  }
+  try {
+    ;({ payload: claims } = await jwtVerify(idToken, GOOGLE_JWKS, {
+      issuer: GOOGLE_ISSUERS,
+      audience,
+    }))
+  } catch {
+    throw unauthorized()
+  }
+  const email = typeof claims.email === 'string' ? claims.email : ''
+  if (!claims.sub || !email || claims.email_verified !== true) throw unauthorized()
+
+  const customer = await loginGoogleCustomer({
+    providerAccountId: claims.sub,
+    email,
+    name: (typeof claims.name === 'string' && claims.name) || email.split('@')[0],
+    profilePicture: typeof claims.picture === 'string' ? claims.picture : null,
+  })
+  if (!customer) throw unauthorized()
+
+  await RECORD_LOGIN({ user_id: customer.id, provider: 'google' })
+  return issueTokens(customer, installationId)
+}
+
+// ---- apple ----------------------------------------------------------------
+
+const APPLE_JWKS = createRemoteJWKSet(new URL('https://appleid.apple.com/auth/keys'))
+
+/** Audience of a native iOS identity token = the app's bundle ID. */
+const appleAudience = () => process.env.APPLE_BUNDLE_ID || 'com.prayer365.mobile'
+
+/**
+ * Apple identity token from the native iOS sheet → mobile token pair. Same rules as Google. A user
+ * who hides their email gets an `@privaterelay.appleid.com` address: it matches no existing
+ * account, so it creates a new one (linking that to an existing account needs an in-app
+ * "Connect Apple", not built).
+ */
+export const mobileAppleLogin = async ({
+  identityToken,
+  installationId,
+  fullName,
+}: {
+  identityToken: string
+  installationId: string
+  fullName?: string
+}): Promise<MobileTokenResponse> => {
+  let claims: { sub?: string; email?: unknown; email_verified?: unknown }
+  try {
+    ;({ payload: claims } = await jwtVerify(identityToken, APPLE_JWKS, {
+      issuer: 'https://appleid.apple.com',
+      audience: appleAudience(),
+    }))
+  } catch {
+    throw unauthorized()
+  }
+  const email = typeof claims.email === 'string' ? claims.email : ''
+  // Apple has sent this claim both as a boolean and as the string "true".
+  const verified = claims.email_verified === true || claims.email_verified === 'true'
+  if (!claims.sub || !email || !verified) throw unauthorized()
+
+  const customer = await loginAppleCustomer({
+    providerAccountId: claims.sub,
+    email,
+    name: fullName || email.split('@')[0],
+  })
+  if (!customer) throw unauthorized()
+
+  await RECORD_LOGIN({ user_id: customer.id, provider: 'apple' })
+  return issueTokens(customer, installationId)
 }
 
 // ---- refresh --------------------------------------------------------------

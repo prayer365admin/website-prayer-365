@@ -179,6 +179,7 @@ const toSummary = (
     description?: string | null
     pastors?: Array<{ pastor: { name: string } }>
     serviceTimes?: Array<{ weekday: number; local_time: Date; label: string | null }>
+    churchLanguages?: Array<{ language_code: string }>
   },
   lat?: number,
   lng?: number,
@@ -206,6 +207,7 @@ const toSummary = (
   if (c.church_style) summary.churchStyle = c.church_style
   if (c.description) summary.description = c.description
   if (c.pastors?.[0]?.pastor?.name) summary.pastorName = c.pastors[0].pastor.name
+  if (c.churchLanguages) summary.languageCodes = c.churchLanguages.map((l) => l.language_code)
   if (c.serviceTimes?.length) {
     summary.serviceTimes = c.serviceTimes
       .map((st) => {
@@ -479,6 +481,7 @@ const LIST_PUBLIC_CHURCHES_UNCACHED = async ({
             select: { weekday: true, local_time: true, label: true },
             take: 2,
           },
+          churchLanguages: { select: { language_code: true } },
         },
       }),
     ])
@@ -516,6 +519,7 @@ const LIST_PUBLIC_CHURCHES_UNCACHED = async ({
       serviceTimes: {
         select: { weekday: true, local_time: true, label: true },
       },
+      churchLanguages: { select: { language_code: true } },
     },
   })
 
@@ -698,6 +702,8 @@ export const GET_ME_PROFILE = async ({
   mainChurchName: string | null
   churchSetupCompletedAt: Date | null
   localeSetupCompletedAt: Date | null
+  hasPassword: boolean
+  signInProviders: string[]
 } | null> => {
   const user = await db.user.findUnique({
     where: { id: userId },
@@ -709,6 +715,8 @@ export const GET_ME_PROFILE = async ({
       profile_picture: true,
       church_setup_completed_at: true,
       locale_setup_completed_at: true,
+      password: true, // only read as a boolean below; the hash never leaves this function
+      oauthAccounts: { select: { provider: true } },
     },
   })
   if (!user) return null
@@ -718,6 +726,8 @@ export const GET_ME_PROFILE = async ({
   })
   return {
     id: user.id,
+    hasPassword: user.password !== null,
+    signInProviders: user.oauthAccounts.map((a) => a.provider),
     email: user.email,
     name: user.name,
     locale: user.locale,

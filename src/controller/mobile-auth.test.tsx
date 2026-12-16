@@ -2,7 +2,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CredentialsSignin } from 'next-auth'
 
-vi.mock('@/controller/authentication', () => ({ loginUser: vi.fn() }))
+vi.mock('@/controller/authentication', () => ({
+  loginUser: vi.fn(),
+  loginGoogleCustomer: vi.fn(),
+  loginAppleCustomer: vi.fn(),
+}))
+vi.mock('jose', () => ({ createRemoteJWKSet: vi.fn(), jwtVerify: vi.fn() }))
 vi.mock('next-auth', () => {
   class CredentialsSignin extends Error {
     code: string
@@ -13,7 +18,7 @@ vi.mock('next-auth', () => {
   }
   return { CredentialsSignin }
 })
-vi.mock('@/providers/user', () => ({ GET_USER_BY_ID: vi.fn() }))
+vi.mock('@/providers/user', () => ({ GET_USER_BY_ID: vi.fn(), RECORD_LOGIN: vi.fn() }))
 vi.mock('@/providers/mobile-auth', () => ({
   CREATE_MOBILE_SESSION: vi.fn(),
   GET_MOBILE_SESSION_BY_HASH: vi.fn(),
@@ -34,7 +39,8 @@ vi.mock('@/utils/db-connection', () => ({
   db: { $transaction: vi.fn((cb: (tx: unknown) => unknown) => cb({})) },
 }))
 
-import { loginUser } from '@/controller/authentication'
+import { jwtVerify } from 'jose'
+import { loginAppleCustomer, loginGoogleCustomer, loginUser } from '@/controller/authentication'
 import {
   CREATE_MOBILE_SESSION,
   GET_MOBILE_SESSION_BY_HASH,
@@ -42,8 +48,14 @@ import {
   REVOKE_MOBILE_SESSION,
   REVOKE_SESSION_FAMILY,
 } from '@/providers/mobile-auth'
-import { GET_USER_BY_ID } from '@/providers/user'
-import { mobileLogin, mobileRefresh, mobileLogout } from '@/controller/mobile-auth'
+import { GET_USER_BY_ID, RECORD_LOGIN } from '@/providers/user'
+import {
+  mobileAppleLogin,
+  mobileGoogleLogin,
+  mobileLogin,
+  mobileRefresh,
+  mobileLogout,
+} from '@/controller/mobile-auth'
 
 const uid = 'u1'
 const user = {
@@ -167,5 +179,105 @@ describe('mobileLogout', () => {
   it('401 on unknown token', async () => {
     vi.mocked(GET_MOBILE_SESSION_BY_HASH).mockResolvedValue(null)
     await expect(mobileLogout({ refreshToken: 'nope' })).rejects.toMatchObject({ code: 401 })
+  })
+})
+
+describe('mobileGoogleLogin', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    process.env.AUTH_GOOGLE_ID = 'web-client'
+  })
+
+  const claims = (extra: Record<string, unknown> = {}) => ({
+    payload: { sub: 'g-1', email: 'u@e.com', email_verified: true, name: 'U', ...extra },
+  })
+
+  it('verifies the token against the web client and issues a session', async () => {
+    vi.mocked(jwtVerify).mockResolvedValue(claims() as never)
+    vi.mocked(loginGoogleCustomer).mockResolvedValue(user as never)
+
+    const r = await mobileGoogleLogin({ idToken: 'id', installationId: 'inst' })
+
+    expect(vi.mocked(jwtVerify).mock.calls[0][2]).toMatchObject({ audience: 'web-client' })
+    expect(loginGoogleCustomer).toHaveBeenCalledWith(
+      expect.objectContaining({ providerAccountId: 'g-1', email: 'u@e.com' }),
+    )
+    expect(RECORD_LOGIN).toHaveBeenCalledWith({ user_id: uid, provider: 'google' })
+    expect(CREATE_MOBILE_SESSION).toHaveBeenCalledWith(
+      expect.objectContaining({ user_id: uid, installation_id: 'inst' }),
+    )
+    expect(r.user).toEqual({ id: uid, email: 'u@e.com', name: 'U', authVersion: 1 })
+  })
+
+  it('401s on a bad token, an unverified email, or a refused account', async () => {
+    vi.mocked(jwtVerify).mockRejectedValueOnce(new Error('bad sig'))
+    await expect(mobileGoogleLogin({ idToken: 'x', installationId: 'i' })).rejects.toMatchObject({
+      code: 401,
+    })
+
+    vi.mocked(jwtVerify).mockResolvedValueOnce(claims({ email_verified: false }) as never)
+    await expect(mobileGoogleLogin({ idToken: 'x', installationId: 'i' })).rejects.toMatchObject({
+      code: 401,
+    })
+
+    vi.mocked(jwtVerify).mockResolvedValueOnce(claims() as never)
+    vi.mocked(loginGoogleCustomer).mockResolvedValueOnce(null)
+    await expect(mobileGoogleLogin({ idToken: 'x', installationId: 'i' })).rejects.toMatchObject({
+      code: 401,
+    })
+
+    expect(CREATE_MOBILE_SESSION).not.toHaveBeenCalled()
+  })
+})
+
+describe('mobileAppleLogin', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  const claims = (extra: Record<string, unknown> = {}) => ({
+    payload: { sub: 'a-1', email: 'x@privaterelay.appleid.com', email_verified: 'true', ...extra },
+  })
+
+  it('checks the token against Apple with the bundle ID and uses the name the app passed', async () => {
+    vi.mocked(jwtVerify).mockResolvedValue(claims() as never)
+    vi.mocked(loginAppleCustomer).mockResolvedValue(user as never)
+
+    await mobileAppleLogin({ identityToken: 't', installationId: 'inst', fullName: 'Anna Leppik' })
+
+    expect(vi.mocked(jwtVerify).mock.calls[0][2]).toMatchObject({
+      issuer: 'https://appleid.apple.com',
+      audience: 'com.prayer365.mobile',
+    })
+    expect(loginAppleCustomer).toHaveBeenCalledWith({
+      providerAccountId: 'a-1',
+      email: 'x@privaterelay.appleid.com',
+      name: 'Anna Leppik',
+    })
+    expect(RECORD_LOGIN).toHaveBeenCalledWith({ user_id: uid, provider: 'apple' })
+    expect(CREATE_MOBILE_SESSION).toHaveBeenCalled()
+  })
+
+  it('401s on a bad token, a missing or unverified email, or a refused account', async () => {
+    vi.mocked(jwtVerify).mockRejectedValueOnce(new Error('bad'))
+    await expect(
+      mobileAppleLogin({ identityToken: 'x', installationId: 'i' }),
+    ).rejects.toMatchObject({ code: 401 })
+
+    vi.mocked(jwtVerify).mockResolvedValueOnce(claims({ email: undefined }) as never)
+    await expect(
+      mobileAppleLogin({ identityToken: 'x', installationId: 'i' }),
+    ).rejects.toMatchObject({ code: 401 })
+
+    vi.mocked(jwtVerify).mockResolvedValueOnce(claims({ email_verified: false }) as never)
+    await expect(
+      mobileAppleLogin({ identityToken: 'x', installationId: 'i' }),
+    ).rejects.toMatchObject({ code: 401 })
+
+    vi.mocked(jwtVerify).mockResolvedValueOnce(claims() as never)
+    vi.mocked(loginAppleCustomer).mockResolvedValueOnce(null)
+    await expect(
+      mobileAppleLogin({ identityToken: 'x', installationId: 'i' }),
+    ).rejects.toMatchObject({ code: 401 })
+
+    expect(CREATE_MOBILE_SESSION).not.toHaveBeenCalled()
   })
 })

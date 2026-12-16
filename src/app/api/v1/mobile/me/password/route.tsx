@@ -15,14 +15,15 @@ import { changeMyPassword } from '@/controller/mobile'
 registerPath({
   path: '/mobile/me/password',
   method: 'post',
-  summary: 'Change password (current password required; signs out all devices)',
+  summary:
+    'Change password (current password required), or set a first one after a fresh sign-in; signs out all devices',
   request: { body: MobileChangePasswordSchema },
   responses: [
     { status: 200, description: 'Password changed' },
     {
       status: 400,
       description:
-        'PASSWORD_MISMATCH / INVALID_PASSWORD / INVALID_CURRENT_PASSWORD / EMAIL_NOT_VERIFIED / ACCOUNT_LOCKED',
+        'PASSWORD_MISMATCH / INVALID_PASSWORD / INVALID_CURRENT_PASSWORD / EMAIL_NOT_VERIFIED / ACCOUNT_LOCKED / REAUTH_REQUIRED (first password without a fresh sign-in)',
     },
     { status: 401, description: 'Not authenticated' },
     { status: 422, description: 'Validation error' },

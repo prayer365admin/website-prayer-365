@@ -798,6 +798,33 @@ describe('LIST_PUBLIC_CHURCHES — discovery search by name or city', () => {
     expect(res.result[0].latitude).toBe(summaryRow.latitude)
   })
 
+  it('serves each church language code on the summary (no per-church profile call)', async () => {
+    db.$transaction.mockResolvedValueOnce([
+      1,
+      [
+        {
+          id: 'c1',
+          name: 'Grace',
+          denomination: null,
+          address: null,
+          cover_asset_id: null,
+          latitude: null,
+          longitude: null,
+          churchLanguages: [{ language_code: 'et' }, { language_code: 'en' }],
+        },
+      ],
+    ])
+
+    const res = await LIST_PUBLIC_CHURCHES({ query: { page: 1, limit: 10 } })
+
+    expect(db.church.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: expect.objectContaining({ churchLanguages: { select: { language_code: true } } }),
+      }),
+    )
+    expect(res.result[0].languageCodes).toEqual(['et', 'en'])
+  })
+
   it('omits OR search clause when search query is not provided', async () => {
     db.$transaction.mockResolvedValueOnce([0, []])
 
