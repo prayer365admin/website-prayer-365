@@ -20,19 +20,24 @@ const jsonReq = (body: unknown, host?: string) => {
   return req
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.unstubAllEnvs()
+})
 
 describe('mobile password recovery routes', () => {
   describe('forgot-password', () => {
-    it('valid email → 200 with generic message + deep-link prefix passed to controller', async () => {
+    it('valid email → 200 with generic message + web base URL passed to controller', async () => {
+      vi.stubEnv('BASE_URL', 'https://www.prayer365.eu/')
       vi.mocked(requestPasswordReset).mockResolvedValue({ success: true })
       const res = (await POST_FORGOT(jsonReq({ email: 'a@b.c' })))!
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body.message).toContain('If your email is registered')
-      expect(requestPasswordReset).toHaveBeenCalledWith(
-        expect.objectContaining({ email: 'a@b.c', linkPrefix: 'prayer-365://' }),
-      )
+      expect(requestPasswordReset).toHaveBeenCalledWith({
+        email: 'a@b.c',
+        baseUrl: 'https://www.prayer365.eu',
+      })
     })
 
     it('missing email → 422 validation error, controller not called', async () => {
