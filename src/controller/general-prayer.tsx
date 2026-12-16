@@ -443,13 +443,13 @@ export const getGeneralPrayerForDate = async ({
 }: {
   dateISO: string
   languageCode: string
-}): Promise<{ row: GeneralPrayerSiteOutput; sequence: number } | null> => {
+}): Promise<{ row: GeneralPrayerSiteOutput; sequence: number; count: number } | null> => {
   const count = await COUNT_ACTIVE_CYCLE_POSITIONS()
   if (count === 0) return null
   const sequence = sequenceFor(dateISO, count)
   const rows = await LIST_GENERAL_PRAYERS_AT_SEQUENCE({ sequence })
   const row = pickGeneralPrayerRow(rows, languageCode)
-  return row ? { row: toSiteOutput(row), sequence } : null
+  return row ? { row: toSiteOutput(row), sequence, count } : null
 }
 
 /** Mobile contract payload for a date (GP-MOB-01). */
@@ -521,13 +521,14 @@ export const listMobileGeneralPrayers = async ({
 }): Promise<MobileMyGeneralPrayers> => {
   const [rows, today] = await Promise.all([
     LIST_ACTIVE_GENERAL_PRAYERS(),
-    getMobileGeneralPrayer({ dateISO }),
+    getMobileGeneralPrayer({ dateISO, languageCode: lang }),
   ])
   const matching = rows.filter((row) => language(row.language_code).toLowerCase() === lang)
   return {
     language: lang,
     today: today && today.languageCode.toLowerCase() === lang ? today : null,
-    cycleLength: rows.length,
+    // Positions, not rows: every translation of a prayer shares one position.
+    cycleLength: new Set(rows.map((row) => row.sequence)).size,
     total: matching.length,
     page,
     limit,

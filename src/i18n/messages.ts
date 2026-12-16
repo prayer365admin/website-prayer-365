@@ -549,8 +549,9 @@ export const SITE_MESSAGES = {
     donateScripture:
       '“Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver.”',
     donateScriptureRef: '— 2 Corinthians 9:7 • Ecumenical Fellowship',
-    donatePillarFundTitle: '100%',
-    donatePillarFundBody: 'Directly funds your designated ministries, soup kitchens, & care.',
+    donatePillarFundTitle: 'Your Parish',
+    donatePillarFundBody:
+      'Your gift goes to the parish you choose. Terms section 8 shows how each donation is shared.',
     donatePillarPrivateTitle: 'Quiet & Private',
     donatePillarPrivateBody:
       'Strictly confidential giving. No public leaderboards or guilt-based appeals.',
@@ -848,13 +849,6 @@ export const SITE_MESSAGES = {
       'Morning prayer is available today. Each congregation may add daytime and evening prayers on its own page.',
     welcomeScheduleMorning: 'Morning Prayer',
     welcomeScheduleMorningTime: '06:30 Daily',
-      'Morning matins, midday pause, and evening compline narrated by accredited pastors with soothing pipe organ, kantele, and cello accompaniment. Complete with synchronized prayer transcripts and offline listening support.',
-    welcomeScheduleMatins: 'Morning Matins',
-    welcomeScheduleMatinsTime: '06:30 Daily',
-    welcomeScheduleAngelus: 'Midday Angelus',
-    welcomeScheduleAngelusTime: '12:00 Daily',
-    welcomeScheduleCompline: 'Evening Compline',
-    welcomeScheduleComplineTime: '21:00 Daily',
     welcomeParishDirectory: 'Parish Directory',
     welcomeChurchCardTitle: 'Discover & Follow Your Church',
     welcomeChurchCardBody:
@@ -1490,8 +1484,9 @@ export const SITE_MESSAGES = {
     donateScripture:
       '„Igaüks andku nii, nagu ta südames on otsustanud, mitte vastumeelselt ega sunnituna, sest Jumal armastab rõõmsat andjat.“',
     donateScriptureRef: '— 2. Korintlastele 9:7 • Ökumeeniline Ühendus',
-    donatePillarFundTitle: '100%',
-    donatePillarFundBody: 'Toetab otse sinu määratud teenistusi, supikööki ja hoolitsust.',
+    donatePillarFundTitle: 'Sinu kogudus',
+    donatePillarFundBody:
+      'Sinu annetus läheb sinu valitud kogudusele. Tingimuste 8. jaotis näitab, kuidas iga annetus jaguneb.',
     donatePillarPrivateTitle: 'Vaikne ja privaatne',
     donatePillarPrivateBody:
       'Rangelt konfidentsiaalne annetamine. Ei avalikke edetabeleid ega süütunnet tekitavaid üleskutseid.',
@@ -1759,13 +1754,6 @@ export const SITE_MESSAGES = {
       'Hommikupalve on saadaval juba täna. Iga kogudus võib oma lehele lisada päeva- ja õhtupalveid.',
     welcomeScheduleMorning: 'Hommikupalve',
     welcomeScheduleMorningTime: '06:30 iga päev',
-      'Hommikupalve, keskpäevane paus ja õhtune kompletoorium, mida jutustavad akrediteeritud pastorid orelimuusika, kantele ja tšello saatel. Sisaldab sünkroonitud palvetekste ja võrguühenduseta kuulamist.',
-    welcomeScheduleMatins: 'Hommikupalve',
-    welcomeScheduleMatinsTime: '06:30 iga päev',
-    welcomeScheduleAngelus: 'Keskpäevane Angelus',
-    welcomeScheduleAngelusTime: '12:00 iga päev',
-    welcomeScheduleCompline: 'Õhtune kompletoorium',
-    welcomeScheduleComplineTime: '21:00 iga päev',
     welcomeParishDirectory: 'Koguduste kataloog',
     welcomeChurchCardTitle: 'Avasta ja jälgi oma kirikut',
     welcomeChurchCardBody:
@@ -2403,8 +2391,9 @@ export const SITE_MESSAGES = {
     donateScripture:
       '”Var och en skall ge efter vad han har beslutat i sitt hjärta, inte motvilligt eller av tvång, ty Gud älskar en glad givare.”',
     donateScriptureRef: '— 2 Korintierbrevet 9:7 • Ekumeniska gemenskapen',
-    donatePillarFundTitle: '100%',
-    donatePillarFundBody: 'Finansierar direkt de verksamheter du väljer, soppköken och omsorgen.',
+    donatePillarFundTitle: 'Din församling',
+    donatePillarFundBody:
+      'Din gåva går till den församling du väljer. Avsnitt 8 i villkoren visar hur varje gåva fördelas.',
     donatePillarPrivateTitle: 'Tyst och privat',
     donatePillarPrivateBody:
       'Strikt konfidentiellt givande. Inga offentliga topplistor eller skuldkänslor.',
@@ -2671,13 +2660,6 @@ export const SITE_MESSAGES = {
       'Morgonbönen finns redan i dag. Varje församling kan lägga till dagböner och kvällsböner på sin egen sida.',
     welcomeScheduleMorning: 'Morgonbön',
     welcomeScheduleMorningTime: '06:30 dagligen',
-      'Morgonens matutin, middagsrasten och kvällens completorium berättade av ackrediterade pastorer med orgel, kantele och cello. Med synkroniserade bönetexter och lyssning offline.',
-    welcomeScheduleMatins: 'Morgonmatutin',
-    welcomeScheduleMatinsTime: '06:30 dagligen',
-    welcomeScheduleAngelus: 'Middagsangelus',
-    welcomeScheduleAngelusTime: '12:00 dagligen',
-    welcomeScheduleCompline: 'Kvällscompletorium',
-    welcomeScheduleComplineTime: '21:00 dagligen',
     welcomeParishDirectory: 'Församlingskatalog',
     welcomeChurchCardTitle: 'Upptäck och följ din kyrka',
     welcomeChurchCardBody:
@@ -3317,8 +3299,9 @@ export const SITE_MESSAGES = {
     donateScripture:
       '”Antakoon kukin sen mukaan, kuin hän sydämessään on päättänyt, ei murheellisesti eikä pakosta, sillä iloista antajaa Jumala rakastaa.”',
     donateScriptureRef: '— 2. Korinttilaiskirje 9:7 • Ekumeeninen yhteisö',
-    donatePillarFundTitle: '100%',
-    donatePillarFundBody: 'Rahoittaa suoraan valitsemasi työnmuodot, keittolat ja huolenpidon.',
+    donatePillarFundTitle: 'Oma seurakuntasi',
+    donatePillarFundBody:
+      'Lahjasi menee valitsemallesi seurakunnalle. Ehtojen kohta 8 kertoo, miten kukin lahjoitus jaetaan.',
     donatePillarPrivateTitle: 'Hiljainen ja yksityinen',
     donatePillarPrivateBody:
       'Tiukasti luottamuksellista lahjoittamista. Ei julkisia listoja eikä syyllisyyteen vetoavia kampanjoita.',
@@ -3586,13 +3569,6 @@ export const SITE_MESSAGES = {
       'Aamurukous on saatavilla jo tänään. Jokainen seurakunta voi lisätä päivä- ja iltarukouksia omalle sivulleen.',
     welcomeScheduleMorning: 'Aamurukous',
     welcomeScheduleMorningTime: '06:30 päivittäin',
-      'Aamun matutin, keskipäivän tauko ja illan komplet akkreditoitujen pappien kertomana urkujen, kanteleen ja sellon säestyksellä. Mukana synkronoidut rukoustekstit ja offline-kuuntelu.',
-    welcomeScheduleMatins: 'Aamumatutin',
-    welcomeScheduleMatinsTime: '06:30 päivittäin',
-    welcomeScheduleAngelus: 'Keskipäivän Angelus',
-    welcomeScheduleAngelusTime: '12:00 päivittäin',
-    welcomeScheduleCompline: 'Illankomplet',
-    welcomeScheduleComplineTime: '21:00 päivittäin',
     welcomeParishDirectory: 'Seurakuntahakemisto',
     welcomeChurchCardTitle: 'Löydä ja seuraa kirkkoasi',
     welcomeChurchCardBody:

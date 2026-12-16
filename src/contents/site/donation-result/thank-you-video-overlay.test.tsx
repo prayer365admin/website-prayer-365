@@ -24,7 +24,9 @@ describe('ThankYouVideoOverlay', () => {
     const audio = container.querySelector('audio')
 
     expect(video).toBeTruthy()
-    expect(video?.getAttribute('src')).toBe('/videos/thankyou.webm')
+    expect(Array.from(video!.querySelectorAll('source')).map((s) => s.getAttribute('src'))).toEqual(
+      ['/videos/thankyou.mp4', '/videos/thankyou.webm'],
+    )
     expect(video?.hasAttribute('autoplay')).toBe(true)
     expect(video?.hasAttribute('playsinline')).toBe(true)
     expect(video?.muted).toBe(true)

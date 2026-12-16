@@ -85,7 +85,9 @@ describe('ContentsSiteGiveThankYou — public outcome', () => {
       },
     })
 
-    expect(container.querySelector('video')?.getAttribute('src')).toBe('/videos/thankyou.webm')
+    expect(container.querySelector('video source')?.getAttribute('src')).toBe(
+      '/videos/thankyou.mp4',
+    )
   })
 
   it('keeps the video closed for a gift that is not confirmed', () => {

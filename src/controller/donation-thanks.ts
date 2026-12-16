@@ -32,10 +32,16 @@ export const notifyDonationThanks = async ({
   userId,
   churchId,
   providerPaymentId,
+  amountMinor,
+  currency,
+  frequency,
 }: {
   userId?: string
   churchId?: string
   providerPaymentId: string
+  amountMinor?: number
+  currency?: string
+  frequency?: unknown
 }): Promise<void> => {
   if (!userId) return
   try {
@@ -72,7 +78,17 @@ export const notifyDonationThanks = async ({
         token: target.token,
         title: TITLE,
         body: pushBody,
-        data: { type: 'donation', messageId: eventKey, ...(churchId ? { churchId } : {}) },
+        // `amountMinor` marks a receipt push: the app opens the payment details on tap.
+        // A reminder shares the `donation` type and carries no amount.
+        data: {
+          type: 'donation',
+          messageId: eventKey,
+          ...(churchId ? { churchId } : {}),
+          ...(churchName ? { churchName } : {}),
+          ...(amountMinor ? { amountMinor: String(amountMinor) } : {}),
+          ...(currency ? { currency: currency.toUpperCase() } : {}),
+          ...(frequency === 'monthly' || frequency === 'one_time' ? { frequency } : {}),
+        },
       })),
     )
     for (let index = 0; index < results.length; index += 1) {

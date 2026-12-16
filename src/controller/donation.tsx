@@ -718,8 +718,16 @@ export const initiatePublicDonation = async ({ input }: { input: unknown }) => {
       frequency: 'one_time',
       // Built here, never accepted from the browser: an unauthenticated endpoint
       // taking free-form URLs is an open-redirect and a spoofed-return hole.
-      successUrl: `${SITE_URL}${PLATFORM_GIVE_THANKS_PATH}?session_id={CHECKOUT_SESSION_ID}`,
-      cancelUrl: `${SITE_URL}${PLATFORM_GIVE_PATH}?canceled=1`,
+      // An app gift never shows a web page: the app plays the film and the receipt itself.
+      ...(validated.source === 'app'
+        ? {
+            successUrl: `${SITE_URL}/app-return/give?session_id={CHECKOUT_SESSION_ID}&amountMinor=${validated.amountMinor}`,
+            cancelUrl: `${SITE_URL}/app-return/give`,
+          }
+        : {
+            successUrl: `${SITE_URL}${PLATFORM_GIVE_THANKS_PATH}?session_id={CHECKOUT_SESSION_ID}`,
+            cancelUrl: `${SITE_URL}${PLATFORM_GIVE_PATH}?canceled=1`,
+          }),
     },
   })
 }
@@ -781,12 +789,16 @@ export const getPublicDonationStatus = async ({
         ? 'pending'
         : 'failed'
 
+  // The ledger row is written by the webhook, which can land after the giver does.
+  // The session already holds what Stripe charged, and the page stops polling once
+  // confirmed, so waiting for the row would leave the amount blank for good.
+  const amountMinor = ledger ? Number(ledger.amount_minor) : (session.amountTotal ?? null)
+  const currency = ledger?.currency ?? session.currency ?? null
+
   return {
     state,
-    // The ledger row is written by the webhook: until it lands there is no amount
-    // to show, and the thank-you copy must not invent one.
-    amountMinor: ledger ? Number(ledger.amount_minor) : null,
-    currency: ledger ? ledger.currency.toUpperCase() : null,
+    amountMinor,
+    currency: currency?.toUpperCase() ?? null,
     // Only what the provider recorded: a timestamp minted here would dress a
     // receipt-less confirmation up as a receipt.
     paidAt: confirmed || refunded ? (ledger?.paid_at ?? null) : null,

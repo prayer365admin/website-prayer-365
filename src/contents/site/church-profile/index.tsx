@@ -496,23 +496,8 @@ export default function ContentsSiteChurchProfile({
               )}
             </SectionCard>
 
-            {/* Prayer Lists card */}
+            {/* Prayers card — guests see the published prayers too */}
             {(prayersLoading || prayerList.length > 0) && (
-            {/* Prayers card — members only; guests get the sign-in CTA */}
-            {!signedIn && (
-              <SectionCard title={t('prayerLists')} subtitle={prayersSubtitle}>
-                <div className="p-6">
-                  <Link
-                    className="inline-flex rounded-full bg-[#2F7AD2] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0B4497]"
-                    href="/login"
-                  >
-                    {t('churchSignInToPray')}
-                  </Link>
-                  <p className="mt-2 text-xs text-[#5C6370]">{t('churchSignInNote')}</p>
-                </div>
-              </SectionCard>
-            )}
-            {signedIn && (prayersLoading || prayerList.length > 0) && (
               <SectionCard
                 title={t('prayerLists')}
                 subtitle={prayersSubtitle}

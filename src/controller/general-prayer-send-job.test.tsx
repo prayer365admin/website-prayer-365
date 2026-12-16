@@ -437,32 +437,8 @@ describe('general_prayer.send worker', () => {
         (args.message.payload as { title: string }).title,
       ]),
     )
-    // fi gets its translation; the empty locale asks for English, which does not
-    // exist here, so both it and sv fall back to Estonian.
-    expect(subjects).toEqual({
-      'u1@example.com': 'Niin kuin sade ja lumi',
-      'u2@example.com': 'Et su silmad oleksid lahti',
-      'u3@example.com': 'Et su silmad oleksid lahti',
-    })
-  })
-
-  it('gives an empty locale the English row when it exists', async () => {
-    calls.prayerRows.mockResolvedValue([
-      prayer(),
-      prayer({ id: 'gp-2-en', language_code: 'en   ', title: 'As the rain and snow' }),
-    ])
-    calls.activeUsers.mockResolvedValue([
-      { id: 'u2', name: 'U2', email: 'u2@example.com', locale: null },
-    ])
-    calls.prefs.mockResolvedValue(new Map())
-
-    await processGeneralPrayerSendJob('job-1', 'r1')
-
-    expect(calls.enqueueMail).toHaveBeenCalledWith(
-      expect.objectContaining({
-        message: expect.objectContaining({ subject: 'As the rain and snow' }),
-      }),
-    )
+    // Only a row in the user's own language: no language set, or no translation, gets nothing.
+    expect(subjects).toEqual({ 'u1@example.com': 'Niin kuin sade ja lumi' })
   })
 
   it('pushes once per language row with that row copy', async () => {

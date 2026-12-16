@@ -324,6 +324,8 @@ export const PublicDonationInitiateSchema = z
     amountMinor: z.number().int().min(PLATFORM_DONATION_MIN_MINOR).max(PLATFORM_DONATION_MAX_MINOR),
     currency: z.literal('eur'),
     frequency: z.literal('one_time'),
+    /** The mobile app asks the thank-you page to offer the way back into it. */
+    source: z.literal('app').optional(),
   })
   .strict()
 

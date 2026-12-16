@@ -232,6 +232,9 @@ export const processPaymentSyncJob = async (
         providerSubscriptionId: subscriptionId ? String(subscriptionId) : undefined,
       })
       await notifyDonationThanks({
+        amountMinor: Number(pi.amount),
+        currency: String(pi.currency),
+        frequency: metadata?.frequency,
         userId: payerUserId,
         churchId,
         providerPaymentId: String(pi.id),
@@ -265,6 +268,9 @@ export const processPaymentSyncJob = async (
         invoiceUrl: typeof ch.receipt_url === 'string' ? ch.receipt_url : undefined,
       })
       await notifyDonationThanks({
+        amountMinor: Number(ch.amount),
+        currency: String(ch.currency),
+        frequency: metadata?.frequency,
         userId: payerUserId,
         churchId,
         providerPaymentId:
@@ -394,6 +400,9 @@ export const processPaymentSyncJob = async (
             typeof obj.hosted_invoice_url === 'string' ? obj.hosted_invoice_url : undefined,
         })
         await notifyDonationThanks({
+          amountMinor: typeof paidAmount === 'number' ? paidAmount : 0,
+          currency: typeof obj.currency === 'string' ? obj.currency : undefined,
+          frequency: metadata?.frequency,
           userId: payerUserId,
           churchId,
           providerPaymentId: String(paymentId),

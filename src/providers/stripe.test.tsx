@@ -75,7 +75,9 @@ describe('STRIPE.createCheckoutSession', () => {
       product_data: { name: "St. John's offering" },
       recurring: { interval: 'month' },
     })
-    expect(params.subscription_data).toEqual({ metadata: { churchId: 'c1', userId: 'u1' } })
+    expect(params.subscription_data).toEqual({
+      metadata: { churchId: 'c1', userId: 'u1', frequency: 'monthly' },
+    })
     // Stripe rejects payment_intent_data in subscription mode.
     expect(params.payment_intent_data).toBeUndefined()
     expect(params.success_url).toBe(request.successUrl)
@@ -91,7 +93,9 @@ describe('STRIPE.createCheckoutSession', () => {
     expect(params.mode).toBe('payment')
     expect(params.line_items[0].price_data.recurring).toBeUndefined()
     expect(params.line_items[0].price_data.product_data.name).toBe('Prayer 365 offering')
-    expect(params.payment_intent_data).toEqual({ metadata: { churchId: 'c1' } })
+    expect(params.payment_intent_data).toEqual({
+      metadata: { churchId: 'c1', frequency: 'one_time' },
+    })
     expect(params.subscription_data).toBeUndefined()
   })
 
@@ -106,10 +110,15 @@ describe('STRIPE.createCheckoutSession', () => {
     })
 
     const [params] = m.create.mock.calls[0]
-    expect(params.metadata).toEqual({ churchId: 'c1', userId: 'u1', category: 'pantry' })
+    expect(params.metadata).toEqual({
+      churchId: 'c1',
+      userId: 'u1',
+      category: 'pantry',
+      frequency: 'one_time',
+    })
     // The giver's designation must reach the charge itself, not just the session.
     expect(params.payment_intent_data).toEqual({
-      metadata: { churchId: 'c1', userId: 'u1', category: 'pantry' },
+      metadata: { churchId: 'c1', userId: 'u1', category: 'pantry', frequency: 'one_time' },
     })
   })
 
@@ -252,6 +261,8 @@ describe('STRIPE.retrieveCheckoutSession', () => {
       mode: 'payment',
       status: null,
       paymentStatus: null,
+      amountTotal: null,
+      currency: null,
       payment_intent: 'pi_1',
       subscription: 'sub_1',
       metadata: { churchId: 'c1' },

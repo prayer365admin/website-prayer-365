@@ -87,6 +87,18 @@ describe('getPublicDonationStatus', () => {
     })
   })
 
+  it('reports what Stripe charged while the webhook row is still missing', async () => {
+    m.stripe.retrieveCheckoutSession.mockResolvedValue(
+      session({ amountTotal: 2500, currency: 'eur' }),
+    )
+
+    await expect(getPublicDonationStatus({ query: { sessionId: 'cs_1' } })).resolves.toMatchObject({
+      state: 'confirmed',
+      amountMinor: 2500,
+      currency: 'EUR',
+    })
+  })
+
   it('reports refunded from the ledger when the session already expired (webhook wins)', async () => {
     m.stripe.retrieveCheckoutSession.mockResolvedValue(
       session({ status: 'expired', paymentStatus: 'unpaid' }),
@@ -234,6 +246,21 @@ describe('getPublicDonationStatus', () => {
 
 describe('initiatePublicDonation', () => {
   const valid = { amountMinor: 1000, currency: 'eur', frequency: 'one_time' }
+
+  it('sends an app gift back to the app, not to a web page', async () => {
+    m.stripe.createCheckoutSession.mockResolvedValue({ sessionId: 'cs_1', url: 'https://pay.test' })
+
+    await initiatePublicDonation({ input: { ...valid, source: 'app' } })
+
+    expect(m.stripe.createCheckoutSession).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        successUrl: expect.stringContaining(
+          '/app-return/give?session_id={CHECKOUT_SESSION_ID}&amountMinor=1000',
+        ),
+        cancelUrl: expect.stringMatching(/\/app-return\/give$/),
+      }),
+    )
+  })
 
   it('starts a checkout for the platform beneficiary with server-built return URLs', async () => {
     m.stripe.createCheckoutSession.mockResolvedValue({ sessionId: 'cs_1', url: 'https://pay.test' })

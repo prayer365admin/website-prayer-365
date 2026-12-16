@@ -52,6 +52,26 @@ describe('notifyDonationThanks', () => {
     expect(calls.mark).toHaveBeenCalledWith({ id: 'del-1', status: 'sent' })
   })
 
+  it('carries what the receipt screen shows', async () => {
+    await notifyDonationThanks({
+      userId: 'u1',
+      churchId: 'c1',
+      providerPaymentId: 'pi_1',
+      amountMinor: 2500,
+      currency: 'eur',
+      frequency: 'monthly',
+    })
+    expect(calls.send).toHaveBeenCalledWith([
+      expect.objectContaining({
+        data: expect.objectContaining({
+          amountMinor: '2500',
+          currency: 'EUR',
+          frequency: 'monthly',
+        }),
+      }),
+    ])
+  })
+
   it('falls back to a neutral name when the church cannot be resolved', async () => {
     calls.churchName.mockResolvedValue(null)
     await notifyDonationThanks({ userId: 'u1', churchId: 'c1', providerPaymentId: 'pi_2' })

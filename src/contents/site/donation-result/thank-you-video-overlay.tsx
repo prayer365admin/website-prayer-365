@@ -209,7 +209,7 @@ export default function ThankYouVideoOverlay({ onComplete }: ThankYouVideoOverla
   return (
     <div
       aria-label={t('thankYouVideoRegion')}
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black transition-opacity duration-1000 ease-out ${
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-white transition-opacity duration-1000 ease-out ${
         isFading ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
       role="region"
@@ -221,8 +221,11 @@ export default function ThankYouVideoOverlay({ onComplete }: ThankYouVideoOverla
         playsInline
         preload="auto"
         ref={videoRef}
-        src="/videos/thankyou.webm"
-      />
+      >
+        {/* H.264 first: some Android in-app browsers claim VP9 and then paint nothing. */}
+        <source src="/videos/thankyou.mp4" type="video/mp4" />
+        <source src="/videos/thankyou.webm" type="video/webm" />
+      </video>
       <audio
         autoPlay
         className="hidden"
@@ -239,7 +242,7 @@ export default function ThankYouVideoOverlay({ onComplete }: ThankYouVideoOverla
       <div className="absolute right-5 top-5 z-20 flex items-center gap-2" data-thankyou-controls>
         <button
           aria-label={isMuted ? t('thankYouVideoSoundOnAria') : t('thankYouVideoSoundOffAria')}
-          className="flex items-center gap-1.5 rounded-full border border-white/40 bg-white/70 px-4 py-1.5 text-xs font-semibold text-neutral-800 shadow-sm backdrop-blur-md transition hover:bg-white/95"
+          className="flex items-center gap-1.5 rounded-full border border-neutral-300 bg-white/70 px-4 py-1.5 text-xs font-semibold text-neutral-800 shadow-sm backdrop-blur-md transition hover:bg-white/95"
           onClick={handleToggleMute}
           type="button"
         >
@@ -270,7 +273,7 @@ export default function ThankYouVideoOverlay({ onComplete }: ThankYouVideoOverla
         </button>
         <button
           aria-label={t('thankYouVideoSkipAria')}
-          className="rounded-full border border-white/40 bg-white/70 px-4 py-1.5 text-xs font-semibold text-neutral-800 shadow-sm backdrop-blur-md transition hover:bg-white/95"
+          className="rounded-full border border-neutral-300 bg-white/70 px-4 py-1.5 text-xs font-semibold text-neutral-800 shadow-sm backdrop-blur-md transition hover:bg-white/95"
           onClick={handleSkip}
           type="button"
         >
@@ -367,7 +370,7 @@ export default function ThankYouVideoOverlay({ onComplete }: ThankYouVideoOverla
         </div>
 
         {/* Bottom banner matching Image #1 */}
-        <p className="w-full text-center font-font_heading text-[10px] font-semibold tracking-[0.25em] text-white/95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] sm:text-xs md:text-sm">
+        <p className="w-full text-center font-font_heading text-[10px] font-semibold tracking-[0.25em] text-[#1E3A5F] drop-shadow-[0_1px_3px_rgba(255,255,255,0.9)] sm:text-xs md:text-sm">
           {t('thankYouVideoStep6Footer')}
         </p>
       </div>

@@ -125,6 +125,8 @@ export interface StripeCheckoutSession {
   mode: string
   status?: string | null
   paymentStatus?: string | null
+  amountTotal?: number | null
+  currency?: string | null
   /** Set only in `payment` mode; a monthly session carries the payment on its invoice. */
   payment_intent?: string
   subscription?: string
@@ -221,6 +223,8 @@ export const STRIPE = {
       mode: session.mode,
       status: session.status ?? null,
       paymentStatus: session.payment_status ?? null,
+      amountTotal: session.amount_total ?? null,
+      currency: session.currency ?? null,
       payment_intent:
         typeof session.payment_intent === 'string'
           ? session.payment_intent
@@ -275,6 +279,8 @@ export const STRIPE = {
     // The giver's chosen designation travels with the transaction so the parish
     // can sort gifts by ministry in Stripe without a second lookup.
     if (req.category) metadata.category = req.category
+    // Lets the thank-you push name the frequency on every event that reaches the worker.
+    metadata.frequency = req.frequency
 
     const session = await makeStripe().checkout.sessions.create({
       mode: req.frequency === 'monthly' ? 'subscription' : 'payment',

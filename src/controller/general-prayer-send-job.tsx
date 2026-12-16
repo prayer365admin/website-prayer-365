@@ -17,7 +17,6 @@ import {
   LIST_GENERAL_PRAYERS_AT_SEQUENCE,
   type GeneralPrayerRow,
 } from '@/providers/general-prayer'
-import { pickGeneralPrayerRow, recipientLanguage } from '@/utils/general-prayer-language'
 import { SEND_CHUNK } from '@/config/general-prayer'
 import { todayInTallinn } from '@/utils/general-prayer-cycle'
 import { richTextFirstSentence, richTextToPlainText } from '@/utils/rich-text-plain'
@@ -29,12 +28,11 @@ import { logger } from '@/utils/logger'
  *
  * One job per calendar date. The audience is active CUSTOMERS only
  * (`prayer_user`, no live staff grant — D-GP-12) minus `daily_prayer = false`
- * (D-GP-9, missing preference = ON), and only those whose `locale` matches the
- * prayer's language.
+ * (D-GP-9, missing preference = ON).
  *
  * Language: the content is one row per language per cycle position. Each
- * customer receives their `user.locale` row; an empty locale means English
- * (D-GP-11), and a missing translation falls back to the Estonian row.
+ * customer receives the row matching their `user.locale`; with no language set,
+ * or no translation in it, they receive nothing.
  *
  * Resumability (R5): each attempt handles at most SEND_CHUNK users and requeues
  * with a `cursor` in the payload while the audience has more. Every delivery is
@@ -161,34 +159,17 @@ export const processGeneralPrayerSendJob = async (
 
   const userIds = audience.map((user) => user.id)
   const prefMap = await GET_PREFERENCE_MAP_FOR_USERS({ userIds })
-  // Both channels: only users whose language matches the prayer's. No language set = nothing.
-  const prayerLanguage = prayer.language_code.trim().toLowerCase()
-  const eligible = audience.filter(
-    (user) =>
-      prefMap.get(user.id)?.get(PREFERENCE_KEY) !== false &&
-      user.locale?.trim().toLowerCase() === prayerLanguage,
-  )
-
   // One delivery group per language row, so mail and push each carry their own copy.
-  const groups = new Map<string, { row: GeneralPrayerRow; users: typeof eligible }>()
-  let withoutLanguageRow = 0
-  for (const user of eligible) {
-    const row = pickGeneralPrayerRow(rows, recipientLanguage(user.locale))
-    if (!row) {
-      withoutLanguageRow += 1
-      continue
-    }
+  // Both channels: only a row in the user's own language. No language set = nothing.
+  const rowByLanguage = new Map(rows.map((row) => [row.language_code.trim().toLowerCase(), row]))
+  const groups = new Map<string, { row: GeneralPrayerRow; users: typeof audience }>()
+  for (const user of audience) {
+    if (prefMap.get(user.id)?.get(PREFERENCE_KEY) === false) continue
+    const row = rowByLanguage.get(user.locale?.trim().toLowerCase() ?? '')
+    if (!row) continue
     const group = groups.get(row.id)
     if (group) group.users.push(user)
     else groups.set(row.id, { row, users: [user] })
-  }
-  if (withoutLanguageRow > 0) {
-    // Only possible when the Estonian row is inactive and this language has none.
-    logger.info('general_prayer_send_no_language_row', {
-      job_id: job.id,
-      date: dateISO,
-      count: withoutLanguageRow,
-    })
   }
 
   const baseUrl = mailOrigin()
