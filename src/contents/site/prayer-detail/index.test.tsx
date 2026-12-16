@@ -155,7 +155,7 @@ describe('PrayerDetail', () => {
   it('hides the pastoral care card until the agreement is signed', () => {
     renderDetail()
 
-    expect(screen.queryByRole('link', { name: 'Contact Pastoral Care' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Contact a Member of the Clergy' })).toBeNull()
     expect(screen.queryByText('Need someone to talk to?')).toBeNull()
   })
 
@@ -164,9 +164,9 @@ describe('PrayerDetail', () => {
     renderDetail()
 
     expect(screen.getByText('Need someone to talk to?')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Contact Pastoral Care' }).getAttribute('href')).toBe(
-      '/support',
-    )
+    expect(
+      screen.getByRole('link', { name: 'Contact a Member of the Clergy' }).getAttribute('href'),
+    ).toBe('/support')
   })
 
   it('never exposes ElevenLabs cues in the prayer reader', () => {

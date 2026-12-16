@@ -140,7 +140,7 @@ describe('ContentsSiteChurchProfile', () => {
 
     renderProfile()
 
-    expect(await screen.findByText('Worship Services & Regular Liturgies')).toBeTruthy()
+    expect(await screen.findByText('Worship Services')).toBeTruthy()
     expect(screen.getByText('No worship services listed for this congregation.')).toBeTruthy()
   })
 
@@ -198,10 +198,8 @@ describe('ContentsSiteChurchProfile', () => {
     renderProfile()
 
     // Wait for worship services card
-    expect(await screen.findByText('Worship Services & Regular Liturgies')).toBeTruthy()
-    const worshipSection = screen
-      .getByText('Worship Services & Regular Liturgies')
-      .closest('section')!
+    expect(await screen.findByText('Worship Services')).toBeTruthy()
+    const worshipSection = screen.getByText('Worship Services').closest('section')!
 
     // Real services from fixture
     expect(within(worshipSection).getByText('Sunday Eucharist Service')).toBeTruthy()
@@ -255,7 +253,7 @@ describe('ContentsSiteChurchProfile', () => {
 
     renderProfile()
 
-    expect(await screen.findByText('Pastoral Care Office')).toBeTruthy()
+    expect(await screen.findByText('Pastoral Care and Clergy')).toBeTruthy()
 
     const emailLink = screen.getByRole('link', { name: 'office@grace.ee' })
     expect(emailLink.getAttribute('href')).toBe('mailto:office@grace.ee')
@@ -273,7 +271,7 @@ describe('ContentsSiteChurchProfile', () => {
 
     expect(
       await screen.findByText(
-        'Support the sacred heritage, community meals, and ongoing pastoral ministry of this parish.',
+        'Support the life of the congregation, the preservation of its spiritual heritage, and day-to-day pastoral care.',
       ),
     ).toBeTruthy()
     const donateLink = screen.getByRole('link', { name: 'Support This Parish' })
@@ -415,7 +413,7 @@ describe('ContentsSiteChurchProfile', () => {
     )
   })
 
-  it('renders sanctuary gallery tiles with captions from data.gallery', async () => {
+  it('renders gallery tiles with captions as image alt text and no caption overlay', async () => {
     const mockGallery = [
       {
         assetId: 'g1',
@@ -440,8 +438,10 @@ describe('ContentsSiteChurchProfile', () => {
 
     renderProfile()
 
-    expect(await screen.findByText('Altar & stained glass')).toBeTruthy()
-    expect(screen.getByText('Historic organ pipe')).toBeTruthy()
+    expect(await screen.findByAltText('Altar & stained glass')).toBeTruthy()
+    expect(screen.getByAltText('Historic organ pipe')).toBeTruthy()
+    expect(screen.queryByText('Altar & stained glass')).toBeNull()
+    expect(screen.queryByText('Historic organ pipe')).toBeNull()
   })
 
   it('falls back to cover image when gallery tile image fails to load', async () => {
@@ -489,7 +489,8 @@ describe('ContentsSiteChurchProfile', () => {
 
     renderProfile()
 
-    expect(await screen.findByText('Grace — Sanctuary')).toBeTruthy()
+    expect(await screen.findByAltText('Grace — Sanctuary')).toBeTruthy()
+    expect(screen.queryByText('Grace — Sanctuary')).toBeNull()
   })
 
   it('renders noGalleryPhotos empty state when both gallery and coverUrl are absent', async () => {
@@ -783,11 +784,11 @@ describe('ContentsSiteChurchProfile', () => {
 
     renderProfile()
 
-    expect(await screen.findByText('Central Nave & Neo-Gothic Vaults')).toBeTruthy()
-    expect(screen.getByText('1867 Walcker Pipe Organ')).toBeTruthy()
-    expect(screen.getByText('Chancel Stained Glass')).toBeTruthy()
-    expect(screen.getByText('Crypt Intercession Corner')).toBeTruthy()
-    expect(screen.getByText('Tower & Spire over Freedom Square')).toBeTruthy()
+    expect(await screen.findByAltText('Central Nave & Neo-Gothic Vaults')).toBeTruthy()
+    expect(screen.getByAltText('1867 Walcker Pipe Organ')).toBeTruthy()
+    expect(screen.getByAltText('Chancel Stained Glass')).toBeTruthy()
+    expect(screen.getByAltText('Crypt Intercession Corner')).toBeTruthy()
+    expect(screen.getByAltText('Tower & Spire over Freedom Square')).toBeTruthy()
     expect(screen.queryByText('Constructed 1862–1867')).toBeNull()
     expect(screen.queryByText('Architect Christoph August Gabler')).toBeNull()
   })

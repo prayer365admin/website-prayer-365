@@ -115,7 +115,7 @@ describe('PrayerArchive', () => {
     renderArchive(archive([prayer('grid-1', false)]))
 
     expect(screen.queryByText('Need someone to talk to?')).toBeNull()
-    expect(screen.queryByRole('link', { name: 'Contact Pastoral Care' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Contact a Member of the Clergy' })).toBeNull()
   })
 
   it('offers the pastoral care banner above the giving ask once the agreement is signed', () => {
@@ -125,9 +125,9 @@ describe('PrayerArchive', () => {
     const heading = screen.getByRole('heading', { name: 'Need someone to talk to?' })
     const giving = screen.getByText('Donations / Stewardship')
     expect(heading.compareDocumentPosition(giving)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(screen.getByRole('link', { name: 'Contact Pastoral Care' }).getAttribute('href')).toBe(
-      '/support',
-    )
+    expect(
+      screen.getByRole('link', { name: 'Contact a Member of the Clergy' }).getAttribute('href'),
+    ).toBe('/support')
   })
 
   it('cleans ElevenLabs cues and clamps complete card quotes to three lines', () => {
