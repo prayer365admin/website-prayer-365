@@ -370,7 +370,7 @@ export default function ThankYouVideoOverlay({ onComplete }: ThankYouVideoOverla
         </div>
 
         {/* Bottom banner matching Image #1 */}
-        <p className="w-full text-center font-font_heading text-[10px] font-semibold tracking-[0.25em] text-[#1E3A5F] drop-shadow-[0_1px_3px_rgba(255,255,255,0.9)] sm:text-xs md:text-sm">
+        <p className="w-full text-center font-font_heading text-[10px] font-semibold tracking-[0.25em] text-primary-900 drop-shadow-[0_1px_3px_rgba(255,255,255,0.9)] sm:text-xs md:text-sm">
           {t('thankYouVideoStep6Footer')}
         </p>
       </div>

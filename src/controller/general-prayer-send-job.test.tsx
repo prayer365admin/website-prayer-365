@@ -384,7 +384,7 @@ describe('general_prayer.send worker', () => {
     )
   })
 
-  it('mails each customer the row in their own language, and skips the rest', async () => {
+  it('mails each customer the row in their own language, else English, else Estonian', async () => {
     calls.prayerRows.mockResolvedValue([
       prayer(),
       prayer({ id: 'gp-2-fi', language_code: 'fi   ', title: 'Niin kuin sade ja lumi' }),
@@ -405,11 +405,32 @@ describe('general_prayer.send worker', () => {
         (args.message.payload as { title: string }).title,
       ]),
     )
-    // sv has no row at this position and u4 has no saved language: neither is mailed.
+    // fi gets its row; sv has no row and u4 has no saved language, so both fall back to Estonian.
     expect(subjects).toEqual({
       'u1@example.com': 'Niin kuin sade ja lumi',
       'u2@example.com': 'Et su silmad oleksid lahti',
+      'u3@example.com': 'Et su silmad oleksid lahti',
+      'u4@example.com': 'Et su silmad oleksid lahti',
     })
+  })
+
+  it('gives an empty locale the English row when it exists', async () => {
+    calls.prayerRows.mockResolvedValue([
+      prayer(),
+      prayer({ id: 'gp-2-en', language_code: 'en   ', title: 'As the rain and snow' }),
+    ])
+    calls.activeUsers.mockResolvedValue([
+      { id: 'u2', name: 'U2', email: 'u2@example.com', locale: null },
+    ])
+    calls.prefs.mockResolvedValue(new Map())
+
+    await processGeneralPrayerSendJob('job-1', 'r1')
+
+    expect(calls.enqueueMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.objectContaining({ subject: 'As the rain and snow' }),
+      }),
+    )
   })
 
   it('pushes once per language row with that row copy', async () => {

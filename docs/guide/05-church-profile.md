@@ -73,7 +73,7 @@ Open the **Gallery** tab.
 ![Gallery tab with image slots, caption fields and the upload area](assets/05-church-profile/05-gallery.png)
 
 1. Click the upload area or drag images into it. Supported: JPG, PNG, WEBP.
-2. Give each image a **Caption** — captions appear under the images on the public page.
+2. Give each image a **Caption** — the caption is read out as the photo's description and is no longer printed over the photo.
 3. Press **Save**.
 
 ## Fields explained
@@ -99,17 +99,17 @@ Open the **Gallery** tab.
 
 Everything in this chapter is published on the church page `/churches/<slug>` after **Save** and a page refresh.
 
-| Profile field                       | Public block                                |
-| ----------------------------------- | ------------------------------------------- |
-| Church Name                         | Page heading and church card title          |
-| Profile basics                      | The introduction under the heading          |
-| Denomination, Worship style         | Labels next to the church name              |
-| Address + map pin                   | **Location** section                        |
-| Email, Phone, Website, social links | **Pastoral Care Office** and footer links   |
-| Pastors                             | **Pastoral Care Office** staff cards        |
-| Service Times                       | **Worship Services & Regular Liturgies**    |
-| Gallery                             | **Sanctuary Gallery & Sacred Architecture** |
-| Cover / Hero image                  | Hero image at the top of the page           |
+| Profile field                       | Public block                              |
+| ----------------------------------- | ----------------------------------------- |
+| Church Name                         | Page heading and church card title        |
+| Profile basics                      | The introduction under the heading        |
+| Denomination, Worship style         | Labels next to the church name            |
+| Address + map pin                   | **Location** section                      |
+| Email, Phone, Website, social links | **Pastoral Care Office** and footer links |
+| Pastors                             | **Pastoral Care Office** staff cards      |
+| Service Times                       | **Worship Services**                      |
+| Gallery                             | **Church Gallery**                        |
+| Cover / Hero image                  | Hero image at the top of the page         |
 
 There is no publish button on the profile: saving is publishing. Expect the change to be visible after a refresh.
 

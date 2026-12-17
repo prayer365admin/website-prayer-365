@@ -61,7 +61,7 @@ export default function PrayerReaderDrawer({
           background: coverUrl
             ? `linear-gradient(180deg, ${NAVY_SCRIM} 0, ${NAVY} 300px), url("${coverUrl}") top / cover no-repeat, ${NAVY}`
             : NAVY,
-          color: '#fff',
+          color: 'white',
         },
         header: {
           alignItems: 'flex-end',
@@ -69,7 +69,7 @@ export default function PrayerReaderDrawer({
           border: 0,
           padding: `${coverUrl ? 150 : 56}px 20px 16px 24px`,
         },
-        title: { color: '#fff', fontSize: 28, fontWeight: 600, letterSpacing: '-0.035em' },
+        title: { color: 'white', fontSize: 28, fontWeight: 600, letterSpacing: '-0.035em' },
         close: {
           alignItems: 'center',
           background: 'rgba(255,255,255,0.16)',

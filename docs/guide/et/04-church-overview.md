@@ -72,7 +72,7 @@ Vajutage lehe ülaosas **Edit profile**, et liikuda koguduse profiilile (peatük
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Koguduse nimi ja kaanepilt | Lehe pealkiri ja hero-pilt                                                                                             |
 | Today's Prayer             | Jaotis Prayer Lists                                                                                                    |
-| Next Service               | Jaotis Worship Services & Regular Liturgies                                                                            |
+| Next Service               | Jaotis Worship Services                                                                                                |
 | Followers                  | Avalikult ei näidata                                                                                                   |
 | Confirmed donations        | Avalikult ei näidata                                                                                                   |
 | Events, announcements      | Näidatakse mobiilirakenduses; avalik koguduse leht ei kuva neid plokke selles versioonis (vt peatükk 07 ja peatükk 08) |

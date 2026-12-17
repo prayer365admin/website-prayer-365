@@ -48,6 +48,7 @@ import {
   deleteGeneralPrayerPosition,
   enqueueGeneralPrayerAudio,
   getGeneralPrayerBySlug,
+  getGeneralPrayerForDate,
   listGeneralPrayerCycle,
   updateGeneralPrayer,
 } from './general-prayer'
@@ -375,6 +376,17 @@ describe('general prayer controller — public reads', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('reads the prayer at the Nth active position and reports the day index and count', async () => {
+    calls.positions.mockResolvedValue([1, 2, 4])
+    calls.bySequence.mockResolvedValue([row({ id: 'gp-4', slug: 'paivapalve-4', sequence: 4 })])
+
+    const today = await getGeneralPrayerForDate({ dateISO: '2026-11-14', languageCode: 'et' })
+
+    expect(today).toMatchObject({ sequence: 3, count: 3 })
+    expect(today?.row.sequence).toBe(4)
+    expect(calls.bySequence).toHaveBeenCalledWith({ sequence: 4 })
   })
 
   it('marks the cycle position for today and returns an empty cycle safely', async () => {

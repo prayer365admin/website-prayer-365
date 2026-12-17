@@ -492,12 +492,12 @@ export const getGeneralPrayerForDate = async ({
   dateISO: string
   languageCode: string
 }): Promise<{ row: GeneralPrayerSiteOutput; sequence: number; count: number } | null> => {
-  const count = await COUNT_ACTIVE_CYCLE_POSITIONS()
-  if (count === 0) return null
-  const sequence = sequenceFor(dateISO, count)
-  const rows = await LIST_GENERAL_PRAYERS_AT_SEQUENCE({ sequence })
+  const positions = await LIST_ACTIVE_CYCLE_POSITIONS()
+  const day = cycleDayFor(dateISO, positions)
+  if (!day) return null
+  const rows = await LIST_GENERAL_PRAYERS_AT_SEQUENCE({ sequence: day.position })
   const row = pickGeneralPrayerRow(rows, languageCode)
-  return row ? { row: toSiteOutput(row), sequence, count } : null
+  return row ? { row: toSiteOutput(row), sequence: day.day, count: positions.length } : null
 }
 
 /** Mobile contract payload for a date (GP-MOB-01). */

@@ -83,7 +83,7 @@ function DeletePositionButton({
   const confirm = useConfirmModal({
     title: 'Delete this prayer?',
     content: (
-      <div className="text-sm text-[#393E46] leading-relaxed mt-2">
+      <div className="text-sm text-neutral-700 leading-relaxed mt-2">
         <p className="mb-2">Prayer {record.sequence} will be deleted in every language.</p>
         <Collapse
           className="mb-3"
@@ -92,10 +92,10 @@ function DeletePositionButton({
               key: 'versions',
               label: `${versions.length} ${versions.length === 1 ? 'version' : 'versions'} will be removed`,
               children: (
-                <ul className="m-0 max-h-56 list-none divide-y divide-[#E5E7EB] overflow-y-auto p-0">
+                <ul className="m-0 max-h-56 list-none divide-y divide-neutral-200 overflow-y-auto p-0">
                   {versions.map((version) => (
                     <li className="flex gap-3 py-2" key={version.id}>
-                      <span className="w-7 shrink-0 font-semibold uppercase text-[#0E203E]">
+                      <span className="w-7 shrink-0 font-semibold uppercase text-primary-900">
                         {version.languageCode}
                       </span>
                       <span className="min-w-0 break-words">{version.title}</span>
@@ -108,12 +108,12 @@ function DeletePositionButton({
           size="small"
         />
         {filtered ? (
-          <p className="mb-3 text-[#B26A00]">
+          <p className="mb-3 text-warning-500">
             A filter is active, so other languages of this prayer may be missing from this list.
             They are deleted too.
           </p>
         ) : null}
-        <p className="m-0 text-[#5C6370]">
+        <p className="m-0 text-neutral-600">
           Every later prayer moves up one position, so the daily cycle keeps no empty day. This
           cannot be undone.
         </p>
@@ -127,7 +127,7 @@ function DeletePositionButton({
     <Tooltip title="Delete prayer">
       <Button
         aria-label={`Delete ${record.title}`}
-        className="!size-8 !rounded-lg !border-[#E54C4C] !bg-[#E54C4C] !p-0 !text-white hover:!bg-[#D43F3F] hover:!border-[#D43F3F] flex items-center justify-center"
+        className="!size-8 !rounded-lg !border-danger-500 !bg-danger-500 !p-0 !text-white hover:!bg-danger-700 hover:!border-danger-700 flex items-center justify-center"
         icon={<DeleteFilled style={{ fontSize: 13 }} />}
         onClick={() => confirm()}
       />

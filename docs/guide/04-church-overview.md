@@ -72,7 +72,7 @@ The overview is a summary, so it publishes nothing by itself. It mirrors six pub
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Church name and cover | Page heading and hero image                                                                                                  |
 | Today's Prayer        | Prayer Lists section                                                                                                         |
-| Next Service          | Worship Services & Regular Liturgies                                                                                         |
+| Next Service          | Worship Services                                                                                                             |
 | Followers             | Not shown publicly                                                                                                           |
 | Confirmed donations   | Not shown publicly                                                                                                           |
 | Events, announcements | Shown in the mobile app; the public church page does not render these blocks in this release (see chapter 07 and chapter 08) |

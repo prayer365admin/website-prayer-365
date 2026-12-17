@@ -73,7 +73,7 @@ Avage vaheleht **Gallery**.
 ![Galerii vaheleht pildikohtade, pealdiseväljade ja üleslaadimisalaga](../assets/05-church-profile/05-gallery.png)
 
 1. Klõpsake üleslaadimisalale või lohistage pildid sinna. Toetatud: JPG, PNG, WEBP.
-2. Andke igale pildile **Caption** — pealdised ilmuvad avalikul lehel piltide all.
+2. Andke igale pildile **Caption** — pealdis loetakse ette pildi kirjeldusena ega kuvata enam pildi peal.
 3. Vajutage **Save**.
 
 ## Väljade selgitus
@@ -99,17 +99,17 @@ Avage vaheleht **Gallery**.
 
 Kõik selles peatükis kirjeldatu avaldatakse koguduse lehel `/churches/<slug>` pärast **Save** ja lehe värskendamist.
 
-| Profiili väli                       | Avalik plokk                                |
-| ----------------------------------- | ------------------------------------------- |
-| Church Name                         | Lehe pealkiri ja koguduse kaardi pealkiri   |
-| Profile basics                      | Sissejuhatus pealkirja all                  |
-| Denomination, Worship style         | Sildid koguduse nime kõrval                 |
-| Address + map pin                   | Jaotis **Location**                         |
-| Email, Phone, Website, social links | **Pastoral Care Office** ja jaluse lingid   |
-| Pastors                             | **Pastoral Care Office** töötajate kaardid  |
-| Service Times                       | **Worship Services & Regular Liturgies**    |
-| Gallery                             | **Sanctuary Gallery & Sacred Architecture** |
-| Cover / Hero image                  | Hero-pilt lehe ülaosas                      |
+| Profiili väli                       | Avalik plokk                               |
+| ----------------------------------- | ------------------------------------------ |
+| Church Name                         | Lehe pealkiri ja koguduse kaardi pealkiri  |
+| Profile basics                      | Sissejuhatus pealkirja all                 |
+| Denomination, Worship style         | Sildid koguduse nime kõrval                |
+| Address + map pin                   | Jaotis **Location**                        |
+| Email, Phone, Website, social links | **Pastoral Care Office** ja jaluse lingid  |
+| Pastors                             | **Pastoral Care Office** töötajate kaardid |
+| Service Times                       | **Worship Services**                       |
+| Gallery                             | **Church Gallery**                         |
+| Cover / Hero image                  | Hero-pilt lehe ülaosas                     |
 
 Profiilil ei ole avaldamisnuppu: salvestamine ongi avaldamine. Muudatus peaks olema nähtav pärast värskendamist.
 

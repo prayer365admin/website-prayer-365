@@ -17,7 +17,7 @@ import {
   LIST_GENERAL_PRAYERS_AT_SEQUENCE,
   type GeneralPrayerRow,
 } from '@/providers/general-prayer'
-import { recipientLanguage } from '@/utils/general-prayer-language'
+import { pickGeneralPrayerRow, recipientLanguage } from '@/utils/general-prayer-language'
 import { SEND_CHUNK } from '@/config/general-prayer'
 import { todayInTallinn } from '@/utils/general-prayer-cycle'
 import { richTextFirstSentence, richTextToPlainText } from '@/utils/rich-text-plain'
@@ -29,12 +29,11 @@ import { logger } from '@/utils/logger'
  *
  * One job per calendar date. The audience is active CUSTOMERS only
  * (`prayer_user`, no live staff grant — D-GP-12) minus `daily_prayer = false`
- * (D-GP-9, missing preference = ON), and only those whose saved `locale` has a
- * row at the job's cycle position. A customer with no saved locale, or with a
- * language the position has no row in, receives nothing.
+ * (D-GP-9, missing preference = ON).
  *
  * Language: the content is one row per language per cycle position. Each
- * customer receives the row in their `user.locale`.
+ * customer receives the row in their `user.locale`; an empty locale means
+ * English (D-GP-11), and a missing translation falls back to the Estonian row.
  *
  * Resumability (R5): each attempt handles at most SEND_CHUNK users and requeues
  * with a `cursor` in the payload while the audience has more. Every delivery is
@@ -161,15 +160,14 @@ export const processGeneralPrayerSendJob = async (
 
   const userIds = audience.map((user) => user.id)
   const prefMap = await GET_PREFERENCE_MAP_FOR_USERS({ userIds })
-  const eligible = audience.filter((user) => prefMap.get(user.id)?.get(PREFERENCE_KEY) !== false)
 
   // One delivery group per language row, so mail and push each carry their own copy.
-  // Both channels: only a row in the user's own language. No language set = nothing.
-  const rowByLanguage = new Map(rows.map((row) => [row.language_code.trim().toLowerCase(), row]))
+  // Preference off is the only way out: a saved locale picks its row, an empty locale
+  // means English (D-GP-11), and a missing translation falls back to Estonian.
   const groups = new Map<string, { row: GeneralPrayerRow; users: typeof audience }>()
   for (const user of audience) {
     if (prefMap.get(user.id)?.get(PREFERENCE_KEY) === false) continue
-    const row = rowByLanguage.get(user.locale?.trim().toLowerCase() ?? '')
+    const row = pickGeneralPrayerRow(rows, recipientLanguage(user.locale))
     if (!row) continue
     const group = groups.get(row.id)
     if (group) group.users.push(user)
