@@ -52,6 +52,9 @@ export const readPoolSettings = (env: EnvLike = process.env): PoolSettings => {
  *   - pg pool: `timeout exceeded when trying to connect` (queue wait)
  *   - pg client: `Connection terminated due to connection timeout`
  *   - pg: `Connection terminated unexpectedly`, ECONNRESET, ETIMEDOUT
+ *   - server refusing new backends: `too many clients`, `remaining connection slots`
+ *     (measured on prod 2026-12-10: 70 of the 79 allowed connections were held by
+ *     idle serverless pools when the worker tried to open one)
  *   - Prisma P2028 `Unable to start a transaction in the given time`
  */
 const STALE_CONNECTION_PATTERNS = [
@@ -61,6 +64,9 @@ const STALE_CONNECTION_PATTERNS = [
   'ECONNRESET',
   'ETIMEDOUT',
   'Unable to start a transaction',
+  'too many clients',
+  'too many connections',
+  'remaining connection slots',
 ]
 
 export const isStaleConnectionError = (error: unknown): boolean => {

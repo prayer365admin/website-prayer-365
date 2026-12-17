@@ -40,7 +40,8 @@ export const getGraceSeconds = () => {
     ? DEFAULT_GRACE_SECONDS
     : seconds
 }
-const getReauthMinutes = () => num(process.env.ACCOUNT_DELETION_REAUTH_MINUTES, 5)
+/** How recent a sign-in must be to count as re-confirming identity (deletion, first password). */
+export const getReauthMinutes = () => num(process.env.ACCOUNT_DELETION_REAUTH_MINUTES, 5)
 
 export type DeletionAck = {
   job_id: string

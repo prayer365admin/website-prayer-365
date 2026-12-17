@@ -1,6 +1,6 @@
 {
   "name": "catatia_dashboard_template",
-  "version": "0.1.0",
+  "version": "1.2.0",
   "private": true,
   "scripts": {
     "dev": "bun prisma generate && bun style-init && next dev",
@@ -19,6 +19,7 @@
     "seed:media": "bun src/script/seed-media.ts",
     "seed:verify": "bun src/script/seed-verify.ts",
     "seed:general-prayer": "bun src/script/seed-general-prayer.ts",
+    "audio:general-prayer": "bun src/script/enqueue-general-prayer-audio.ts",
     "env:sync": "bun src/script/sync-env.ts",
     "stripe:migrate-prod": "bun src/script/stripe-migrate-prod.ts",
     "stripe:donation-dedupe": "bun src/script/stripe-donation-dedupe.ts",

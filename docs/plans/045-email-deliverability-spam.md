@@ -138,7 +138,7 @@ flowchart LR
 | `src/providers/mobile.test.tsx`                 | +1          | church notice recipients carry the NOT filter                                                                       |
 | `src/controller/notification-send-job.test.tsx` | 0 (updated) | existing payload case now asserts `preferencesLink`                                                                 |
 
-Measured end state: 422 files / 3074 cases (baseline 408 / 2991 on 2026-12-03; this plan adds 2 files / 15 cases, the rest is work landed since).
+Measured end state: 422 files / 3074 cases (baseline 408 / 2991 on 2026-12-03; this plan adds 2 files / 15 cases, the rest is work landed since). **Those figures are the state on 2026-12-09 12:05, not the tree today**: the four commits merged after that run (#83, #84, #85, #86) left it red — `bun run test` reported 431 files / 2 823 tests with 52 files failing on 2026-12-10 23:03. Plan `047-release-sync-gaps.md` repairs the tree and re-measures there.
 
 ## SonarQube / repo compliance
 

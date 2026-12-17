@@ -22,7 +22,7 @@ export function PastoralCareBanner({
   eyebrow?: string
 }) {
   return (
-    <section className="rounded-2xl border border-[#E6EDFB] bg-white p-6 shadow-[0_8px_30px_rgba(24,74,140,0.08)]">
+    <section className="rounded-2xl border border-primary-150 bg-white p-6 shadow-[0_8px_30px_rgba(24,74,140,0.08)]">
       <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary-150">
@@ -30,7 +30,7 @@ export function PastoralCareBanner({
           </span>
           <div className="max-w-xl">
             {eyebrow && (
-              <p className="text-[10px] font-semibold uppercase tracking-[2px] text-[#5C6370]">
+              <p className="text-[10px] font-semibold uppercase tracking-[2px] text-neutral-600">
                 {eyebrow}
               </p>
             )}

@@ -42,14 +42,11 @@ const sendVerificationEmail = async ({
   email,
   name,
   baseUrl,
-  linkPrefix,
 }: {
   user_id: string
   email: string
   name: string
   baseUrl: string
-  /** Mobile deep-link scheme (`prayer-365://`); replaces the web base for the emailed link. */
-  linkPrefix?: string
 }) => {
   const createdToken = await CREATE_AUTH_TOKEN({
     user_id: user_id,
@@ -67,7 +64,7 @@ const sendVerificationEmail = async ({
         template_name: 'verify-email',
         payload: {
           customerName: name,
-          link: `${linkPrefix ?? baseUrl}/verify-email?token=${createdToken.token}`,
+          link: `${baseUrl}/verify-email?token=${createdToken.token}`,
           companyName: process.env.NEXT_PUBLIC_COMPANY_NAME,
           currentYear: dayjs().year(),
         },
@@ -88,7 +85,6 @@ export const registerUser = async ({
   locale,
   main_church_id,
   baseUrl,
-  linkPrefix,
 }: {
   full_name: string
   email: string
@@ -96,7 +92,6 @@ export const registerUser = async ({
   locale?: string | null
   main_church_id?: string | null
   baseUrl: string
-  linkPrefix?: string
 }) => {
   const name = full_name?.trim()
   const emailNormalized = email?.trim().toLowerCase()
@@ -188,7 +183,6 @@ export const registerUser = async ({
       email: emailNormalized,
       name: name,
       baseUrl: baseUrl,
-      linkPrefix,
     })
   } catch {
     // Account creation already committed. Return a recoverable result so the
@@ -242,11 +236,9 @@ export const verifyEmail = async ({ token }: { token: string }) => {
 export const resendVerificationEmail = async ({
   email,
   baseUrl,
-  linkPrefix,
 }: {
   email: string
   baseUrl: string
-  linkPrefix?: string
 }) => {
   const emailNormalized = email?.trim().toLowerCase()
   const cooldownSeconds = getCooldownSeconds()
@@ -303,7 +295,6 @@ export const resendVerificationEmail = async ({
     email: user.email,
     name: user.name,
     baseUrl: baseUrl,
-    linkPrefix,
   })
 
   return { cooldown_seconds: cooldownSeconds }
@@ -326,11 +317,9 @@ const getResetCooldownSeconds = (priorCount: number) => {
 export const requestPasswordReset = async ({
   email,
   baseUrl,
-  linkPrefix,
 }: {
   email: string
   baseUrl: string
-  linkPrefix?: string
 }) => {
   const emailNormalized = email?.trim().toLowerCase()
 
@@ -384,11 +373,6 @@ export const requestPasswordReset = async ({
     ttl_minutes: RESET_TTL_MINUTES,
   })
 
-  // linkPrefix (mobile deep-link scheme like `prayer-365://`) overrides the web
-  // baseUrl when the request comes from the mobile app. Default keeps the
-  // current `${baseUrl}/reset-password` web behavior.
-  const linkBase = linkPrefix ?? baseUrl
-
   await ENQUEUE_MAIL_SEND({
     dedupeKeySuffix: createdToken.id,
     message: {
@@ -398,7 +382,7 @@ export const requestPasswordReset = async ({
       template_name: 'forgot-password',
       payload: {
         customerName: user.name,
-        link: `${linkBase}/reset-password?token=${createdToken.token}`,
+        link: `${baseUrl}/reset-password?token=${createdToken.token}`,
         companyName: process.env.NEXT_PUBLIC_COMPANY_NAME,
         currentYear: dayjs().year(),
       },

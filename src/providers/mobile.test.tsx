@@ -38,6 +38,7 @@ import {
   GET_PUBLISHED_PRAYER,
   LIST_MY_CHURCHES,
   LIST_PUBLIC_CHURCHES,
+  LIST_PUBLIC_CHURCH_PINS,
   LIST_PUBLIC_ANNOUNCEMENTS,
   LIST_PUBLIC_EVENTS,
   LIST_PUBLISHED_PRAYERS,
@@ -668,6 +669,79 @@ describe('GET_PUBLIC_CHURCH — admin profile reflected in mobile contract', () 
     expect(galleryFields.includes('media_asset')).toBe(true)
   })
 })
+describe('LIST_PUBLIC_CHURCH_PINS — map pins', () => {
+  const row = (id: string, lat: number, lng: number, city = 'Tallinn') => ({
+    id,
+    name: `Church ${id}`,
+    address: { line1: 'Main St', city },
+    latitude: lat,
+    longitude: lng,
+  })
+
+  it('serves approved, non-platform churches with coordinates, as a minimal projection', async () => {
+    db.church.findMany.mockResolvedValueOnce([row('a', 59.43, 24.75)])
+    const res = await LIST_PUBLIC_CHURCH_PINS({ query: {} })
+    expect(db.church.findMany).toHaveBeenCalledWith({
+      where: {
+        status: 'APPROVED',
+        is_platform: false,
+        latitude: { not: null },
+        longitude: { not: null },
+      },
+      select: { id: true, name: true, address: true, latitude: true, longitude: true },
+      orderBy: { id: 'asc' },
+      take: 50_001,
+    })
+    expect(res).toEqual({
+      result: [{ id: 'a', name: 'Church a', city: 'Tallinn', latitude: 59.43, longitude: 24.75 }],
+      total: 1,
+      truncated: false,
+    })
+  })
+
+  it('applies the shared language filter', async () => {
+    db.church.findMany.mockResolvedValueOnce([])
+    await LIST_PUBLIC_CHURCH_PINS({ query: { language: 'et' } })
+    expect(db.church.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ churchLanguages: { some: { language_code: 'et' } } }),
+      }),
+    )
+  })
+
+  it('prunes by box in the DB, then drops points outside the exact circle', async () => {
+    db.church.findMany.mockResolvedValueOnce([
+      row('near', 59.44, 24.75),
+      row('corner', 59.51, 24.99),
+    ])
+    const res = await LIST_PUBLIC_CHURCH_PINS({
+      query: { latitude: 59.43, longitude: 24.75, radius_km: 10 },
+    })
+    expect(db.church.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          latitude: { gte: expect.any(Number), lte: expect.any(Number) },
+        }),
+      }),
+    )
+    expect(res.result.map((p) => p.id)).toEqual(['near'])
+  })
+
+  it('flags truncation at the ceiling and never returns more than it', async () => {
+    db.church.findMany.mockResolvedValueOnce(
+      Array.from({ length: 50_001 }, (_, i) => row(`p${i}`, 59, 24)),
+    )
+    const res = await LIST_PUBLIC_CHURCH_PINS({ query: {} })
+    expect(res.truncated).toBe(true)
+    expect(res.result).toHaveLength(50_000)
+  })
+
+  it('falls back to a null city when the address has none', async () => {
+    db.church.findMany.mockResolvedValueOnce([{ ...row('a', 1, 2), address: null }])
+    expect((await LIST_PUBLIC_CHURCH_PINS({ query: {} })).result[0].city).toBeNull()
+  })
+})
+
 describe('LIST_PUBLIC_CHURCHES — discovery search by name or city', () => {
   it('searches by name or city (address.path) when search query is provided', async () => {
     const summaryRow = {
@@ -722,6 +796,33 @@ describe('LIST_PUBLIC_CHURCHES — discovery search by name or city', () => {
       total: 1,
     })
     expect(res.result[0].latitude).toBe(summaryRow.latitude)
+  })
+
+  it('serves each church language code on the summary (no per-church profile call)', async () => {
+    db.$transaction.mockResolvedValueOnce([
+      1,
+      [
+        {
+          id: 'c1',
+          name: 'Grace',
+          denomination: null,
+          address: null,
+          cover_asset_id: null,
+          latitude: null,
+          longitude: null,
+          churchLanguages: [{ language_code: 'et' }, { language_code: 'en' }],
+        },
+      ],
+    ])
+
+    const res = await LIST_PUBLIC_CHURCHES({ query: { page: 1, limit: 10 } })
+
+    expect(db.church.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: expect.objectContaining({ churchLanguages: { select: { language_code: true } } }),
+      }),
+    )
+    expect(res.result[0].languageCodes).toEqual(['et', 'en'])
   })
 
   it('omits OR search clause when search query is not provided', async () => {

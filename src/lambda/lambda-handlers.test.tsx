@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => {
     mail: fns(['processMailSendJob']),
     notification: fns(['processNotificationSendJob']),
     dispatch: fns(['runDispatcher']),
+    requeue: fns(['REQUEUE_OR_FAIL_JOB']),
     logger: fns(['info', 'error']),
   }
 })
@@ -40,6 +41,9 @@ vi.mock('@/controller/job-dispatch', () => ({
   ],
 }))
 vi.mock('@/utils/logger', () => ({ logger: mocks.logger }))
+vi.mock('@/providers/outbox-job', () => ({
+  REQUEUE_OR_FAIL_JOB: mocks.requeue.REQUEUE_OR_FAIL_JOB,
+}))
 
 import { handler as consumerHandler, HANDLERS } from './consumer'
 import { handler as dispatcherHandler } from './dispatcher'
@@ -59,6 +63,7 @@ beforeEach(() => {
   mocks.payment.processPaymentSyncJob.mockResolvedValue('succeeded')
   mocks.voice.processVoiceRegisterJob.mockResolvedValue('succeeded')
   mocks.mail.processMailSendJob.mockResolvedValue('succeeded')
+  mocks.requeue.REQUEUE_OR_FAIL_JOB.mockResolvedValue('requeued')
 })
 
 describe('consumer handler', () => {
@@ -90,8 +95,10 @@ describe('consumer handler', () => {
     expect(result.batchItemFailures).toEqual([])
   })
 
-  it('reports only the failing message in a batch', async () => {
-    mocks.audio.processAudioGenerateJob.mockRejectedValue(new Error('db down'))
+  it('requeues the failing job itself instead of waiting for the SQS retry', async () => {
+    mocks.audio.processAudioGenerateJob.mockRejectedValue(
+      new Error('timeout exceeded when trying to connect'),
+    )
 
     const result = await consumerHandler(
       sqsEvent(
@@ -100,13 +107,59 @@ describe('consumer handler', () => {
       ),
     )
 
-    expect(result.batchItemFailures).toEqual([{ itemIdentifier: 'm1' }])
+    // The job is back in the outbox as PENDING, so the message is done with.
+    expect(result.batchItemFailures).toEqual([])
     expect(mocks.voice.processVoiceRegisterJob).toHaveBeenCalledTimes(1)
+    expect(mocks.requeue.REQUEUE_OR_FAIL_JOB).toHaveBeenCalledWith({
+      jobId: 'job-1',
+      errorCode: 'CONSUMER_ERROR',
+    })
     expect(mocks.logger.error).toHaveBeenCalledWith('job_processing_failed', {
       job_kind: 'audio.generate',
       job_id: 'job-1',
       error_code: 'CONSUMER_ERROR',
+      error_name: 'Error',
+      error_message: 'timeout exceeded when trying to connect',
+      job_error_code: 'CONSUMER_ERROR',
     })
+    expect(mocks.logger.info).toHaveBeenCalledWith('job_failure_recovered', {
+      job_kind: 'audio.generate',
+      job_id: 'job-1',
+      job_error_code: 'CONSUMER_ERROR',
+      outcome: 'requeued',
+    })
+  })
+
+  it('carries the driver code so a refused connection is named in the log', async () => {
+    mocks.payment.processPaymentSyncJob.mockRejectedValue(
+      Object.assign(new Error('sorry, too many clients already'), { code: '53300' }),
+    )
+
+    await consumerHandler(sqsEvent(record('m1', { kind: 'payment.sync', jobId: 'job-7' })))
+
+    expect(mocks.logger.error).toHaveBeenCalledWith('job_processing_failed', {
+      job_kind: 'payment.sync',
+      job_id: 'job-7',
+      error_code: 'CONSUMER_ERROR',
+      error_name: 'Error',
+      error_message: 'sorry, too many clients already',
+      job_error_code: '53300',
+    })
+    expect(mocks.requeue.REQUEUE_OR_FAIL_JOB).toHaveBeenCalledWith({
+      jobId: 'job-7',
+      errorCode: '53300',
+    })
+  })
+
+  it('keeps the message for SQS when the requeue itself cannot reach the database', async () => {
+    mocks.audio.processAudioGenerateJob.mockRejectedValue(new Error('db down'))
+    mocks.requeue.REQUEUE_OR_FAIL_JOB.mockRejectedValueOnce(new Error('db down too'))
+
+    const result = await consumerHandler(
+      sqsEvent(record('m1', { kind: 'audio.generate', jobId: 'job-1' })),
+    )
+
+    expect(result.batchItemFailures).toEqual([{ itemIdentifier: 'm1' }])
   })
 
   it('fails an unknown kind instead of dropping it silently', async () => {

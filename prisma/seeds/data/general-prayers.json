@@ -1,5 +1,5 @@
 {
-  "source": "docs/general-prayer-list.pdf (positions 1-10, et) + docs/prayer-multilanguages.pdf (positions 11-37, et/en/fi/sv)",
+  "source": "docs/general-prayer-list.pdf (positions 1-10, et) + docs/prayer-multilanguages.pdf (positions 11-37, et/en/fi/sv); positions 1-10 translated to en/fi/sv in the repo (draft, awaiting a native reader)",
   "cycleAnchor": "2026-11-12",
   "prayers": [
     {
@@ -14,6 +14,39 @@
       "references": "Lk 9,51–56; Ilm 20,1–6"
     },
     {
+      "sequence": 1,
+      "date": "2026-11-12",
+      "languageCode": "en",
+      "title": "Guard your steps when you go to the house of God",
+      "verse": "Guard your steps when you go to the house of God. To listen is better than the sacrifice of fools. Leave your gift in front of the altar, go and be reconciled with your brother first, and then come and bring your gift!",
+      "verseReference": "1 Kings 4:17; Matt 5:24",
+      "liturgicalNote": null,
+      "body": "<p>Who may come near to God? The one who is blameless. I am not blameless — may I not come? Lord, your word says: yes, I may, if I want to listen to you, if I long to be healed.</p>",
+      "references": "Luke 9:51–56; Rev 20:1–6"
+    },
+    {
+      "sequence": 1,
+      "date": "2026-11-12",
+      "languageCode": "fi",
+      "title": "Varo jalkaasi, kun menet Jumalan huoneeseen",
+      "verse": "Varo jalkaasi, kun menet Jumalan huoneeseen. Kuuleminen on parempi kuin tyhmien uhri. Jätä lahjasi alttarin eteen, mene ensin ja sovi veljesi kanssa, ja tule vasta sitten ja tuo lahjasi!",
+      "verseReference": "1. Kun. 4:17; Matt. 5:24",
+      "liturgicalNote": null,
+      "body": "<p>Kuka voi tulla Jumalan lähelle? Se, joka on nuhteeton. Minä en ole nuhteeton — enkö siis saa tulla? Herra, sinun sanasi sanoo: saat kyllä, jos tahdon kuunnella sinua, jos kaipaan parantumista.</p>",
+      "references": "Luuk. 9:51–56; Ilm. 20:1–6"
+    },
+    {
+      "sequence": 1,
+      "date": "2026-11-12",
+      "languageCode": "sv",
+      "title": "Akta dina steg när du går till Guds hus",
+      "verse": "Akta dina steg när du går till Guds hus. Att lyssna är bättre än dårens offer. Lämna din gåva framför altaret, gå först och försonas med din broder, och kom sedan och bär fram din gåva!",
+      "verseReference": "1 Kung 4:17; Matt 5:24",
+      "liturgicalNote": null,
+      "body": "<p>Vem får komma nära Gud? Den som är ostrafflig. Jag är inte ostrafflig — får jag inte komma? Herre, ditt ord säger: jo, du får, om du vill lyssna till mig, om du längtar efter att bli helad.</p>",
+      "references": "Luk 9:51–56; Upp 20:1–6"
+    },
+    {
       "sequence": 2,
       "date": "2026-11-13",
       "languageCode": "et",
@@ -23,6 +56,39 @@
       "liturgicalNote": null,
       "body": "<p>Armas Jumal, ma tänan Sind kiriku eest, eriti oma kodukiriku eest. Üks päev Sinu õuedes on parem kui muid tuhat. Igal pühapäeval võime tulla kirikusse kuulama Sinu Sõna ning saama osa Kristuse ihust ja verest. Siin meid õnnistatakse, siin oleme koos Jumala rahvaga. Siin oled Sina, Jeesus, meie keskel.</p>",
       "references": "Jh 18,10.11; Ilm 20,7–10"
+    },
+    {
+      "sequence": 2,
+      "date": "2026-11-13",
+      "languageCode": "en",
+      "title": "That your eyes may be open night and day toward this house, the place of which you have said: My name shall be there",
+      "verse": "That your eyes may be open night and day toward this house, the place of which you have said: My name shall be there. Jesus said to his parents: Why were you looking for me? Did you not know that I must be in the places that belong to my Father?",
+      "verseReference": "1 Kings 8:29; Luke 2:49",
+      "liturgicalNote": null,
+      "body": "<p>Dear God, I thank you for the church, and especially for my home church. One day in your courts is better than a thousand elsewhere. Every Sunday we may come to church to hear your word and to share in the body and blood of Christ. Here we are blessed, here we are together with the people of God. Here you are, Jesus, in our midst.</p>",
+      "references": "John 18:10.11; Rev 20:7–10"
+    },
+    {
+      "sequence": 2,
+      "date": "2026-11-13",
+      "languageCode": "fi",
+      "title": "Että sinun silmäsi olisivat avoinna yöt ja päivät tämän huoneen puoleen, sen paikan puoleen, josta olet sanonut: Siellä on oleva minun nimeni",
+      "verse": "Että sinun silmäsi olisivat avoinna yöt ja päivät tämän huoneen puoleen, sen paikan puoleen, josta olet sanonut: Siellä on oleva minun nimeni. Jeesus sanoi vanhemmilleen: Miksi te minua etsitte? Ettekö tienneet, että minun on oltava siinä, mikä on minun Isäni?",
+      "verseReference": "1. Kun. 8:29; Luuk. 2:49",
+      "liturgicalNote": null,
+      "body": "<p>Rakas Jumala, kiitän sinua kirkosta, erityisesti omasta kotikirkostani. Yksi päivä sinun esipihoillasi on parempi kuin tuhat muuta. Joka sunnuntai saamme tulla kirkkoon kuulemaan sinun sanaasi ja saamaan osan Kristuksen ruumiista ja verestä. Täällä meitä siunataan, täällä olemme yhdessä Jumalan kansan kanssa. Täällä sinä, Jeesus, olet keskellämme.</p>",
+      "references": "Joh. 18:10.11; Ilm. 20:7–10"
+    },
+    {
+      "sequence": 2,
+      "date": "2026-11-13",
+      "languageCode": "sv",
+      "title": "Att dina ögon må vara öppna natt och dag mot detta hus, den plats om vilken du har sagt: Där skall mitt namn vara",
+      "verse": "Att dina ögon må vara öppna natt och dag mot detta hus, den plats om vilken du har sagt: Där skall mitt namn vara. Jesus sade till sina föräldrar: Varför sökte ni efter mig? Visste ni inte att jag måste vara där som hör min Fader till?",
+      "verseReference": "1 Kung 8:29; Luk 2:49",
+      "liturgicalNote": null,
+      "body": "<p>Käre Gud, jag tackar dig för kyrkan, och särskilt för min hemkyrka. En dag i dina gårdar är bättre än tusen andra. Varje söndag får vi komma till kyrkan för att höra ditt ord och få del av Kristi kropp och blod. Här blir vi välsignade, här är vi tillsammans med Guds folk. Här är du, Jesus, mitt ibland oss.</p>",
+      "references": "Joh 18:10.11; Upp 20:7–10"
     },
     {
       "sequence": 3,
@@ -36,6 +102,39 @@
       "references": "1Pt 3,8–17; Ilm 20,11–15"
     },
     {
+      "sequence": 3,
+      "date": "2026-11-14",
+      "languageCode": "en",
+      "title": "May the Lord our God be with us, as he was with our fathers",
+      "verse": "May the Lord our God be with us, as he was with our fathers. Paul said: We bring you the good news that the promise made to our ancestors God has fulfilled for us, their children, by raising Jesus.",
+      "verseReference": "1 Kings 8:57; Acts 13:32–33",
+      "liturgicalNote": null,
+      "body": "<p>I think with gratitude of the generations before us. Among them there have been children of God whose prayers bless the generations that follow. Perhaps one of them prayed for me too, so that you, Lord, have reached me. I pray for the generations to come. Lord, keep them and bless them!</p>",
+      "references": "1 Pet 3:8–17; Rev 20:11–15"
+    },
+    {
+      "sequence": 3,
+      "date": "2026-11-14",
+      "languageCode": "fi",
+      "title": "Olkoon Herra, meidän Jumalamme, meidän kanssamme, niin kuin hän on ollut meidän isiemme kanssa",
+      "verse": "Olkoon Herra, meidän Jumalamme, meidän kanssamme, niin kuin hän on ollut meidän isiemme kanssa. Paavali sanoi: Me julistamme teille sitä hyvää sanomaa, että sen lupauksen, joka annettiin meidän isillemme, Jumala on täyttänyt meille, heidän lapsilleen, herättämällä Jeesuksen.",
+      "verseReference": "1. Kun. 8:57; Ap. t. 13:32–33",
+      "liturgicalNote": null,
+      "body": "<p>Ajattelen kiitollisena edellisiä sukupolvia. Niiden joukossa on ollut Jumalan lapsia, joiden rukoukset siunaavat seuraavia sukupolvia. Ehkä joku heistä on rukoillut myös minun puolestani, niin että sinä, Herra, olet saavuttanut minut. Minä rukoilen tulevien sukupolvien puolesta. Herra, varjele ja siunaa heitä!</p>",
+      "references": "1. Piet. 3:8–17; Ilm. 20:11–15"
+    },
+    {
+      "sequence": 3,
+      "date": "2026-11-14",
+      "languageCode": "sv",
+      "title": "Må Herren, vår Gud, vara med oss, så som han var med våra fäder",
+      "verse": "Må Herren, vår Gud, vara med oss, så som han var med våra fäder. Paulus sade: Vi förkunnar för er det glada budskapet att det löfte som gavs till våra fäder har Gud uppfyllt för oss, deras barn, genom att uppväcka Jesus.",
+      "verseReference": "1 Kung 8:57; Apg 13:32–33",
+      "liturgicalNote": null,
+      "body": "<p>Jag tänker med tacksamhet på släktleden före oss. Bland dem har det funnits Guds barn vars böner välsignar de släkten som följer. Kanske har någon av dem också bett för mig, så att du, Herre, har nått fram till mig. Jag ber för de släkten som kommer. Herre, bevara och välsigna dem!</p>",
+      "references": "1 Pet 3:8–17; Upp 20:11–15"
+    },
+    {
       "sequence": 4,
       "date": "2026-11-15",
       "languageCode": "et",
@@ -45,6 +144,39 @@
       "liturgicalNote": "EELVIIMANE PÜHAPÄEV KIRIKUAASTAS",
       "body": "<p><em>Me kõik peame saama avalikuks Kristuse kohtujärje ees. 2Kr 5,10a</em></p><p><em>Mt 25,31–46; Jr 8,4–7; Ps 50</em></p><p>Me vajame julgustuse sõnu. Eks ole see maailm nagu ohtlik ja tormine meri? Sina, Issand, julgustad meid ja tuletad meile meelde, et Sa oled meiega ja hoiad meid püsti, et me ei hukkuks. Sinuga koos me jääme ellu.</p>",
       "references": "Jutlus: 2Kr 5,1–10"
+    },
+    {
+      "sequence": 4,
+      "date": "2026-11-15",
+      "languageCode": "en",
+      "title": "They may live in safety, with no one to make them afraid",
+      "verse": "They may live in safety, with no one to make them afraid. The gates of hell shall not prevail against my church.",
+      "verseReference": "Ezek 34:28; Matt 16:18",
+      "liturgicalNote": "EELVIIMANE PÜHAPÄEV KIRIKUAASTAS",
+      "body": "<p><em>We must all appear before the judgement seat of Christ. 2 Cor 5:10a</em></p><p><em>Matt 25:31–46; Jer 8:4–7; Ps 50</em></p><p>We need words of encouragement. Is this world not like a dangerous and stormy sea? You, Lord, encourage us and remind us that you are with us and keep us standing, so that we do not perish. With you we remain alive.</p>",
+      "references": "Sermon: 2 Cor 5:1–10"
+    },
+    {
+      "sequence": 4,
+      "date": "2026-11-15",
+      "languageCode": "fi",
+      "title": "He saavat asua turvassa, eikä kukaan pelota heitä",
+      "verse": "He saavat asua turvassa, eikä kukaan pelota heitä. Tuonelan portit eivät voita minun seurakuntaani.",
+      "verseReference": "Hes. 34:28; Matt. 16:18",
+      "liturgicalNote": "EELVIIMANE PÜHAPÄEV KIRIKUAASTAS",
+      "body": "<p><em>Meidän kaikkien on tuleminen julki Kristuksen tuomioistuimen eteen. 2. Kor. 5:10a</em></p><p><em>Matt. 25:31–46; Jer. 8:4–7; Ps. 50</em></p><p>Me tarvitsemme rohkaisevia sanoja. Eikö tämä maailma ole kuin vaarallinen ja myrskyinen meri? Sinä, Herra, rohkaiset meitä ja muistutat, että sinä olet kanssamme ja pidät meidät pystyssä, ettemme hukkuisi. Sinun kanssasi me jäämme eloon.</p>",
+      "references": "Saarna: 2. Kor. 5:1–10"
+    },
+    {
+      "sequence": 4,
+      "date": "2026-11-15",
+      "languageCode": "sv",
+      "title": "De får bo i trygghet och ingen skall skrämma dem",
+      "verse": "De får bo i trygghet och ingen skall skrämma dem. Helvetets portar skall inte få makt över min församling.",
+      "verseReference": "Hes 34:28; Matt 16:18",
+      "liturgicalNote": "EELVIIMANE PÜHAPÄEV KIRIKUAASTAS",
+      "body": "<p><em>Vi måste alla träda fram inför Kristi domstol. 2 Kor 5:10a</em></p><p><em>Matt 25:31–46; Jer 8:4–7; Ps 50</em></p><p>Vi behöver ord som uppmuntrar. Är inte denna värld som ett farligt och stormigt hav? Du, Herre, uppmuntrar oss och påminner oss om att du är med oss och håller oss uppe, så att vi inte går under. Med dig förblir vi levande.</p>",
+      "references": "Predikan: 2 Kor 5:1–10"
     },
     {
       "sequence": 5,
@@ -58,6 +190,39 @@
       "references": "Mt 25,14–20; Ilm 21,1–8"
     },
     {
+      "sequence": 5,
+      "date": "2026-11-16",
+      "languageCode": "en",
+      "title": "Who should not fear you, King of the nations?",
+      "verse": "Who should not fear you, King of the nations? Truly, this you deserve. Ananias said to Paul: The God of our fathers has appointed you to know his will, to see the Righteous One and to hear his voice, for you will be his witness to all people of what you have seen and heard.",
+      "verseReference": "Jer 10:7; Acts 22:14–15",
+      "liturgicalNote": null,
+      "body": "<p>We know that there is no one like you, Lord Almighty. But do we speak of it, or do we keep that precious knowledge to ourselves? Then it is of little use. Lord, help me not to lock you up inside my heart.</p>",
+      "references": "Matt 25:14–20; Rev 21:1–8"
+    },
+    {
+      "sequence": 5,
+      "date": "2026-11-16",
+      "languageCode": "fi",
+      "title": "Kuka ei pelkäisi sinua, kansojen kuningas?",
+      "verse": "Kuka ei pelkäisi sinua, kansojen kuningas? Totisesti, sen sinä ansaitset. Ananias sanoi Paavalille: Isiemme Jumala on määrännyt sinut tuntemaan hänen tahtonsa ja näkemään sen Vanhurskaan ja kuulemaan hänen äänensä, sillä sinä tulet olemaan hänen todistajansa kaikille ihmisille siitä, mitä olet nähnyt ja kuullut.",
+      "verseReference": "Jer. 10:7; Ap. t. 22:14–15",
+      "liturgicalNote": null,
+      "body": "<p>Me tiedämme, ettei ole ketään sinun kaltaistasi, Herra, kaikkivaltias. Mutta puhummeko siitä vai pidämmekö sen kalliin tiedon vain itsellämme? Silloin siitä on vähän hyötyä. Herra, auta minua, etten lukitsisi sinua sydämeeni.</p>",
+      "references": "Matt. 25:14–20; Ilm. 21:1–8"
+    },
+    {
+      "sequence": 5,
+      "date": "2026-11-16",
+      "languageCode": "sv",
+      "title": "Vem skulle inte frukta dig, du folkens konung?",
+      "verse": "Vem skulle inte frukta dig, du folkens konung? Ja, det är du värd. Ananias sade till Paulus: Våra fäders Gud har utsett dig att lära känna hans vilja, att se den Rättfärdige och att höra hans röst, ty du skall bli hans vittne inför alla människor om det som du har sett och hört.",
+      "verseReference": "Jer 10:7; Apg 22:14–15",
+      "liturgicalNote": null,
+      "body": "<p>Vi vet att ingen är som du, Herre, allsmäktig. Men talar vi om det, eller behåller vi den dyrbara kunskapen för oss själva? Då har den föga nytta. Herre, hjälp mig att inte låsa in dig i mitt hjärta.</p>",
+      "references": "Matt 25:14–20; Upp 21:1–8"
+    },
+    {
       "sequence": 6,
       "date": "2026-11-17",
       "languageCode": "et",
@@ -69,6 +234,39 @@
       "references": "Jr 8,4–9; Ilm 21,9–14"
     },
     {
+      "sequence": 6,
+      "date": "2026-11-17",
+      "languageCode": "en",
+      "title": "He bore the sin of many and made intercession for the transgressors",
+      "verse": "He bore the sin of many and made intercession for the transgressors. John sees Jesus coming to him and says: \"Look, this is the Lamb of God who takes away the sin of the world!\"",
+      "verseReference": "Isa 53:12; John 1:29",
+      "liturgicalNote": null,
+      "body": "<p>Lamb of God, who take away the sin of the world, we thank you that you also carried our sins. They pressed on you and tormented you there on the tree of the cross. Your suffering and death have brought us freedom. You still stand in our place. Thank you!</p>",
+      "references": "Jer 8:4–9; Rev 21:9–14"
+    },
+    {
+      "sequence": 6,
+      "date": "2026-11-17",
+      "languageCode": "fi",
+      "title": "Hän kantoi monen synnin ja rukoili rikkojien puolesta",
+      "verse": "Hän kantoi monen synnin ja rukoili rikkojien puolesta. Johannes näkee Jeesuksen tulevan luokseen ja sanoo: \"Katso, tämä on Jumalan Karitsa, joka ottaa pois maailman synnin!\"",
+      "verseReference": "Jes. 53:12; Joh. 1:29",
+      "liturgicalNote": null,
+      "body": "<p>Jumalan Karitsa, joka kannat pois maailman synnin, me kiitämme sinua, että sinä kantoit myös meidän syntimme. Ne painoivat ja vaivasivat sinua siellä ristinpuulla. Sinun kärsimyksesi ja kuolemasi ovat tuoneet meille vapauden. Sinä seisot yhä meidän puolestamme. Kiitos sinulle!</p>",
+      "references": "Jer. 8:4–9; Ilm. 21:9–14"
+    },
+    {
+      "sequence": 6,
+      "date": "2026-11-17",
+      "languageCode": "sv",
+      "title": "Men han bar mångas synd och bad för överträdarna",
+      "verse": "Men han bar mångas synd och bad för överträdarna. Johannes ser Jesus komma till sig och säger: \"Se, detta är Guds Lamm som tar bort världens synd!\"",
+      "verseReference": "Jes 53:12; Joh 1:29",
+      "liturgicalNote": null,
+      "body": "<p>Guds Lamm, som tar bort världens synd, vi tackar dig för att du också bar våra synder. De tyngde och plågade dig där på korsets trä. Ditt lidande och din död har gett oss frihet. Du står fortfarande i vårt ställe. Tack!</p>",
+      "references": "Jer 8:4–9; Upp 21:9–14"
+    },
+    {
       "sequence": 7,
       "date": "2026-11-18",
       "languageCode": "et",
@@ -77,6 +275,39 @@
       "verseReference": "Ps 18,2; Lk 7,47",
       "liturgicalNote": null,
       "body": "<p>Issand, Jeesus, Sina oled minu ja kogu inimkonna heaks teinud enam kui keegi teine. Sinul on õigus meie armastusele. Aga armastada saab see, kes mõistab, kes on kuulnud, kes teab. Seepärast ma palun Sind, olgu Sõna uksed meile ikka valla, et me õpiksime Sind armastama.</p>",
+      "references": null
+    },
+    {
+      "sequence": 7,
+      "date": "2026-11-18",
+      "languageCode": "en",
+      "title": "I love you from the heart, Lord, my strength!",
+      "verse": "I love you from the heart, Lord, my strength! Jesus said of the sinful woman: Her many sins have been forgiven, because she loved much. But the one who is forgiven little loves little.",
+      "verseReference": "Ps 18:2; Luke 7:47",
+      "liturgicalNote": null,
+      "body": "<p>Lord Jesus, you have done more for me and for all humanity than anyone else. You have a right to our love. But only the one who understands, who has heard, who knows, can love. So I ask you: keep the doors of the Word open to us, that we may learn to love you.</p>",
+      "references": null
+    },
+    {
+      "sequence": 7,
+      "date": "2026-11-18",
+      "languageCode": "fi",
+      "title": "Minä rakastan sinua sydämestäni, Herra, minun voimani!",
+      "verse": "Minä rakastan sinua sydämestäni, Herra, minun voimani! Jeesus sanoi syntisestä naisesta: Hänelle on paljon syntejä annettu anteeksi, sillä hän rakasti paljon. Mutta jolle annetaan anteeksi vähän, se rakastaa vähän.",
+      "verseReference": "Ps. 18:2; Luuk. 7:47",
+      "liturgicalNote": null,
+      "body": "<p>Herra Jeesus, sinä olet tehnyt minun ja koko ihmiskunnan hyväksi enemmän kuin kukaan muu. Sinulla on oikeus meidän rakkauteemme. Mutta rakastaa voi se, joka ymmärtää, joka on kuullut, joka tietää. Siksi pyydän sinua: pidä Sanan ovet meille avoinna, jotta oppisimme rakastamaan sinua.</p>",
+      "references": null
+    },
+    {
+      "sequence": 7,
+      "date": "2026-11-18",
+      "languageCode": "sv",
+      "title": "Jag älskar dig av hela mitt hjärta, Herre, min styrka!",
+      "verse": "Jag älskar dig av hela mitt hjärta, Herre, min styrka! Jesus sade om den syndiga kvinnan: Hon har fått mycket förlåtet, eftersom hon älskade mycket. Men den som får litet förlåtet älskar litet.",
+      "verseReference": "Ps 18:2; Luk 7:47",
+      "liturgicalNote": null,
+      "body": "<p>Herre Jesus, du har gjort mer för mig och för hela mänskligheten än någon annan. Du har rätt till vår kärlek. Men bara den som förstår, som har hört, som vet, kan älska. Därför ber jag dig: håll Ordets dörrar öppna för oss, så att vi lär oss att älska dig.</p>",
       "references": null
     },
     {
@@ -91,6 +322,39 @@
       "references": "2Ts 1,3–12; Ilm 22,1–5"
     },
     {
+      "sequence": 8,
+      "date": "2026-11-19",
+      "languageCode": "en",
+      "title": "I will save them from all the places where they have sinned, and I will cleanse them, and they shall be my people",
+      "verse": "I will save them from all the places where they have sinned, and I will cleanse them, and they shall be my people. God, who is rich in mercy, out of the great love with which he loved us, has made us alive together with Christ.",
+      "verseReference": "Ezek 37:23; Eph 2:4–5",
+      "liturgicalNote": null,
+      "body": "<p>The people of faith are a learning people. God's word is our textbook, and practice is our everyday life. We are travellers who, learning and taking on the mind of God's people, are on the way to an eternal homeland. Lord, do not grow weary of teaching and guiding us.</p>",
+      "references": "2 Thess 1:3–12; Rev 22:1–5"
+    },
+    {
+      "sequence": 8,
+      "date": "2026-11-19",
+      "languageCode": "fi",
+      "title": "Minä pelastan heidät kaikista paikoista, joissa he ovat tehneet syntiä, ja puhdistan heidät, ja he ovat minun kansani",
+      "verse": "Minä pelastan heidät kaikista paikoista, joissa he ovat tehneet syntiä, ja puhdistan heidät, ja he ovat minun kansani. Jumala, joka on laupias ja rikas armosta, on suuresta rakkaudestaan, jolla hän meitä rakasti, tehnyt meidät Kristuksen kanssa eläviksi.",
+      "verseReference": "Hes. 37:23; Ef. 2:4–5",
+      "liturgicalNote": null,
+      "body": "<p>Uskon kansa on oppiva kansa. Jumalan sana on meidän oppikirjamme, ja käytäntö on meidän jokapäiväinen elämämme. Me olemme matkalaisia, jotka oppien ja Jumalan kansan mieltä omaksuen olemme matkalla iankaikkiseen kotimaahan. Herra, älä väsy opettamasta ja opastamasta meitä.</p>",
+      "references": "2. Tess. 1:3–12; Ilm. 22:1–5"
+    },
+    {
+      "sequence": 8,
+      "date": "2026-11-19",
+      "languageCode": "sv",
+      "title": "Jag skall frälsa dem från alla de platser där de har syndat, och jag skall rena dem, och de skall vara mitt folk",
+      "verse": "Jag skall frälsa dem från alla de platser där de har syndat, och jag skall rena dem, och de skall vara mitt folk. Gud, som är rik på barmhärtighet, har genom den stora kärlek med vilken han älskade oss gjort oss levande tillsammans med Kristus.",
+      "verseReference": "Hes 37:23; Ef 2:4–5",
+      "liturgicalNote": null,
+      "body": "<p>Trons folk är ett lärande folk. Guds ord är vår lärobok, och praktiken är vårt vardagliga liv. Vi är vandrare som, medan vi lär och tar till oss Guds folks sinnelag, är på väg mot ett evigt hemland. Herre, tröttna inte på att lära och leda oss.</p>",
+      "references": "2 Thess 1:3–12; Upp 22:1–5"
+    },
+    {
       "sequence": 9,
       "date": "2026-11-20",
       "languageCode": "et",
@@ -102,6 +366,39 @@
       "references": "Hb 13,17–21; Ilm 22,6–15"
     },
     {
+      "sequence": 9,
+      "date": "2026-11-20",
+      "languageCode": "en",
+      "title": "The Lord said to Moses: Now go, and I will be with your mouth",
+      "verse": "The Lord said to Moses: Now go, and I will be with your mouth and teach you what you shall speak. Jesus said to Peter: I have prayed for you that your faith may not fail. And when you have turned back, strengthen your brothers.",
+      "verseReference": "Exod 4:12; Luke 22:32",
+      "liturgicalNote": null,
+      "body": "<p>Lord Jesus, be always with me when I speak of you! I do not want to say anything untrue about you, so I ask you: be with my mouth, that I may speak what is right, so that it strengthens and refreshes those who hear.</p>",
+      "references": "Heb 13:17–21; Rev 22:6–15"
+    },
+    {
+      "sequence": 9,
+      "date": "2026-11-20",
+      "languageCode": "fi",
+      "title": "Herra sanoi Moosekselle: Mene nyt, ja minä olen sinun suusi apuna",
+      "verse": "Herra sanoi Moosekselle: Mene nyt, ja minä olen sinun suusi apuna ja opetan sinua puhumaan. Jeesus sanoi Pietarille: Minä olen rukoillut sinun puolestasi, ettei uskosi loppuisi. Ja kun kerran käännyt, vahvista veljiäsi.",
+      "verseReference": "2. Moos. 4:12; Luuk. 22:32",
+      "liturgicalNote": null,
+      "body": "<p>Herra Jeesus, ole aina kanssani, kun puhun sinusta! En tahdo puhua sinusta mitään väärää, siksi pyydän sinua: ole minun suuni apuna, että puhuisin oikein, niin että se vahvistaisi ja virvoittaisi kuulijoita.</p>",
+      "references": "Hepr. 13:17–21; Ilm. 22:6–15"
+    },
+    {
+      "sequence": 9,
+      "date": "2026-11-20",
+      "languageCode": "sv",
+      "title": "Herren sade till Mose: Gå nu, och jag skall vara med din mun",
+      "verse": "Herren sade till Mose: Gå nu, och jag skall vara med din mun och lära dig vad du skall tala. Jesus sade till Petrus: Jag har bett för dig att din tro inte skall svika. Och när du en gång vänder tillbaka, styrk dina bröder.",
+      "verseReference": "2 Mos 4:12; Luk 22:32",
+      "liturgicalNote": null,
+      "body": "<p>Herre Jesus, var alltid med mig när jag talar om dig! Jag vill inte säga något osant om dig, därför ber jag dig: var med min mun, så att jag talar det som är rätt, så att det styrker och vederkvicker dem som hör.</p>",
+      "references": "Heb 13:17–21; Upp 22:6–15"
+    },
+    {
       "sequence": 10,
       "date": "2026-11-21",
       "languageCode": "et",
@@ -111,6 +408,39 @@
       "liturgicalNote": null,
       "body": "<p>Jumala Sõna, tule minu juurde, tungi minusse, puuduta mind, et ma ei oleks üksnes Sõna kuulja, vaid ka selle järgi tegija.</p>",
       "references": "2Pt 3,(13)14–18; Ilm 22,16–21"
+    },
+    {
+      "sequence": 10,
+      "date": "2026-11-21",
+      "languageCode": "en",
+      "title": "God says: My word shall not return to me empty, but it shall accomplish what I desire and succeed in the thing for which I sent it",
+      "verse": "God says: My word shall not return to me empty, but it shall accomplish what I desire and succeed in the thing for which I sent it. The word of God is living and active, sharper than any two-edged sword, piercing until it divides soul and spirit, joints and marrow, and it judges the thoughts and intentions of the heart.",
+      "verseReference": "Isa 55:11; Heb 4:12",
+      "liturgicalNote": null,
+      "body": "<p>Word of God, come to me, pierce into me, touch me, so that I am not only a hearer of the Word but also one who acts on it.</p>",
+      "references": "2 Pet 3:(13)14–18; Rev 22:16–21"
+    },
+    {
+      "sequence": 10,
+      "date": "2026-11-21",
+      "languageCode": "fi",
+      "title": "Jumala sanoo: Minun sanani ei palaa tyhjänä minun luokseni, vaan se tekee, mitä minä tahdon, ja onnistuu siinä, mihin minä sen lähetin",
+      "verse": "Jumala sanoo: Minun sanani ei palaa tyhjänä minun luokseni, vaan se tekee, mitä minä tahdon, ja onnistuu siinä, mihin minä sen lähetin. Jumalan sana on elävä ja voimallinen ja terävämpi kuin mikään kaksiteräinen miekka; se käy läpi, kunnes se erottaa sielun ja hengen, nivelet ja ytimen, ja se on sydämen ajatusten ja aikomusten tutkija.",
+      "verseReference": "Jes. 55:11; Hepr. 4:12",
+      "liturgicalNote": null,
+      "body": "<p>Jumalan sana, tule minun luokseni, tunkeudu minuun, kosketa minua, etten olisi vain sanan kuulija vaan myös sen tekijä.</p>",
+      "references": "2. Piet. 3:(13)14–18; Ilm. 22:16–21"
+    },
+    {
+      "sequence": 10,
+      "date": "2026-11-21",
+      "languageCode": "sv",
+      "title": "Gud säger: Mitt ord skall inte återvända tomt till mig, utan det skall göra det jag vill och lyckas med det som jag sände det till",
+      "verse": "Gud säger: Mitt ord skall inte återvända tomt till mig, utan det skall göra det jag vill och lyckas med det som jag sände det till. Guds ord är levande och verksamt och skarpare än något tveeggat svärd; det tränger igenom ända till att skilja själ och ande, leder och märg, och det dömer hjärtats tankar och avsikter.",
+      "verseReference": "Jes 55:11; Heb 4:12",
+      "liturgicalNote": null,
+      "body": "<p>Guds ord, kom till mig, träng in i mig, rör vid mig, så att jag inte bara är en som hör ordet utan också en som handlar efter det.</p>",
+      "references": "2 Pet 3:(13)14–18; Upp 22:16–21"
     },
     {
       "sequence": 11,

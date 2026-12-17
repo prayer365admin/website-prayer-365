@@ -19,6 +19,26 @@ export const MobileLoginRequestSchema = z
 
 export type MobileLoginRequest = z.infer<typeof MobileLoginRequestSchema>
 
+export const MobileGoogleLoginRequestSchema = z
+  .object({
+    idToken: z.string().trim().min(1).max(4096),
+    installationId: z.string().trim().min(1).max(200),
+  })
+  .strict()
+
+export type MobileGoogleLoginRequest = z.infer<typeof MobileGoogleLoginRequestSchema>
+
+/** Apple sends the name to the app only on the first sign-in, never in the token: the app passes it on. */
+export const MobileAppleLoginRequestSchema = z
+  .object({
+    identityToken: z.string().trim().min(1).max(4096),
+    installationId: z.string().trim().min(1).max(200),
+    fullName: z.string().trim().max(200).optional(),
+  })
+  .strict()
+
+export type MobileAppleLoginRequest = z.infer<typeof MobileAppleLoginRequestSchema>
+
 export const MobileRefreshRequestSchema = z
   .object({
     refreshToken: z.string().trim().min(1).max(500),

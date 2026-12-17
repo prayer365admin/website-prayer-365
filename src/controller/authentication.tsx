@@ -89,6 +89,24 @@ export const loginOAuthCustomer = ({
     profilePicture,
   })
 
+/** Same find / link / create rules as Google, for a verified Apple identity (native iOS sign-in). */
+export const loginAppleCustomer = ({
+  providerAccountId,
+  email,
+  name,
+}: {
+  providerAccountId: string
+  email: string
+  name: string
+}) =>
+  FIND_OR_CREATE_OAUTH_CUSTOMER({
+    provider: 'apple',
+    providerAccountId,
+    email: email.trim().toLowerCase(),
+    name: name.trim(),
+    profilePicture: null,
+  })
+
 export const getOAuthUser = ({
   provider,
   providerAccountId,

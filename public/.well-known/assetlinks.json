@@ -4,7 +4,9 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.prayer365.mobile",
-      "sha256_cert_fingerprints": ["<ANDROID_SHA256_CERT_FINGERPRINT>"]
+      "sha256_cert_fingerprints": [
+        "F4:3C:87:81:FB:2A:AF:97:50:F3:03:B5:16:A5:7B:84:F3:B9:A8:2B:46:B8:31:6E:33:19:AF:3C:37:83:2F:D3"
+      ]
     }
   }
 ]

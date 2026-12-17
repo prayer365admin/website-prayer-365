@@ -2,6 +2,9 @@ import { Prisma } from '@prisma/client'
 import { db } from '@/utils/db-connection'
 import customSlugify from './slugify'
 
+/** Static segments under `/mobile/churches/` — a church with such a slug could never be opened by it. */
+const RESERVED_SLUGS = new Set(['pins'])
+
 /**
  * Returns a unique stored slug for a church name; retries the random-suffix branch inside customSlugify on the rare spot collision.
  *
@@ -18,10 +21,9 @@ export const buildChurchSlug = async (
   let current = customSlugify({ text: name, isExists: false })
 
   for (;;) {
-    const taken = await client.church.findFirst({
-      where: { slug: current },
-      select: { id: true },
-    })
+    const taken =
+      RESERVED_SLUGS.has(current) ||
+      (await client.church.findFirst({ where: { slug: current }, select: { id: true } }))
     if (!taken) return current
     current = customSlugify({ text: name, isExists: true })
   }

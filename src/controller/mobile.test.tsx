@@ -155,6 +155,27 @@ describe('Task 40 / me — subject only, single main church', () => {
     await expect(getMe({ userId: 'u1' })).rejects.toMatchObject({ code: 404 })
   })
 
+  it('getMe tells the app whether the account has a password (Google-only accounts do not)', async () => {
+    const profile = {
+      id: 'u1',
+      email: 'a@b.c',
+      name: 'A',
+      locale: null,
+      profilePicture: null,
+      mainChurchId: null,
+      mainChurchName: null,
+      churchSetupCompletedAt: null,
+      localeSetupCompletedAt: null,
+      signInProviders: ['google'],
+    }
+    vi.mocked(GET_ME_PROFILE).mockResolvedValueOnce({ ...profile, hasPassword: false })
+    const me = await getMe({ userId: 'u1' })
+    expect(me.hasPassword).toBe(false)
+    expect(me.signInProviders).toEqual(['google'])
+    vi.mocked(GET_ME_PROFILE).mockResolvedValueOnce({ ...profile, hasPassword: true })
+    expect((await getMe({ userId: 'u1' })).hasPassword).toBe(true)
+  })
+
   it('patchMe sets ONE main church transactionally (clears others)', async () => {
     vi.mocked(GET_ME_PROFILE).mockResolvedValue({
       id: 'u1',

@@ -134,8 +134,23 @@ export class WorkerStack extends Stack {
       // variable) and is what the S3/SQS clients read.
       AWS_BUCKET_NAME: bucketName,
       NODE_OPTIONS: '--enable-source-maps',
+      /*
+       * Retry budget for read-only queries that hit a dead or refused connection.
+       * The web app already runs with 2; without it here `withDbRetry` is a no-op
+       * and a single connection blip kills the job (prod, 2026-12-10).
+       */
+      DB_RETRY_ATTEMPTS: '2',
       // ElevenLabs work is refused unless this is exactly 'true'.
       ELEVENLABS_ENABLED: 'true',
+      /*
+       * payment.sync needs Stripe for the invoice lookup: API 2025-03-31 moved the
+       * invoice's payment intent into the expand-only `payments` list, so the
+       * webhook payload alone cannot resolve it. Without this flag the adapter
+       * refuses the call and every subscription invoice fails after 3 attempts as
+       * INVOICE_PAYMENT_ID_UNRESOLVED (the ledger row still arrives from the
+       * payment_intent event, which is why it went unnoticed).
+       */
+      STRIPE_ENABLED: 'true',
       // Platform narration voice for the daily General Prayer (GP-OPS-01/D-GP-3).
       // One shared voice for all 10 prayers; it must exist on the ElevenLabs
       // account behind ELEVENLABS_API_KEY or audio jobs fail TTS_VOICE_NOT_FOUND.

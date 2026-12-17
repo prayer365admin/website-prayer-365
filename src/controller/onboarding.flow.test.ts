@@ -83,7 +83,12 @@ vi.mock('@/utils/db-connection', () => {
     findUnique: async ({ where }: Row) => {
       const row = store.user.find((r) => fake.matches(r, where))
       if (!row) return null
-      return { ...row, role: store.role.find((r) => r.id === row.role_id) ?? null }
+      // GET_ME_PROFILE also reads the linked sign-in providers (none in these flows).
+      return {
+        ...row,
+        role: store.role.find((r) => r.id === row.role_id) ?? null,
+        oauthAccounts: [],
+      }
     },
   })
   const userChurch = fake.table(() => store.userChurch, {

@@ -9,12 +9,16 @@ import { todayInTallinn } from '@/utils/general-prayer-cycle'
 import { recipientLanguage } from '@/utils/general-prayer-language'
 import { updateUser } from '@/controller/user'
 import { IS_LOGIN_BLOCKED } from '@/providers/auth-login-attempt'
+import { GET_NEWEST_LOGIN_AT } from '@/providers/privacy-job'
+import { getReauthMinutes } from '@/controller/mobile-deletion'
 import {
   MobileAnalyticsAck,
   MobileAnalyticsInput,
   MobileCheckInAck,
   MobileCheckInToday,
   MobileChurchListQuery,
+  MobileChurchPin,
+  MobileChurchPinsQuery,
   MobileChurchSummary,
   MobileDeviceRegistration,
   MobileHome,
@@ -47,6 +51,7 @@ import {
   LIST_MY_CHURCHES,
   LIST_PUBLIC_ANNOUNCEMENTS,
   LIST_PUBLIC_CHURCHES,
+  LIST_PUBLIC_CHURCH_PINS,
   LIST_PUBLIC_EVENTS,
   LIST_PUBLISHED_PRAYERS,
   SET_FOLLOW,
@@ -93,6 +98,13 @@ export const listPublicChurches = async ({
 }: {
   query: MobileChurchListQuery
 }): Promise<{ result: MobileChurchSummary[]; total: number }> => LIST_PUBLIC_CHURCHES({ query })
+
+export const listPublicChurchPins = async ({
+  query,
+}: {
+  query: MobileChurchPinsQuery
+}): Promise<{ result: MobileChurchPin[]; total: number; truncated: boolean }> =>
+  LIST_PUBLIC_CHURCH_PINS({ query })
 
 export const getPublicChurch = async ({
   slug,
@@ -172,6 +184,8 @@ export const getMe = async ({ userId }: { userId: string }): Promise<MobileMe> =
     mainChurchId: me.mainChurchId,
     churchSetupCompletedAt: me.churchSetupCompletedAt?.toISOString() ?? null,
     localeSetupCompletedAt: me.localeSetupCompletedAt?.toISOString() ?? null,
+    hasPassword: me.hasPassword,
+    signInProviders: me.signInProviders,
   }
 }
 
@@ -210,6 +224,8 @@ export const patchMe = async ({
     mainChurchId: mainChurchId ?? null,
     churchSetupCompletedAt: updated?.churchSetupCompletedAt?.toISOString() ?? null,
     localeSetupCompletedAt: updated?.localeSetupCompletedAt?.toISOString() ?? null,
+    hasPassword: existing.hasPassword,
+    signInProviders: existing.signInProviders,
   }
 }
 
@@ -563,6 +579,22 @@ export const changeMyPassword = async ({
   }
   const me = await GET_ME_PROFILE({ userId })
   if (!me) throw notFound('User not found.')
+
+  if (!me.hasPassword) {
+    // First password for an account made with Google. There is no current password to check, so
+    // the proof is a fresh sign-in (the app re-runs Google sign-in for this same account first),
+    // exactly like account deletion. An old or refreshed session alone cannot add a password.
+    const loginAt = await GET_NEWEST_LOGIN_AT({ userId })
+    if (!loginAt || Date.now() - loginAt.getTime() > getReauthMinutes() * 60 * 1000) {
+      throw passwordError('REAUTH_REQUIRED', 'Sign in again to set a password!')
+    }
+    await updateUser({ user_id: userId, payload: { password: data.new_password } })
+    return { success: true }
+  }
+
+  if (!data.current_password) {
+    throw passwordError('INVALID_CURRENT_PASSWORD', 'Current password is incorrect!')
+  }
   // A locked account and an unverified email are NOT a wrong password; say so, because
   // the app shows a different message (and a different next step) for each.
   if (await IS_LOGIN_BLOCKED({ user_id: userId })) {

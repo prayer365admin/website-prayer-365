@@ -49,10 +49,11 @@ Effect: on those ten days English, Finnish and Swedish readers got the Estonian
 text (the fallback above), and the dashboard list showed ten `ET` rows before
 the first multilingual position.
 
-> The local development database no longer has positions 1–10: they were
-> deleted and positions 11–37 were renumbered 1–27 with the anchor set to
-> `2026-11-22` in the local `.env`. The seed file still has the old numbering
-> until you follow section 4.
+> **Corrected 2026-12-10:** the local development database was renumbered to 27 positions with
+> the start on 22 Nov 2026, and production was never renumbered. That local state is the odd one
+> out: the shipped content is 37 positions starting 12 Nov 2026, in all four languages, and the
+> code default anchor is unchanged. Re-seed development with the current content file to bring it
+> back in line; do not push the 27-position state anywhere.
 
 ## 3. What the general prayer seeder does
 
@@ -82,8 +83,10 @@ What `--apply` does:
    `date` from the JSON is **not** stored.
 4. Leaves the audio columns untouched on update, so a re-seed never discards
    generated audio. New rows start with `audio_status = QUEUED` and no audio.
-5. Upserts the `general_prayer` notification rule (push and email on). An
-   existing rule's `enabled` flag is not turned back on.
+5. **Never writes the notification rule** (corrected 2026-12-10). It reports whether the
+   `general_prayer` switch exists and whether it is on, and nothing else: switching the daily
+   send on is an operator decision in the dashboard. Before this change a fresh seed created
+   the rule switched on, which started the next 07:00 send by itself.
 
 Properties to know:
 
@@ -97,9 +100,18 @@ Properties to know:
   duplicate `(sequence, language)`, an Estonian row at every position, a known
   language, a body and the expected slug on every row.
 
-## 4. Seed only the 27 prayers that have all four languages
+## 4. Seed only the 27 prayers that have all four languages — SUPERSEDED, do not run
 
-Goal: positions 1–27, each with `en`, `et`, `fi` and `sv` (108 rows), position 1
+> **Decision 2026-12-10: not taken.** The 37 positions stay, with the original numbering and the
+> 12 Nov 2026 start, and the ten Estonian-only days were translated into English, Finnish and
+> Swedish in the repository instead. Renumbering would drop ten prayers, break every public address
+> after `paivapalve-27` and orphan the audio jobs of the removed rows.
+>
+> Read the rest of this section as history only. The steps below (rewriting the content file,
+> changing the start date, deleting and renumbering rows) must not be executed against any
+> database. The current procedure is section 3 plus the verification at the end of this section.
+
+Goal of the superseded plan: positions 1–27, each with `en`, `et`, `fi` and `sv` (108 rows), position 1
 on 22 Nov 2026.
 
 ### Step 1. Rewrite the JSON
@@ -199,6 +211,22 @@ overwrite the wrong prayers and leave 28–37 behind.
 Old public links such as `/prayers/general/paivapalve-28` stop working (404)
 after renumbering, and already-sent emails keep pointing at the old numbers.
 
+### Audio for every day and language
+
+Seeding never generates narration: a new row starts with `audio_status = QUEUED` and no file.
+The dashboard queues ONE prayer at a time, which is 148 clicks for the full cycle, so the bulk
+command reports and queues the gaps:
+
+```bash
+bun run audio:general-prayer                          # read-only: per-language counts + characters
+bun run audio:general-prayer --sequence 1 --language et   # one row, for a smoke listen
+bun run audio:general-prayer --apply                  # queue every row without audio
+```
+
+Rows that already carry a finished clip and rows already generating are skipped, so a re-run
+after a partial failure costs only the gaps. Narration is billed per character: read the report
+before `--apply`. One shared voice reads all four languages (`eleven_v4`).
+
 ### Step 4. Seed and verify
 
 ```bash
@@ -210,9 +238,9 @@ bun run seed:general-prayer --apply     # second run: counts must not change
 Expected report after `--apply`:
 
 ```
-general     : 108 row(s), 108 active
-languages   : en=27 et=27 fi=27 sv=27
-positions   : 27
+general     : 148 row(s), 148 active
+languages   : en=37 et=37 fi=37 sv=37
+positions   : 37
 ```
 
 Then check:

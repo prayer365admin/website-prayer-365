@@ -241,7 +241,7 @@ export const GeneralPrayerColumns = ({
         <Tooltip title="Edit prayer">
           <Button
             aria-label={`Edit ${record.title}`}
-            className="!size-8 !rounded-lg !border-[#DDE0E4] !bg-white !p-0 !text-[#8F96A3] hover:!text-[#0E203E] hover:!border-[#B0B6BF] flex items-center justify-center"
+            className="!size-8 !rounded-lg !border-neutral-200 !bg-white !p-0 !text-[#8F96A3] hover:!text-primary-900 hover:!border-[#B0B6BF] flex items-center justify-center"
             icon={<EditFilled style={{ fontSize: 13 }} />}
             onClick={() => onOpen(record.id)}
           />

@@ -79,6 +79,8 @@ export const MobileChurchSummarySchema = z.object({
   description: z.string().nullable().optional(),
   pastorName: z.string().nullable().optional(),
   serviceTimes: z.string().nullable().optional(),
+  /** ISO 639-1 codes the church serves in (card language pill); the list sends them so clients need no per-church profile call. */
+  languageCodes: z.array(z.string()).optional(),
 })
 
 export type MobileChurchSummary = z.infer<typeof MobileChurchSummarySchema>
@@ -172,6 +174,31 @@ export const MobileChurchListQuerySchema = z.object({
 
 export type MobileChurchListQuery = z.infer<typeof MobileChurchListQuerySchema>
 
+/** `GET /mobile/churches/pins` — the list's filters (no paging, no search): the map shows every match. */
+export const MobileChurchPinsQuerySchema = MobileChurchListQuerySchema.pick({
+  latitude: true,
+  longitude: true,
+  radius_km: true,
+  denomination: true,
+  language: true,
+  sunday_live_stream: true,
+  taize_chants: true,
+  youth_ministry: true,
+})
+
+export type MobileChurchPinsQuery = z.infer<typeof MobileChurchPinsQuerySchema>
+
+/** Smallest public projection of an approved church: enough to draw a map pin. */
+export const MobileChurchPinSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  city: z.string().nullable(),
+  latitude: z.number(),
+  longitude: z.number(),
+})
+
+export type MobileChurchPin = z.infer<typeof MobileChurchPinSchema>
+
 // ---------------------------------------------------------------------------
 // Home / me / churches / follows (Task 40)
 // ---------------------------------------------------------------------------
@@ -185,6 +212,10 @@ export const MobileMeSchema = z.object({
   mainChurchId: z.string().nullable(),
   churchSetupCompletedAt: z.string().nullable().optional(),
   localeSetupCompletedAt: z.string().nullable().optional(),
+  /** False for an account made with Google only: the app offers "set a password" (email link) instead of "change". */
+  hasPassword: z.boolean().optional(),
+  /** Linked sign-in providers ("google", "apple"): which sheet the app opens to re-confirm identity. */
+  signInProviders: z.array(z.string()).optional(),
 })
 
 export type MobileMe = z.infer<typeof MobileMeSchema>
@@ -214,10 +245,14 @@ export const MobileMePatchSchema = z
 
 export type MobileMePatch = z.infer<typeof MobileMePatchSchema>
 
-/** POST /mobile/me/password — signed-in password change (current password required). */
+/**
+ * POST /mobile/me/password — signed-in password change. `current_password` is required when the
+ * account has a password; an account without one (Google-only) sets its first password with a
+ * fresh sign-in instead (see `changeMyPassword`).
+ */
 export const MobileChangePasswordSchema = z
   .object({
-    current_password: z.string().min(1).max(200),
+    current_password: z.string().min(1).max(200).optional(),
     new_password: z.string().min(1).max(200),
     confirm_password: z.string().min(1).max(200),
   })

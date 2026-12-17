@@ -39,7 +39,7 @@ export default function PastorDrawer({
       placement="right"
       closeIcon={false}
       destroyOnHidden
-      rootClassName="[&_.ant-drawer-content-wrapper]:!w-[calc(100vw-2rem)] sm:[&_.ant-drawer-content-wrapper]:!w-[576px] [&_.ant-drawer-content-wrapper]:!max-w-[calc(100vw-2rem)] sm:[&_.ant-drawer-content-wrapper]:!max-w-[576px] [&_.ant-drawer-content-wrapper]:!right-4 sm:[&_.ant-drawer-content-wrapper]:!right-6 [&_.ant-drawer-content-wrapper]:!top-4 sm:[&_.ant-drawer-content-wrapper]:!top-6 [&_.ant-drawer-content-wrapper]:!bottom-4 sm:[&_.ant-drawer-content-wrapper]:!bottom-6 [&_.ant-drawer-content-wrapper]:!h-[calc(100vh-2rem)] sm:[&_.ant-drawer-content-wrapper]:!h-[calc(100vh-3rem)] [&_.ant-drawer-content-wrapper]:!max-h-[880px] [&_.ant-drawer-content-wrapper]:!my-auto [&_.ant-drawer-content-wrapper]:!p-0 [&_.ant-drawer-content-wrapper]:!shadow-none [&_.ant-drawer-content]:!rounded-2xl [&_.ant-drawer-content]:!overflow-hidden [&_.ant-drawer-content]:!shadow-2xl [&_.ant-drawer-content]:!h-full [&_.ant-drawer-content]:!bg-white [&_.ant-drawer-body]:!p-0 [&_.ant-drawer-body]:!flex [&_.ant-drawer-body]:!flex-col [&_.ant-drawer-body]:!h-full [&_.ant-drawer-body]:!overflow-hidden [&_.ant-drawer-mask]:!bg-[#0e203e]/35"
+      rootClassName="[&_.ant-drawer-content-wrapper]:!w-[calc(100vw-2rem)] sm:[&_.ant-drawer-content-wrapper]:!w-[576px] [&_.ant-drawer-content-wrapper]:!max-w-[calc(100vw-2rem)] sm:[&_.ant-drawer-content-wrapper]:!max-w-[576px] [&_.ant-drawer-content-wrapper]:!right-4 sm:[&_.ant-drawer-content-wrapper]:!right-6 [&_.ant-drawer-content-wrapper]:!top-4 sm:[&_.ant-drawer-content-wrapper]:!top-6 [&_.ant-drawer-content-wrapper]:!bottom-4 sm:[&_.ant-drawer-content-wrapper]:!bottom-6 [&_.ant-drawer-content-wrapper]:!h-[calc(100vh-2rem)] sm:[&_.ant-drawer-content-wrapper]:!h-[calc(100vh-3rem)] [&_.ant-drawer-content-wrapper]:!max-h-[880px] [&_.ant-drawer-content-wrapper]:!my-auto [&_.ant-drawer-content-wrapper]:!p-0 [&_.ant-drawer-content-wrapper]:!shadow-none [&_.ant-drawer-content]:!rounded-2xl [&_.ant-drawer-content]:!overflow-hidden [&_.ant-drawer-content]:!shadow-2xl [&_.ant-drawer-content]:!h-full [&_.ant-drawer-content]:!bg-white [&_.ant-drawer-body]:!p-0 [&_.ant-drawer-body]:!flex [&_.ant-drawer-body]:!flex-col [&_.ant-drawer-body]:!h-full [&_.ant-drawer-body]:!overflow-hidden [&_.ant-drawer-mask]:!bg-primary-900/35"
       styles={{
         wrapper: {
           boxSizing: 'border-box',
@@ -64,15 +64,15 @@ export default function PastorDrawer({
     >
       <div className="flex h-full flex-col bg-white">
         {/* Header */}
-        <div className="flex min-h-[64px] shrink-0 items-center justify-between border-b border-[#DDE0E4] px-4 py-4">
-          <h2 className="m-0 text-base font-semibold leading-[24px] text-[#0E203E]">
+        <div className="flex min-h-[64px] shrink-0 items-center justify-between border-b border-neutral-200 px-4 py-4">
+          <h2 className="m-0 text-base font-semibold leading-[24px] text-primary-900">
             {pastorId ? 'Edit Pastor' : 'New Pastor'}
           </h2>
           <button
             type="button"
             aria-label="Close drawer"
             onClick={onClose}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#DDE0E4] bg-white text-[#5C6370] hover:border-[#2F7AD2] hover:text-[#2F7AD2]"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 hover:border-primary-500 hover:text-primary-500"
           >
             <CloseOutlined style={{ fontSize: 14 }} />
           </button>
@@ -289,7 +289,7 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
 
       {/* Name */}
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-semibold text-[#393E46]" htmlFor="pastor-drawer-name">
+        <label className="text-sm font-semibold text-neutral-700" htmlFor="pastor-drawer-name">
           Name
         </label>
         <input
@@ -298,12 +298,12 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
           onChange={(event) => setName(event.target.value)}
           maxLength={200}
           placeholder="Pastor Daniel Carter"
-          className="h-12 w-full rounded-lg border border-[#737C8C] bg-white px-4 text-sm text-[#393E46] outline-none placeholder:text-[#393E46]/45 focus:border-[#2F7AD2]"
+          className="h-12 w-full rounded-lg border border-[#737C8C] bg-white px-4 text-sm text-neutral-700 outline-none placeholder:text-neutral-700/45 focus:border-primary-500"
         />
       </div>
 
       {/* Photo block */}
-      <div className="flex items-center gap-4 rounded-xl bg-[#F5F7FF] p-2">
+      <div className="flex items-center gap-4 rounded-xl bg-primary-100 p-2">
         {image.previewUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -320,7 +320,7 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
           />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <p className="m-0 text-sm leading-[21px] text-[#5C6370]">
+          <p className="m-0 text-sm leading-[21px] text-neutral-600">
             Your profile picture and sacramental affiliation name are visible to prayer group
             leaders, fellowship coordinators, and pastoral clergy.
           </p>
@@ -340,7 +340,7 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
               icon={<CameraOutlined />}
               loading={uploading || saving}
               disabled={saving}
-              className="!h-8 !rounded-lg !bg-[#2F7AD2] !px-3 !text-xs !font-semibold"
+              className="!h-8 !rounded-lg !bg-primary-500 !px-3 !text-xs !font-semibold"
               onClick={() => fileInputRef.current?.click()}
             >
               Change Photo
@@ -348,7 +348,7 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
             <Button
               type="default"
               disabled={!image.assetId && !image.previewUrl}
-              className="!h-8 !rounded-lg !border-[#2F7AD2] !bg-white !px-3 !text-xs !font-semibold !text-[#2F7AD2]"
+              className="!h-8 !rounded-lg !border-primary-500 !bg-white !px-3 !text-xs !font-semibold !text-primary-500"
               onClick={handleRemovePhoto}
             >
               Remove
@@ -359,7 +359,7 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
 
       {/* Introduction */}
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-semibold text-[#393E46]" htmlFor="pastor-drawer-intro">
+        <label className="text-sm font-semibold text-neutral-700" htmlFor="pastor-drawer-intro">
           Introduction
         </label>
         <textarea
@@ -369,18 +369,18 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
           maxLength={2000}
           rows={4}
           placeholder="Chaplain coordinating diaconal outreach, elder support, and family pastoral care."
-          className="w-full resize-y rounded-lg border border-[#737C8C] bg-white px-4 py-3 text-sm text-[#0E203E] outline-none placeholder:text-[#0E203E]/45 focus:border-[#2F7AD2]"
+          className="w-full resize-y rounded-lg border border-[#737C8C] bg-white px-4 py-3 text-sm text-primary-900 outline-none placeholder:text-primary-900/45 focus:border-primary-500"
         />
       </div>
 
       {/* Linked staff account */}
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-semibold text-[#393E46]" htmlFor="pastor-drawer-staff">
+        <label className="text-sm font-semibold text-neutral-700" htmlFor="pastor-drawer-staff">
           Linked Staff Account
         </label>
         <RemoteSelect
           allowClear
-          className="h-12 [&_.ant-select-selector]:!h-12 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#737C8C] [&_.ant-select-selection-item]:!text-sm [&_.ant-select-selection-item]:!text-[#393E46]"
+          className="h-12 [&_.ant-select-selector]:!h-12 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#737C8C] [&_.ant-select-selection-item]:!text-sm [&_.ant-select-selection-item]:!text-neutral-700"
           id="pastor-staff-account"
           kind="pastor-staff"
           onChange={(value) => setUserId(value ?? null)}
@@ -394,9 +394,9 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
       <div className="flex flex-col gap-3">
         {assignments.map((assignment, index) => (
           <div key={assignment.key} className="flex flex-col gap-2.5">
-            <label className="text-sm font-semibold text-[#393E46]">Church</label>
+            <label className="text-sm font-semibold text-neutral-700">Church</label>
             <RemoteSelect
-              className="h-12 [&_.ant-select-selector]:!h-12 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#737C8C] [&_.ant-select-selection-item]:!text-sm [&_.ant-select-selection-item]:!text-[#393E46]"
+              className="h-12 [&_.ant-select-selector]:!h-12 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!border-[#737C8C] [&_.ant-select-selection-item]:!text-sm [&_.ant-select-selection-item]:!text-neutral-700"
               excludeValues={assignments
                 .filter((item, i) => i !== index && item.churchId)
                 .map((item) => item.churchId)}
@@ -426,7 +426,7 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
 
         <button
           type="button"
-          className="flex h-[39px] cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-[#B0B6BF] text-sm font-semibold text-[#5C6370] hover:border-[#2F7AD2] hover:text-[#2F7AD2]"
+          className="flex h-[39px] cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-[#B0B6BF] text-sm font-semibold text-neutral-600 hover:border-primary-500 hover:text-primary-500"
           onClick={() => setAssignments((list) => [...list, { key: Date.now(), churchId: '' }])}
         >
           Add church <PlusOutlined style={{ fontSize: 14 }} />
@@ -437,7 +437,7 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
       <div className="sticky bottom-0 -mx-4 -mb-4 border-t border-[#F1F5F9] bg-white px-4 py-4">
         <div className="flex items-center justify-between gap-2">
           <Button
-            className="!h-10 !rounded-lg !bg-[#E6EDFB] !px-4 !text-sm !font-semibold !text-[#2555A7]"
+            className="!h-10 !rounded-lg !bg-primary-150 !px-4 !text-sm !font-semibold !text-[#2555A7]"
             onClick={onClose}
             disabled={saving || assignLoading || unassignLoading}
           >
@@ -446,7 +446,7 @@ function PastorDrawerForm({ pastor, onClose }: { pastor?: PastorData; onClose: (
           <Button
             type="primary"
             icon={<CheckOutlined />}
-            className="!h-10 !rounded-lg !bg-[#2F7AD2] !px-4 !text-sm !font-semibold"
+            className="!h-10 !rounded-lg !bg-primary-500 !px-4 !text-sm !font-semibold"
             loading={saving || assignLoading || unassignLoading}
             onClick={handleSubmit}
           >

@@ -44,16 +44,7 @@ describe('registerUser (WB1 / WB-18)', () => {
     vi.mocked(CREATE_CUSTOMER).mockResolvedValue(created as never)
   })
 
-  it('mobile signup emails an app deep link, web signup keeps the web link', async () => {
-    await registerUser({ ...input, linkPrefix: 'prayer-365://' })
-    const link = (vi.mocked(ENQUEUE_MAIL_SEND).mock.calls[0][0].message.payload as { link: string })
-      .link
-    expect(link.startsWith('prayer-365://')).toBe(true)
-    expect(link).toContain('verify-email?token=tok')
-    expect(link).not.toContain('http')
-
-    vi.mocked(ENQUEUE_MAIL_SEND).mockClear()
-    vi.mocked(GET_USER_BY_EMAIL).mockResolvedValue(null)
+  it('emails a web verification link', async () => {
     await registerUser(input)
     expect(vi.mocked(ENQUEUE_MAIL_SEND).mock.calls[0][0].message.payload).toMatchObject({
       link: 'http://localhost/verify-email?token=tok',

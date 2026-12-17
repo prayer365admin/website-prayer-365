@@ -11,6 +11,7 @@ vi.mock('@/controller/mobile', () => ({
   getPublicChurch: vi.fn(),
   getPublishedPrayer: vi.fn(),
   listPublicChurches: vi.fn(),
+  listPublicChurchPins: vi.fn(),
   patchMe: vi.fn(),
   recordAnalyticsEvents: vi.fn(),
   setFollow: vi.fn(),
@@ -29,6 +30,7 @@ import {
   getHome,
   getMe,
   getPublicChurch,
+  listPublicChurchPins,
   patchMe,
   recordAnalyticsEvents,
   setFollow,
@@ -38,6 +40,7 @@ import { createMobileAvatar } from '@/controller/mobile-avatar'
 import { getMobileGeneralPrayer, getMobileGeneralPrayerBySlug } from '@/controller/general-prayer'
 import { GeneralError } from '@/utils/general-error'
 import { GET as GET_CHURCHES } from './churches/route'
+import { GET as GET_PINS } from './churches/pins/route'
 import { GET as GET_CHURCH_PROFILE } from './churches/[churchId]/route'
 import { GET as GET_ME, PATCH as PATCH_ME } from './me/route'
 import { POST as POST_AVATAR } from './me/avatar/route'
@@ -163,6 +166,62 @@ describe('discovery & live gating', () => {
       params: Promise.resolve({ churchId: 'c-sus' }),
     } as never))!
     expect(res.status).toBe(404)
+  })
+})
+
+describe('GET /mobile/churches/pins', () => {
+  const pins = [{ id: 'c1', name: 'Grace', city: 'Tallinn', latitude: 59.4, longitude: 24.7 }]
+
+  it('requires authentication (401) and never reaches the controller', async () => {
+    vi.mocked(requiredAuth).mockRejectedValue(UNAUTH)
+    const res = (await GET_PINS(new NextRequest('http://x/churches/pins')))!
+    expect(res.status).toBe(401)
+    expect(listPublicChurchPins).not.toHaveBeenCalled()
+  })
+
+  it('passes the parsed filters (no paging) and answers with cache headers + ETag', async () => {
+    vi.mocked(requiredAuth).mockResolvedValue(authUser('u1')() as never)
+    vi.mocked(listPublicChurchPins).mockResolvedValue({
+      result: pins,
+      total: 1,
+      truncated: false,
+    } as never)
+    const res = (await GET_PINS(
+      new NextRequest(
+        'http://x/churches/pins?language=et&latitude=59.4&longitude=24.7&radius_km=10',
+      ),
+    ))!
+    expect(res.status).toBe(200)
+    expect(listPublicChurchPins).toHaveBeenCalledWith({
+      query: { language: 'et', latitude: 59.4, longitude: 24.7, radius_km: 10 },
+    })
+    const body = await res.json()
+    expect(body).toMatchObject({ success: true, result: pins, total: 1, truncated: false })
+    expect(res.headers.get('Cache-Control')).toBe('private, max-age=300, stale-while-revalidate=60')
+    expect(res.headers.get('ETag')).toMatch(/^W\/"/)
+  })
+
+  it('answers 304 with no body when If-None-Match matches', async () => {
+    vi.mocked(requiredAuth).mockResolvedValue(authUser('u1')() as never)
+    vi.mocked(listPublicChurchPins).mockResolvedValue({
+      result: pins,
+      total: 1,
+      truncated: false,
+    } as never)
+    const first = (await GET_PINS(new NextRequest('http://x/churches/pins')))!
+    const etag = first.headers.get('ETag')!
+    const res = (await GET_PINS(
+      new NextRequest('http://x/churches/pins', { headers: { 'if-none-match': etag } }),
+    ))!
+    expect(res.status).toBe(304)
+    expect(await res.text()).toBe('')
+  })
+
+  it('rejects an invalid latitude as 422', async () => {
+    vi.mocked(requiredAuth).mockResolvedValue(authUser('u1')() as never)
+    const res = (await GET_PINS(new NextRequest('http://x/churches/pins?latitude=91')))!
+    expect(res.status).toBe(422)
+    expect(listPublicChurchPins).not.toHaveBeenCalled()
   })
 })
 

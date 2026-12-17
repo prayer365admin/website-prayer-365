@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["<IOS_TEAM_ID>.com.prayer365.mobile"],
+        "appIDs": ["66D8L8FJ53.com.prayer365.mobile"],
         "components": [
           {
             "/": "/donations/*",
@@ -11,6 +11,14 @@
           {
             "/": "/prayers/general/*",
             "comment": "Daily prayer opened from the daily email"
+          },
+          {
+            "/": "/reset-password",
+            "comment": "Password reset opened from the account email"
+          },
+          {
+            "/": "/verify-email",
+            "comment": "Email verification opened from the account email"
           }
         ]
       }
